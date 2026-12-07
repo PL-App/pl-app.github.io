@@ -6542,19 +6542,28 @@ function renderModeRotationControl() {
   syncModeDetailsSection();
 }
 
-/** La section Variations et rotations n'apparaît que s'il y a plusieurs modes pour la limite ou une rotation. */
+/** La section Variations et rotations reste toujours à sa place dans Modes (Simon, 7 décembre 2026 : sa disparition
+ *  passait pour un défaut); sans autre mode pour la limite ni rotation, sa bande est grisée et ne s'ouvre pas,
+ *  comme une limite absente. */
 function syncModeDetailsSection() {
   const section = document.querySelector("#mode-details-section");
   if (!section) return;
   const hasVariations = Boolean(elements.modeVariationSelector && !elements.modeVariationSelector.hidden);
   const hasRotations = Boolean(elements.modeRotationControl && !elements.modeRotationControl.hidden);
-  section.hidden = state.catalog !== "modes" || (!hasVariations && !hasRotations);
+  const empty = !hasVariations && !hasRotations;
+  section.hidden = state.catalog !== "modes" || !state.selectedTonic || !state.selectedModeId;
   section.classList?.toggle("has-both", hasVariations && hasRotations);
+  section.classList?.toggle("is-empty", empty);
   // Certaines vérifications chargent seulement une partie du site : la section reste alors ouverte.
-  const open = typeof panelSectionsState !== "function" || panelSectionsState().variations !== false;
+  const open = !empty && (typeof panelSectionsState !== "function" || panelSectionsState().variations !== false);
   const body = document.querySelector("#mode-details-body");
   if (body) body.hidden = !open;
-  section.querySelector?.("[data-section-toggle]")?.setAttribute("aria-expanded", String(open));
+  const toggle = section.querySelector?.("[data-section-toggle]");
+  if (toggle) {
+    toggle.disabled = empty;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.title = empty ? "Aucune autre variation ni rotation pour ce mode" : "";
+  }
 }
 
 function intervalModeContextSelection() {
@@ -21650,7 +21659,11 @@ function fitLongNames(root) {
     const full = target.dataset.fullName ?? target.textContent.trim();
     if (target.dataset.fullName) target.textContent = full; // remesurer avec le nom complet
     target.dataset.fullName = full;
-    if (row.scrollWidth <= row.clientWidth + 1) {
+    // La ligne peut être plus large que la partie visible du panneau (contenu plus large que le panneau) : on mesure
+    // aussi contre le bord droit visible du panneau (Simon, 7 décembre 2026 : « Mineur harmonique (…) » débordait).
+    const panel = row.closest("#primary-selection, .primary-selection");
+    const visible = panel ? panel.getBoundingClientRect().right - row.getBoundingClientRect().left - 4 : row.clientWidth;
+    if (row.scrollWidth <= Math.min(row.clientWidth, visible) + 1) {
       if (row.dataset.longNameTitle) { row.removeAttribute("title"); delete row.dataset.longNameTitle; }
       return;
     }

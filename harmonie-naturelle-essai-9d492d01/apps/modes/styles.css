@@ -7313,6 +7313,10 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 /* Section Variations et rotations (Simon, 7 décembre 2026, maquette) : bande repliable comme Type, Liste et Modulations;
    un mode par ligne, le choix marqué d'un trait à gauche et en gras; les rotations sous un trait fin. */
 .mode-details-section[hidden], .mode-details-body[hidden] { display: none; }
+.mode-details-section.is-empty .panel-section-toggle { opacity: .35; cursor: default; }
+.mode-details-section.is-empty .panel-section-toggle:hover { background: transparent; }
+/* Bande Type collée sous la section (photo de Simon, 7 décembre 2026 : ligne blanche indésirée). */
+.mode-details-section:not([hidden]) + .kind-section-toggle { margin-top: -5px; }
 .mode-details-body { padding: 4px 0 8px; }
 .mode-variation-selector { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
 .mode-variation-selector[hidden] { display: none; }
