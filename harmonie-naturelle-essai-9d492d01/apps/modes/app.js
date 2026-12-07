@@ -6538,8 +6538,20 @@ function renderModeRotationControl() {
       entry.classList.add("is-filtered");
       entry.title = "Bloqué par le filtre";
     }
-    entry.append(document.createTextNode(`${degree} de `));
-    appendColorizedModeName(entry, sourceMode);
+    // « III : Lyd. ♯5 L5 (niv. 2) » (Simon, 7 décembre 2026, 15 h 43), comme le chiffrage d'une modulation; le nom
+    // complet, ou son abréviation quand la ligne ne tient pas (fitModeRotationNames).
+    entry.append(document.createTextNode(`${degree}\u00a0: `));
+    const full = document.createElement("span");
+    full.className = "mode-rotation-name is-full";
+    appendColorizedModeName(full, sourceMode);
+    const short = document.createElement("span");
+    short.className = "mode-rotation-name is-short";
+    short.hidden = true;
+    appendColorizedModeName(short, sourceMode, { abbreviated: true });
+    const level = document.createElement("span");
+    level.className = "mode-variation-level";
+    level.textContent = `(niv. ${sourceMode.level ?? 1})`;
+    entry.append(full, short, level);
     const description = `${formatModeLabel(selectedMode.label)} est le degré ${degree} de ${formatModeLabel(sourceMode.label)}`;
     entry.setAttribute("aria-label", description);
     descriptions.push(description);
@@ -6565,6 +6577,7 @@ function syncModeDetailsSection() {
   const open = !empty && (typeof panelSectionsState !== "function" || panelSectionsState().variations !== false);
   const body = document.querySelector("#mode-details-body");
   if (body) body.hidden = !open;
+  if (open) fitModeRotationNames();
   const toggle = section.querySelector?.("[data-section-toggle]");
   if (toggle) {
     toggle.disabled = empty;
@@ -6755,6 +6768,32 @@ function availableModeFamilies(modes) {
 
 function modeLimitNumber(mode) {
   return Number(modeSpecificLabel(mode).match(/^L(5|7|11|13)/)?.[1] ?? 99);
+}
+
+/** Une rotation par ligne : le nom complet du mode d'origine, ou son abréviation si la ligne déborde. */
+function fitModeRotationNames() {
+  const details = elements.modeRotationDetails;
+  if (!details?.querySelectorAll) return;
+  details.querySelectorAll(".mode-rotation-entry").forEach((entry) => {
+    const full = entry.querySelector(".mode-rotation-name.is-full");
+    const short = entry.querySelector(".mode-rotation-name.is-short");
+    if (!full || !short) return;
+    full.hidden = false;
+    short.hidden = true;
+    entry.classList.remove("is-wrapped");
+    if (!entry.clientWidth) return;
+    if (entry.scrollWidth > entry.clientWidth + 1) {
+      full.hidden = true;
+      short.hidden = false;
+      // Même abrégée (les modes de la Majeure ne s'abrègent pas), la ligne peut déborder : elle passe alors à la ligne.
+      if (entry.scrollWidth > entry.clientWidth + 1) entry.classList.add("is-wrapped");
+    }
+  });
+}
+
+// La largeur du panneau change (fenêtre, poignée) : on revérifie les noms des rotations.
+if (typeof window !== "undefined" && typeof ResizeObserver === "function" && elements.modeRotationDetails) {
+  new ResizeObserver(() => fitModeRotationNames()).observe(elements.modeRotationDetails);
 }
 
 function cloneNetworkConfiguration(configuration) {
@@ -13075,7 +13114,9 @@ function appendColorizedModeSpecific(container, mode) {
 function renderModeVariationSelector(siblings = []) {
   const container = elements.modeVariationSelector;
   if (!container) return;
-  const visible = siblings.length > 1;
+  // Toujours au moins le mode choisi, avec son niveau (Simon, 7 décembre 2026, 15 h 40 : la section est le seul
+  // endroit où voir le niveau du mode choisi).
+  const visible = siblings.length > 0;
   container.hidden = !visible;
   container.replaceChildren(...(visible ? siblings : []).map((mode) => {
     const button = document.createElement("button");

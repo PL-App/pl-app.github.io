@@ -7326,9 +7326,11 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 .mode-variation-discordant { color: #FF0000; }
 .mode-details-section.has-both .mode-rotation-control { margin: 6px 8px 0 20px; padding-top: 4px; border-top: 1px solid var(--line); }
 .mode-details-section .mode-rotation-control { padding: 0; background: transparent; }
-.mode-details-section .mode-rotation-details { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0;
+.mode-details-section .mode-rotation-details { display: flex; flex-direction: column; align-items: stretch; min-width: 0; justify-content: flex-start; gap: 0;
   color: var(--ink); text-align: left; white-space: normal; }
-.mode-details-section .mode-rotation-entry { display: block; min-height: 24px; padding: 3px 8px 0 20px; white-space: normal; }
+.mode-details-section .mode-rotation-entry { display: block; min-width: 0; min-height: 24px; padding: 3px 8px 0 20px; white-space: nowrap; overflow: hidden; }
+.mode-rotation-name[hidden] { display: none; }
+.mode-details-section .mode-rotation-entry.is-wrapped { white-space: normal; }
 .mode-details-section .mode-rotation-details:not(:has(> :first-child)) { display: none; }
 .mode-details-section .mode-rotation-entry + .mode-rotation-entry::before { content: none; }
 .mode-details-section.has-both .mode-rotation-entry { padding-left: 0; }
