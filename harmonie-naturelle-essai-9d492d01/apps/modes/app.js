@@ -5888,7 +5888,7 @@ function renderTableTitle(appendName, ratios) {
 }
 
 function renderColorizedModeTitle(mode) {
-  renderTableTitle((target) => appendColorizedLimitLabel(target, formatModeLabel(mode.label)), mode.ratios);
+  renderTableTitle((target) => appendColorizedModeName(target, mode), mode.ratios);
 }
 
 const CONSEQUENT_CHORD_NAME_PARTS = new Map([
@@ -6327,7 +6327,9 @@ function renderIntervalTable() {
   prepareSimpleTableSection();
   const upperPitch = multiplyAndReduce(context.anchorTonic, context.entry.ratio);
   const highlightedPitches = new Set([context.anchorTonic, upperPitch].filter(Boolean));
-  elements.tableTitle.textContent = `${context.entry.proportion} — ${context.entry.intervalName} — ${formatModeLabel(context.mode.label)}`;
+  // Titres de contexte au code de couleur (Simon, 7 décembre 2026 : « Maj-24L5 — Ionien L5 », les 5 en rouge).
+  elements.tableTitle.replaceChildren(document.createTextNode(`${context.entry.proportion} — ${context.entry.intervalName} — `));
+  appendColorizedModeName(elements.tableTitle, context.mode);
   renderSelectedModeTable(context.mode, {
     highlightedPitches,
     tonicRatio: context.modeTonic,
@@ -6372,7 +6374,11 @@ function renderModeTable() {
     }
     prepareSimpleTableSection();
     renderTableTitle(
-      (target) => target.append(document.createTextNode(`${context.entry.code} — ${formatModeLabel(context.mode.label)}`)),
+      (target) => {
+        appendColorizedLimitLabel(target, context.entry.code);
+        target.append(document.createTextNode(" — "));
+        appendColorizedModeName(target, context.mode);
+      },
       context.entry.ratios,
     );
     renderSelectedModeTable(context.mode, {
@@ -6410,48 +6416,52 @@ function renderModeTable() {
   }
 }
 
-// Filtre par niveau (Simon, 6 décembre 2026) : le réseau donne les notes possibles; le panneau choisit, parmi les
-// modes que ces notes permettent, les niveaux à montrer. Niveaux 1 et 2 par défaut; le choix reste dans le navigateur.
+// Filtre des modes (Simon, 7 décembre 2026) : le réseau donne les notes possibles; la fenêtre Filtres (section Type)
+// choisit, mode par mode, ceux que le site montre (arborescence niveau, gamme, mode). Niveaux 1 et 2 par défaut; le
+// choix reste dans le navigateur, par identifiant stable de mode. L'ancien réglage par niveau (6 décembre) est repris.
+const MODE_FILTER_STORAGE_KEY = "hn-mode-filter-v1";
 const MODE_LEVELS_STORAGE_KEY = "hn-mode-levels-v1";
 
-function storedActiveModeLevels() {
-  try {
-    const stored = JSON.parse(window.localStorage.getItem(MODE_LEVELS_STORAGE_KEY) ?? "null");
-    if (Array.isArray(stored)) return new Set(stored.map(Number).filter((level) => MODE_LEVELS.includes(level)));
-  } catch { /* réglage facultatif */ }
-  return new Set(DEFAULT_MODE_LEVELS);
+function defaultActiveModeIds(levels = DEFAULT_MODE_LEVELS) {
+  return new Set(MODE_PRESETS.filter((mode) => levels.includes(mode.level ?? 1)).map((mode) => mode.id));
 }
 
-let activeModeLevels = storedActiveModeLevels();
+function storedActiveModeIds() {
+  const known = new Set(MODE_PRESETS.map((mode) => mode.id));
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(MODE_FILTER_STORAGE_KEY) ?? "null");
+    if (Array.isArray(stored)) return new Set(stored.filter((id) => known.has(id)));
+    const levels = JSON.parse(window.localStorage.getItem(MODE_LEVELS_STORAGE_KEY) ?? "null");
+    if (Array.isArray(levels)) return defaultActiveModeIds(levels.map(Number).filter((level) => MODE_LEVELS.includes(level)));
+  } catch { /* réglage facultatif */ }
+  return defaultActiveModeIds();
+}
 
+let activeModeIds = storedActiveModeIds();
+
+/** Le mode fait-il partie des modes choisis dans la fenêtre Filtres ? */
 function modeLevelIsActive(mode) {
-  return activeModeLevels.has(mode?.level ?? 1);
+  return Boolean(mode) && activeModeIds.has(mode.id);
 }
 
 function levelFilteredModePresets() {
   return MODE_PRESETS.filter(modeLevelIsActive);
 }
 
-function setModeLevelActive(level, active) {
-  const next = new Set(activeModeLevels);
-  if (active) next.add(level); else next.delete(level);
-  activeModeLevels = next;
+function modeFilterKey() {
+  return MODE_PRESETS.map((mode) => (activeModeIds.has(mode.id) ? "1" : "0")).join("");
+}
+
+function setModesActive(modes, active) {
+  const next = new Set(activeModeIds);
+  modes.forEach((mode) => (active ? next.add(mode.id) : next.delete(mode.id)));
+  activeModeIds = next;
   try {
-    window.localStorage.setItem(MODE_LEVELS_STORAGE_KEY, JSON.stringify([...next].sort()));
+    window.localStorage.setItem(MODE_FILTER_STORAGE_KEY, JSON.stringify([...next]));
   } catch { /* réglage facultatif */ }
   concordantIntervalCatalogCache = null;
   networkConnectionStatsCache = { key: "", value: null };
   networkConnectionStatsMemo.clear();
-}
-
-/** Nombre de modes que le réseau permet sur la tonique, par niveau, quel que soit le filtre. */
-function modeLevelCountsForTonic(tonic) {
-  const counts = new Map(MODE_LEVELS.map((level) => [level, 0]));
-  if (!tonic || !TONIC_RATIO_SET.has(tonic)) return counts;
-  MODE_PRESETS.forEach((mode) => {
-    if (networkAdmitsModeAtTonic(tonic, mode)) counts.set(mode.level, (counts.get(mode.level) ?? 0) + 1);
-  });
-  return counts;
 }
 
 function modesAvailableForTonic(tonic) {
@@ -6505,39 +6515,46 @@ function exactModeRotationRelations(targetMode) {
 
 function renderModeRotationControl() {
   const visible = state.catalog === "modes" && Boolean(state.selectedTonic && state.selectedFamily);
-  elements.modeRotationControl.hidden = !visible;
-  if (!visible) return;
-  const selectedMode = selectedModeById();
+  const selectedMode = visible ? selectedModeById() : null;
   const relations = exactModeRotationRelations(selectedMode);
   elements.modeRotationDetails.replaceChildren();
-  if (!selectedMode || !relations.length) {
-    // Simon, 4 novembre 2026 : la ligne n'apparaît que lorsqu'il y a une rotation à donner.
-    elements.modeRotationControl.hidden = true;
-    elements.modeRotationDetails.setAttribute("aria-label", "Aucune rotation exacte pour le mode sélectionné");
+  // Rotations (Simon, 7 décembre 2026) : dans la section Variations et rotations, sans « Rotation : » ni niveau;
+  // une ligne par rotation (« VI de Phrygien L5 v16/15 »), au code de couleur. Pas de ligne sans rotation.
+  elements.modeRotationControl.hidden = !selectedMode || !relations.length;
+  if (elements.modeRotationControl.hidden) {
+    elements.modeRotationDetails.removeAttribute("aria-label");
     elements.modeRotationDetails.title = "";
+    syncModeDetailsSection();
     return;
   }
-  const heading = document.createElement("span");
-  heading.className = "mode-rotation-heading";
-  heading.textContent = "Rotation :";
-  elements.modeRotationDetails.append(heading);
   const descriptions = [];
   relations.forEach(({ degree, sourceMode }) => {
-    const entry = document.createElement("span");
+    const entry = document.createElement("div");
     entry.className = "mode-rotation-entry";
-    const relation = document.createElement("span");
-    relation.className = "mode-rotation-relation";
-    relation.append(document.createTextNode(`${degree} de ${formatModeLabel(sourceMode.family)} `));
-    appendColorizedModeLimit(relation, modeSpecificLabel(sourceMode));
+    entry.append(document.createTextNode(`${degree} de `));
+    appendColorizedModeName(entry, sourceMode);
     const description = `${formatModeLabel(selectedMode.label)} est le degré ${degree} de ${formatModeLabel(sourceMode.label)}`;
     entry.setAttribute("aria-label", description);
     descriptions.push(description);
-    entry.append(relation);
     elements.modeRotationDetails.append(entry);
   });
-  const accessibleDescription = descriptions.join("; ");
-  elements.modeRotationDetails.setAttribute("aria-label", accessibleDescription);
-  elements.modeRotationDetails.title = accessibleDescription;
+  elements.modeRotationDetails.setAttribute("aria-label", descriptions.join("; "));
+  syncModeDetailsSection();
+}
+
+/** La section Variations et rotations n'apparaît que s'il y a plusieurs modes pour la limite ou une rotation. */
+function syncModeDetailsSection() {
+  const section = document.querySelector("#mode-details-section");
+  if (!section) return;
+  const hasVariations = Boolean(elements.modeVariationSelector && !elements.modeVariationSelector.hidden);
+  const hasRotations = Boolean(elements.modeRotationControl && !elements.modeRotationControl.hidden);
+  section.hidden = state.catalog !== "modes" || (!hasVariations && !hasRotations);
+  section.classList?.toggle("has-both", hasVariations && hasRotations);
+  // Certaines vérifications chargent seulement une partie du site : la section reste alors ouverte.
+  const open = typeof panelSectionsState !== "function" || panelSectionsState().variations !== false;
+  const body = document.querySelector("#mode-details-body");
+  if (body) body.hidden = !open;
+  section.querySelector?.("[data-section-toggle]")?.setAttribute("aria-expanded", String(open));
 }
 
 function intervalModeContextSelection() {
@@ -9246,7 +9263,7 @@ let networkConnectionStatsCache = { key: "", value: null };
 const networkConnectionStatsMemo = new Map();
 function networkConnectionStats(configuration = appliedNetworkConfiguration) {
   // Fenêtre de choix des touches (D3) : calculable pour n'importe quel réseau, pas seulement le réseau actif.
-  const key = `${[...activeModeLevels].sort().join(",")}|${JSON.stringify(configuration)}`;
+  const key = `${modeFilterKey()}|${JSON.stringify(configuration)}`;
   if (networkConnectionStatsCache.key === key) return networkConnectionStatsCache.value;
   if (networkConnectionStatsMemo.has(key)) return networkConnectionStatsMemo.get(key);
   const selections = [];
@@ -12384,9 +12401,17 @@ function modeVariantFlavorPriority(mode) {
   return 0;
 }
 
+/** Ordre des modes d'un même nom et d'une même limite (Simon, 6 et 7 décembre 2026) : le niveau d'abord, puis le moins
+ *  de variations, puis sm avant m, puis 11/6 avant 11/10. Le premier est le mode prioritaire de la limite. */
+function compareModePriority(first, second) {
+  return (first.level ?? 1) - (second.level ?? 1)
+    || (first.variations?.length ?? 0) - (second.variations?.length ?? 0)
+    || modeVariantFlavorPriority(first) - modeVariantFlavorPriority(second)
+    || Number(modeVariationText(first).includes("11/10")) - Number(modeVariationText(second).includes("11/10"));
+}
+
 function compareModeVariants(first, second) {
-  return modeLimitNumber(first) - modeLimitNumber(second)
-    || modeVariantFlavorPriority(first) - modeVariantFlavorPriority(second);
+  return modeLimitNumber(first) - modeLimitNumber(second) || compareModePriority(first, second);
 }
 
 function selectionTriggerLabels() {
@@ -12681,8 +12706,11 @@ function populateModeSelect() {
       const limits = document.createElement("span");
       limits.className = "mode-menu-family-limits";
       limits.append(document.createTextNode("("));
-      // Une seule mention par limite (L5, L7m, L7sm…) : les variations se choisissent sous les limites.
-      [...new Set(variants.map(modeLimitToken))].forEach((token, index) => {
+      // Au plus quatre limites (Simon, 7 décembre 2026) : une par limite, celle du mode prioritaire; les autres modes
+      // de même limite se choisissent dans la section Variations et rotations.
+      [...new Set(variants.map(modeLimitNumber))].map((number) => (
+        modeLimitToken(variants.filter((mode) => modeLimitNumber(mode) === number).sort(compareModePriority)[0])
+      )).forEach((token, index) => {
         if (index) limits.append(document.createTextNode(" "));
         appendColorizedModeLimit(limits, token);
       });
@@ -12759,6 +12787,7 @@ function renderLimitButtonFace(button, limitLabel) {
 function renderFixedLimitSelector(selectedLimit = "", subject = "la sélection") {
   elements.modeVariantSelector.replaceChildren();
   if (elements.modeVariationSelector) elements.modeVariationSelector.hidden = true;
+  syncModeDetailsSection();
   elements.modeVariantSelector.style.setProperty("--limit-choice-count", CHORD_LIMITS.length);
   elements.modeVariantSelector.hidden = false;
   elements.modeVariantSelector.setAttribute("aria-label", `Limite harmonique de ${subject}`);
@@ -12970,15 +12999,16 @@ function renderModeVariantSelector() {
     ? modesAvailableForCurrentFamily()
       .filter((mode) => mode.group === selectedMode.group && mode.family === selectedMode.family)
     : [];
-  const limits = ["L5", "L7", "L11", "L13"];
-  limits.forEach((baseLimit) => {
-    const matchingVariants = variants.filter((mode) => (
-      modeSpecificLabel(mode).match(/^L(5|7|11|13)/)?.[0] === baseLimit
-    )).sort(compareModeVariants);
+  // Quatre limites au plus (Simon, 7 décembre 2026) : une case par limite, qui porte le mode prioritaire de cette limite.
+  // Recliquer sur la limite choisie ramène à ce mode. Les autres modes de même limite : section Variations et rotations.
+  let selectedLimitModes = [];
+  [5, 7, 11, 13].forEach((number) => {
+    const baseLimit = `L${number}`;
+    const matchingVariants = variants.filter((mode) => modeLimitNumber(mode) === number).sort(compareModePriority);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mode-variant-button";
     if (!matchingVariants.length) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "mode-variant-button";
       button.disabled = true;
       button.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-label", `${baseLimit} non disponible`);
@@ -12986,56 +13016,68 @@ function renderModeVariantSelector() {
       elements.modeVariantSelector.append(button);
       return;
     }
-    // Un bouton par limite (L7m et L7sm restent distincts). Plusieurs modes de même limite (variations) : le bouton
-    // porte le mode choisi s'il en fait partie, sinon le mode par défaut (le premier : le moins de variations).
-    const byToken = new Map();
-    matchingVariants.forEach((mode) => {
-      const token = modeLimitToken(mode);
-      if (!byToken.has(token)) byToken.set(token, []);
-      byToken.get(token).push(mode);
-    });
-    byToken.forEach((modes, token) => {
-      const mode = modes.find((candidate) => candidate.id === state.selectedModeId) ?? modes[0];
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "mode-variant-button";
-      button.dataset.modeId = mode.id;
-      button.setAttribute("aria-pressed", String(mode.id === state.selectedModeId));
-      button.setAttribute("aria-label", `Choisir ${formatModeLabel(mode.label)}`);
-      renderLimitButtonFace(button, token);
-      elements.modeVariantSelector.append(button);
-    });
+    const priority = matchingVariants[0];
+    const holdsSelection = matchingVariants.some((mode) => mode.id === state.selectedModeId);
+    if (holdsSelection) selectedLimitModes = matchingVariants;
+    button.dataset.modeId = priority.id;
+    button.setAttribute("aria-pressed", String(holdsSelection));
+    button.setAttribute("aria-label", `Choisir ${formatModeLabel(priority.label)}`);
+    renderLimitButtonFace(button, modeLimitToken(priority));
+    elements.modeVariantSelector.append(button);
   });
-  elements.modeVariantSelector.style.setProperty(
-    "--limit-choice-count",
-    elements.modeVariantSelector.children.length,
-  );
-  renderModeVariationSelector(variants);
+  elements.modeVariantSelector.style.setProperty("--limit-choice-count", 4);
+  // Niveau du mode choisi, à droite des limites (Simon, 7 décembre 2026) : rien au niveau 1, « (niv. 2) » sinon.
+  const level = document.createElement("span");
+  level.className = "mode-level-indicator";
+  level.id = "mode-level-indicator";
+  if ((selectedMode.level ?? 1) > 1) {
+    level.textContent = `(niv. ${selectedMode.level})`;
+    level.title = `Niveau ${selectedMode.level}`;
+  }
+  elements.modeVariantSelector.append(level);
+  renderModeVariationSelector(selectedLimitModes);
 }
 
-// Variations (lot du 6 décembre 2026, en attendant la maquette du panneau) : sous les limites, les modes de même
-// limite que le mode choisi, s'il y en a plusieurs. Le nom de la limite seule désigne le mode sans variation.
-function renderModeVariationSelector(variants = []) {
+/** Nom d'un mode au code de couleur : famille (abrégée au besoin), limite, variations (discordance en rouge écarlate). */
+function appendColorizedModeName(container, mode, { abbreviated = false } = {}) {
+  const family = abbreviated ? modeFamilyAbbreviation(mode) : formatModeLabel(mode.family);
+  container.append(document.createTextNode(`${family} `));
+  appendColorizedModeSpecific(container, mode);
+}
+
+/** « L13m v11/10 » au code de couleur. */
+function appendColorizedModeSpecific(container, mode) {
+  appendColorizedModeLimit(container, modeLimitToken(mode));
+  if (mode.variations?.length) {
+    container.append(document.createTextNode(" "));
+    appendColorizedVariation(container, mode);
+  }
+}
+
+// Section « Variations et rotations » (Simon, 7 décembre 2026, maquette) : les modes de la limite choisie, un par ligne,
+// dans l'ordre de priorité; le choix marqué d'un trait à gauche et en gras; le niveau quand ce n'est pas 1.
+function renderModeVariationSelector(siblings = []) {
   const container = elements.modeVariationSelector;
   if (!container) return;
-  const selectedMode = selectedModeById();
-  const siblings = selectedMode
-    ? variants.filter((mode) => modeLimitToken(mode) === modeLimitToken(selectedMode))
-    : [];
-  container.hidden = siblings.length < 2;
-  if (container.hidden) { container.replaceChildren(); return; }
-  container.replaceChildren(...siblings.map((mode) => {
+  const visible = siblings.length > 1;
+  container.hidden = !visible;
+  container.replaceChildren(...(visible ? siblings : []).map((mode) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "mode-variation-button";
     button.dataset.modeId = mode.id;
     button.setAttribute("aria-pressed", String(mode.id === state.selectedModeId));
-    button.title = `${formatModeLabel(mode.label)} – niveau ${mode.level}`;
-    const variation = modeVariationText(mode);
-    if (variation) appendColorizedVariation(button, mode);
-    else appendColorizedModeLimit(button, modeLimitToken(mode));
+    appendColorizedModeName(button, mode, { abbreviated: true });
+    if ((mode.level ?? 1) > 1) {
+      const level = document.createElement("span");
+      level.className = "mode-variation-level";
+      level.textContent = `(niv. ${mode.level})`;
+      level.title = `Niveau ${mode.level}`;
+      button.append(level);
+    }
     return button;
   }));
+  syncModeDetailsSection();
 }
 
 /** « v45/32 + v11/6 » avec les chiffres au code de couleur; une note discordante avec la tonique en rouge écarlate. */
@@ -13398,6 +13440,7 @@ function renderChordVariantSelector() {
   const chord = currentChord();
   elements.modeVariantSelector.replaceChildren();
   if (elements.modeVariationSelector) elements.modeVariationSelector.hidden = true;
+  syncModeDetailsSection();
   elements.modeVariantSelector.style.setProperty("--limit-choice-count", CHORD_LIMITS.length);
   if (!chord || !state.selectedChordName) {
     renderFixedLimitSelector("", "l’accord");
@@ -21428,7 +21471,7 @@ function seedPreloadedTouchModels() {
 function panelSectionsState() {
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(PANEL_SECTIONS_STORE_KEY) || "{}") || {}; } catch { stored = {}; }
-  return { kind: false, list: true, modulations: true, ...stored };
+  return { kind: false, variations: true, list: true, modulations: true, ...stored };
 }
 
 function setPanelSectionOpen(name, open) {
@@ -21459,7 +21502,8 @@ function renderPanelSections() {
   panel.querySelector(".panel-section-tools")?.toggleAttribute("hidden", !sections.list);
   const list = document.querySelector("#selection-list");
   if (list) list.hidden = !sections.list;
-  renderModeLevelFilter();
+  syncModeDetailsSection();
+  syncModeFilterButton();
 }
 
 /** Copie visible d'un élément du menu; le clic est transmis à l'original (même effet que dans le menu). */
@@ -21496,33 +21540,6 @@ function selectionMenuGroups() {
   return [...primary.children];
 }
 
-// Niveaux des modes (lot du 6 décembre 2026) : quatre cases en haut de la Liste, avec le nombre de modes que le
-// réseau permet sur la tonique pour chaque niveau. Un 0 dit que le réseau n'a pas les notes de ce niveau.
-function renderModeLevelFilter() {
-  const filter = document.querySelector("#mode-level-filter");
-  const list = document.querySelector("#selection-list");
-  if (!filter) return;
-  const visible = state.catalog === "modes" && Boolean(state.selectedTonic) && list && !list.hidden;
-  filter.hidden = !visible;
-  if (!visible) return;
-  const counts = modeLevelCountsForTonic(state.selectedTonic);
-  filter.replaceChildren(...MODE_LEVELS.map((level) => {
-    const label = document.createElement("label");
-    label.className = "mode-level-choice";
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = activeModeLevels.has(level);
-    checkbox.dataset.modeLevel = String(level);
-    const name = document.createElement("span");
-    name.className = "mode-level-name";
-    name.textContent = `Niveau ${level}`;
-    const count = document.createElement("span");
-    count.className = "mode-level-count";
-    count.textContent = String(counts.get(level) ?? 0);
-    label.append(checkbox, name, count);
-    return label;
-  }));
-}
 
 function renderSelectionList() {
   const browse = document.querySelector("#selection-browse");
@@ -21531,7 +21548,6 @@ function renderSelectionList() {
   const available = Boolean(state.selectedTonic);
   browse.hidden = !available;
   renderPanelSections();
-  renderModeLevelFilter();
   if (!available || list.hidden) return;
   // Simon, 4 novembre 2026, 16 h 39 : à chaque nouvelle sélection, tout se replie sauf la gamme du mode choisi, dont
   // le titre se place en haut de la Liste (le mode reste visible). Ouvrir ou fermer à la main vaut jusqu'au choix suivant.
@@ -21571,12 +21587,7 @@ function renderSelectionList() {
     name.className = "selection-list-group-name";
     name.textContent = label;
     head.append(caret, name);
-    if (!open) {
-      const count = document.createElement("span");
-      count.className = "selection-list-count";
-      count.textContent = `· ${options.length}`;
-      head.append(count);
-    }
+    // Pas de nombre après le nom du groupe (Simon, 7 décembre 2026 : « trop de chiffres »).
     head.addEventListener("click", () => {
       selectionListOpenGroups.set(label, !open);
       renderSelectionList();
@@ -21595,14 +21606,6 @@ function renderSelectionList() {
   }
 }
 
-document.querySelector("#mode-level-filter")?.addEventListener("change", (event) => {
-  const checkbox = event.target.closest("[data-mode-level]");
-  if (!checkbox) return;
-  setModeLevelActive(Number(checkbox.dataset.modeLevel), checkbox.checked);
-  populateModeSelect();
-  render();
-  if (typeof syncNetworkAnalysis === "function") syncNetworkAnalysis();
-});
 
 elements.primarySelection?.addEventListener("click", (event) => {
   const toggle = event.target.closest("[data-section-toggle]");
@@ -28643,3 +28646,214 @@ function addSubmenuScrollArrows(submenu) {
   submenu.addEventListener("scroll", update, { passive: true });
   update();
 }
+// Partie 49 — Fenêtre Filtres des modes (Simon, 7 décembre 2026, maquette approuvée).
+// Ouverte par le bouton Filtres de la section Type (Modes). Arborescence niveau, gamme, mode, comme le choix des fonctions
+// du panneau Réseau : une case à chaque étage (tout, rien ou en partie), « Tous les modes » et « Aucun ». Chaque mode
+// montre ses rapports, pour le reconnaître. Aucun nombre (Simon : inutile). Au survol d'un niveau, sa définition (Traité,
+// « Lignes de force et niveaux »). Le réseau reste le bassin de notes : un mode coché n'apparaît que si le réseau le permet.
+
+const MODE_LEVEL_DEFINITIONS = new Map([
+  [1, "Toutes les notes sont les notes attendues, concordantes avec la tonique et avec la quinte."],
+  [2, "L’une de ces conditions :\n– une note concordante avec la quinte dans une seule position (16/15, 11/10, 13/10, 13/12, 11/6) ;\n– une quinte altérée (7/5 ou 25/16) ;\n– une note concordante, mais autre que la note attendue."],
+  [3, "L’une de ces conditions :\n– une note toujours discordante avec la quinte (28/27, 10/9, 8/7, 11/9, 16/9, 40/21) ;\n– aucune triade majeure, mineure ou sous-mineure sur la tonique."],
+  [4, "L’une de ces conditions :\n– une note discordante avec la tonique, concordante avec la quinte dans au moins une position ;\n– une note discordante avec la tonique et aucune triade majeure, mineure ou sous-mineure sur la tonique ;\n– deux notes discordantes avec la tonique, concordantes avec la quinte dans les deux positions."],
+]);
+
+const modeFilterOpenBranches = new Set();
+let modeFilterDialog = null;
+
+function modeFilterBranchCheckbox(modes) {
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  const active = modes.filter(modeLevelIsActive).length;
+  checkbox.checked = active === modes.length;
+  checkbox.indeterminate = active > 0 && active < modes.length;
+  checkbox.setAttribute("aria-checked", checkbox.indeterminate ? "mixed" : String(checkbox.checked));
+  // Une case partielle ou vide coche tout; une case pleine décoche tout.
+  checkbox.addEventListener("change", () => applyModeFilterChange(modes, active < modes.length));
+  return checkbox;
+}
+
+function modeFilterCaret(key, label) {
+  const caret = document.createElement("button");
+  caret.type = "button";
+  caret.className = "mode-filter-caret";
+  const open = modeFilterOpenBranches.has(key);
+  caret.setAttribute("aria-expanded", String(open));
+  caret.setAttribute("aria-label", open ? `Refermer ${label}` : `Ouvrir ${label}`);
+  caret.addEventListener("click", () => {
+    if (modeFilterOpenBranches.has(key)) modeFilterOpenBranches.delete(key);
+    else modeFilterOpenBranches.add(key);
+    renderModeFilterTree();
+  });
+  return caret;
+}
+
+function appendModeFilterRatios(container, mode) {
+  const discordant = new Set((mode.variations ?? []).filter(([, flag]) => flag).map(([ratio]) => ratio));
+  mode.ratios.filter((ratio) => ratio !== "1/1" && ratio !== "2/1").forEach((ratio) => {
+    if (discordant.has(ratio)) {
+      const red = document.createElement("span");
+      red.className = "mode-variation-discordant";
+      red.textContent = ratio;
+      container.append(red);
+    } else {
+      container.append(createColorizedRatio(ratio));
+    }
+  });
+}
+
+function renderModeFilterTree() {
+  const tree = modeFilterDialog?.querySelector(".mode-filter-tree");
+  if (!tree) return;
+  const scroll = tree.scrollTop;
+  tree.replaceChildren();
+  MODE_LEVELS.forEach((level) => {
+    const levelModes = MODE_PRESETS.filter((mode) => (mode.level ?? 1) === level);
+    if (!levelModes.length) return;
+    const levelKey = `niveau-${level}`;
+    const row = document.createElement("div");
+    row.className = "mode-filter-row level-1";
+    row.setAttribute("role", "treeitem");
+    row.setAttribute("aria-expanded", String(modeFilterOpenBranches.has(levelKey)));
+    const label = document.createElement("label");
+    label.title = MODE_LEVEL_DEFINITIONS.get(level) ?? "";
+    const name = document.createElement("span");
+    name.className = "mode-filter-name";
+    name.textContent = `Niveau ${level}`;
+    label.append(modeFilterBranchCheckbox(levelModes), name);
+    row.append(modeFilterCaret(levelKey, `Niveau ${level}`), label);
+    tree.append(row);
+    if (!modeFilterOpenBranches.has(levelKey)) return;
+    MODE_GROUPS.forEach((group) => {
+      const groupModes = levelModes.filter((mode) => mode.group === group.label);
+      if (!groupModes.length) return;
+      const groupKey = `${levelKey}|${group.label}`;
+      const groupRow = document.createElement("div");
+      groupRow.className = "mode-filter-row level-2";
+      groupRow.setAttribute("role", "treeitem");
+      groupRow.setAttribute("aria-expanded", String(modeFilterOpenBranches.has(groupKey)));
+      const groupLabel = document.createElement("label");
+      const groupName = document.createElement("span");
+      groupName.className = "mode-filter-name";
+      groupName.textContent = group.label;
+      groupLabel.append(modeFilterBranchCheckbox(groupModes), groupName);
+      groupRow.append(modeFilterCaret(groupKey, group.label), groupLabel);
+      tree.append(groupRow);
+      if (!modeFilterOpenBranches.has(groupKey)) return;
+      groupModes.forEach((mode) => {
+        const modeRow = document.createElement("label");
+        modeRow.className = "mode-filter-row level-3";
+        modeRow.setAttribute("role", "treeitem");
+        modeRow.dataset.modeId = mode.id;
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = modeLevelIsActive(mode);
+        checkbox.addEventListener("change", () => applyModeFilterChange([mode], checkbox.checked));
+        const modeName = document.createElement("span");
+        modeName.className = "mode-filter-name";
+        appendColorizedModeName(modeName, mode);
+        const ratios = document.createElement("span");
+        ratios.className = "mode-filter-ratios";
+        appendModeFilterRatios(ratios, mode);
+        modeRow.append(checkbox, modeName, ratios);
+        tree.append(modeRow);
+      });
+    });
+  });
+  tree.scrollTop = scroll;
+}
+
+function applyModeFilterChange(modes, active) {
+  setModesActive(modes, active);
+  renderModeFilterTree();
+  populateModeSelect();
+  render();
+  if (typeof syncNetworkAnalysis === "function") syncNetworkAnalysis();
+}
+
+function buildModeFilterDialog() {
+  const backdrop = document.createElement("div");
+  backdrop.className = "mode-filter-backdrop";
+  backdrop.hidden = true;
+  const dialog = document.createElement("div");
+  dialog.className = "mode-filter-dialog";
+  dialog.id = "mode-filter-dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "mode-filter-title");
+  const header = document.createElement("header");
+  header.className = "mode-filter-header";
+  const title = document.createElement("h2");
+  title.id = "mode-filter-title";
+  title.textContent = "Filtres des modes";
+  const actions = document.createElement("div");
+  actions.className = "mode-filter-actions";
+  const all = document.createElement("button");
+  all.type = "button";
+  all.textContent = "Tous les modes";
+  all.addEventListener("click", () => applyModeFilterChange(MODE_PRESETS, true));
+  const none = document.createElement("button");
+  none.type = "button";
+  none.textContent = "Aucun";
+  none.addEventListener("click", () => applyModeFilterChange(MODE_PRESETS, false));
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "mode-filter-close";
+  close.setAttribute("aria-label", "Fermer les filtres");
+  close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  close.addEventListener("click", closeModeFilterDialog);
+  actions.append(all, none, close);
+  header.append(title, actions);
+  const tree = document.createElement("div");
+  tree.className = "mode-filter-tree";
+  tree.setAttribute("role", "tree");
+  tree.setAttribute("aria-label", "Modes par niveau et par gamme");
+  dialog.append(header, tree);
+  backdrop.append(dialog);
+  backdrop.addEventListener("click", (event) => { if (event.target === backdrop) closeModeFilterDialog(); });
+  document.body.append(backdrop);
+  return backdrop;
+}
+
+function openModeFilterDialog() {
+  modeFilterDialog ??= buildModeFilterDialog();
+  // À l'ouverture : le niveau et la gamme du mode choisi sont ouverts.
+  const selected = selectedModeById();
+  if (selected) {
+    modeFilterOpenBranches.add(`niveau-${selected.level ?? 1}`);
+    modeFilterOpenBranches.add(`niveau-${selected.level ?? 1}|${selected.group}`);
+  } else if (!modeFilterOpenBranches.size) {
+    modeFilterOpenBranches.add("niveau-1");
+  }
+  modeFilterDialog.hidden = false;
+  renderModeFilterTree();
+  document.querySelector("#mode-filter-button")?.setAttribute("aria-expanded", "true");
+  modeFilterDialog.querySelector(".mode-filter-close")?.focus();
+}
+
+function closeModeFilterDialog() {
+  if (!modeFilterDialog || modeFilterDialog.hidden) return;
+  modeFilterDialog.hidden = true;
+  const button = document.querySelector("#mode-filter-button");
+  button?.setAttribute("aria-expanded", "false");
+  button?.focus();
+}
+
+function syncModeFilterButton() {
+  const button = document.querySelector("#mode-filter-button");
+  if (button) button.hidden = state.catalog !== "modes";
+}
+
+document.querySelector("#mode-filter-button")?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  openModeFilterDialog();
+});
+
+// Échap ferme la fenêtre, où que soit le focus (une case cochée est redessinée et perd le focus).
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !modeFilterDialog || modeFilterDialog.hidden) return;
+  event.stopPropagation();
+  event.preventDefault();
+  closeModeFilterDialog();
+}, true);
