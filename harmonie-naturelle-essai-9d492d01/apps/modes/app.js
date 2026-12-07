@@ -6503,7 +6503,8 @@ function exactModeRotationRelations(targetMode) {
   const targetKey = targetMode.ratios.join("|");
   // Seuls les modes des niveaux montrés servent de source (filtre par niveau, 6 décembre 2026).
   return MODE_PRESETS.flatMap((sourceMode) => {
-    if (sourceMode.id === targetMode.id || !modeLevelIsActive(sourceMode)) return [];
+    // Toutes les rotations, même depuis un mode que le filtre bloque (grisé dans la section, 7 décembre 2026).
+    if (sourceMode.id === targetMode.id) return [];
     return MODE_ROTATION_DEGREE_LABELS.slice(1).flatMap((degree, offset) => {
       const startIndex = offset + 1;
       return rotatedModeRatios(sourceMode, startIndex).join("|") === targetKey
@@ -6516,7 +6517,9 @@ function exactModeRotationRelations(targetMode) {
 function renderModeRotationControl() {
   const visible = state.catalog === "modes" && Boolean(state.selectedTonic && state.selectedFamily);
   const selectedMode = visible ? selectedModeById() : null;
-  const relations = exactModeRotationRelations(selectedMode);
+  // Les rotations permises par le filtre d'abord, puis celles qu'il bloque (grisées).
+  const relations = exactModeRotationRelations(selectedMode)
+    .sort((a, b) => Number(!modeLevelIsActive(a.sourceMode)) - Number(!modeLevelIsActive(b.sourceMode)));
   elements.modeRotationDetails.replaceChildren();
   // Rotations (Simon, 7 décembre 2026) : dans la section Variations et rotations, sans « Rotation : » ni niveau;
   // une ligne par rotation (« VI de Phrygien L5 v16/15 »), au code de couleur. Pas de ligne sans rotation.
@@ -6531,6 +6534,10 @@ function renderModeRotationControl() {
   relations.forEach(({ degree, sourceMode }) => {
     const entry = document.createElement("div");
     entry.className = "mode-rotation-entry";
+    if (!modeLevelIsActive(sourceMode)) {
+      entry.classList.add("is-filtered");
+      entry.title = "Bloqué par le filtre";
+    }
     entry.append(document.createTextNode(`${degree} de `));
     appendColorizedModeName(entry, sourceMode);
     const description = `${formatModeLabel(selectedMode.label)} est le degré ${degree} de ${formatModeLabel(sourceMode.label)}`;
@@ -13035,15 +13042,14 @@ function renderModeVariantSelector() {
     elements.modeVariantSelector.append(button);
   });
   elements.modeVariantSelector.style.setProperty("--limit-choice-count", 4);
-  // Niveau du mode choisi, à droite des limites (Simon, 7 décembre 2026) : rien au niveau 1, « (niv. 2) » sinon.
-  const level = document.createElement("span");
-  level.className = "mode-level-indicator";
-  level.id = "mode-level-indicator";
-  if ((selectedMode.level ?? 1) > 1) {
-    level.textContent = `(niv. ${selectedMode.level})`;
-    level.title = `Niveau ${selectedMode.level}`;
-  }
-  elements.modeVariantSelector.append(level);
+  // Toutes les variations de la limite choisie que le réseau permet, celles que le filtre bloque comprises (grisées) :
+  // la section sert à consulter (Simon, 7 décembre 2026, 13 h 55).
+  const selectedNumber = modeLimitNumber(selectedMode);
+  const allSiblings = state.selectedTonic && TONIC_RATIO_SET.has(state.selectedTonic)
+    ? MODE_PRESETS.filter((mode) => mode.group === selectedMode.group && mode.family === selectedMode.family
+      && modeLimitNumber(mode) === selectedNumber && networkAdmitsModeAtTonic(state.selectedTonic, mode)).sort(compareModePriority)
+    : selectedLimitModes;
+  selectedLimitModes = allSiblings.length ? allSiblings : selectedLimitModes;
   renderModeVariationSelector(selectedLimitModes);
 }
 
@@ -13063,8 +13069,9 @@ function appendColorizedModeSpecific(container, mode) {
   }
 }
 
-// Section « Variations et rotations » (Simon, 7 décembre 2026, maquette) : les modes de la limite choisie, un par ligne,
-// dans l'ordre de priorité; le choix marqué d'un trait à gauche et en gras; le niveau quand ce n'est pas 1.
+// Section « Variations et rotations » (Simon, 7 décembre 2026) : les modes de la limite choisie, un par ligne, dans
+// l'ordre de priorité; le choix marqué d'un trait à gauche et en gras; le niveau toujours, même 1 (« (niv. 1) »);
+// un mode que le filtre bloque reste visible, grisé, avec « Bloqué par le filtre » au survol.
 function renderModeVariationSelector(siblings = []) {
   const container = elements.modeVariationSelector;
   if (!container) return;
@@ -13076,14 +13083,16 @@ function renderModeVariationSelector(siblings = []) {
     button.className = "mode-variation-button";
     button.dataset.modeId = mode.id;
     button.setAttribute("aria-pressed", String(mode.id === state.selectedModeId));
-    appendColorizedModeName(button, mode, { abbreviated: true });
-    if ((mode.level ?? 1) > 1) {
-      const level = document.createElement("span");
-      level.className = "mode-variation-level";
-      level.textContent = `(niv. ${mode.level})`;
-      level.title = `Niveau ${mode.level}`;
-      button.append(level);
+    if (!modeLevelIsActive(mode)) {
+      button.classList.add("is-filtered");
+      button.setAttribute("aria-disabled", "true");
+      button.title = "Bloqué par le filtre";
     }
+    appendColorizedModeName(button, mode, { abbreviated: true });
+    const level = document.createElement("span");
+    level.className = "mode-variation-level";
+    level.textContent = `(niv. ${mode.level ?? 1})`;
+    button.append(level);
     return button;
   }));
   syncModeDetailsSection();
@@ -19441,7 +19450,8 @@ elements.modeMenuPopover.addEventListener("keydown", (event) => {
 
 elements.modeVariationSelector?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-mode-id]");
-  if (!button) return;
+  // Un mode bloqué par le filtre se consulte (grisé) mais ne se choisit pas.
+  if (!button || button.getAttribute("aria-disabled") === "true") return;
   stopAllSounds();
   discardModulationPreview();
   clearIntervalTransitionContexts();
@@ -23137,15 +23147,13 @@ function orderChordReadings(readings, bass) {
     .map((item) => item.reading);
 }
 
-/** Renversement (lot v95, Simon, 10 novembre 2026, 16 h 50–16 h 53) : basse écrite après « / » (ex. Dadd9/A, G7/F)
- *  seulement si la basse jouée est la quinte (harmonique 3), la tierce de limite 5 (5/4 ou 6/5) ou la septième de
- *  l'accord; aucune autre note à la basse n'est notée. Renvoie la basse (rapport) ou null. */
+/** Renversement (règle de Simon du 7 décembre 2026, qui remplace celle du 10 novembre) : toute note de l'accord à la
+ *  basse, sauf la fondamentale, s'écrit après « / » — tierces (5/4, 6/5, 7/6), quintes (3/2, 7/5, 25/16), sixte,
+ *  septièmes, neuvième, quarte de add11 et add♯11. Le nom de l'accord ne change pas (ex. ♮C 6add♯11/A, ♮D 9no3/E).
+ *  Renvoie la basse (rapport) ou null. */
 function chordInversionBass(reading, bass) {
   if (!reading?.tonic || !bass || reading.tonic === bass) return null;
-  const interval = divideAndReduce(bass, reading.tonic);
-  if (interval === "3/2" || interval === "5/4" || interval === "6/5") return bass;
-  const cents = typeof ratioCents === "function" ? ratioCents(interval) : 0;
-  return cents > 940 && cents < 1150 ? bass : null; // septième (7/4, 16/9, 9/5, 11/6, 15/8…), jamais une sixte
+  return bass;
 }
 
 /** Deux sons distincts : nom de l'intervalle (ex. 3M), d'après les degrés écrits sur la portée, ramené dans l'octave. */
@@ -28831,14 +28839,8 @@ function buildModeFilterDialog() {
 
 function openModeFilterDialog() {
   modeFilterDialog ??= buildModeFilterDialog();
-  // À l'ouverture : le niveau et la gamme du mode choisi sont ouverts.
-  const selected = selectedModeById();
-  if (selected) {
-    modeFilterOpenBranches.add(`niveau-${selected.level ?? 1}`);
-    modeFilterOpenBranches.add(`niveau-${selected.level ?? 1}|${selected.group}`);
-  } else if (!modeFilterOpenBranches.size) {
-    modeFilterOpenBranches.add("niveau-1");
-  }
+  // À l'ouverture, tout est fermé (Simon, 7 décembre 2026) : on ouvre ce qu'on veut voir.
+  modeFilterOpenBranches.clear();
   modeFilterDialog.hidden = false;
   renderModeFilterTree();
   document.querySelector("#mode-filter-button")?.setAttribute("aria-expanded", "true");

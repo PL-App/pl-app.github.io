@@ -7305,11 +7305,6 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 .selection-list-count { color: var(--muted); font-weight: 300; }
 .selection-list-group-head:focus-visible, .selection-list-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
-/* Niveau du mode choisi (Simon, 7 décembre 2026) : dans l'espace libre à droite des quatre limites; rien au niveau 1. */
-.mode-variant-selector { position: relative; }
-.mode-level-indicator { position: absolute; top: 0; right: -72px; width: 72px; height: 100%; display: flex; align-items: flex-start;
-  justify-content: center; padding-top: 4px; box-sizing: border-box; color: var(--ink); font-size: var(--fs-1); white-space: nowrap; }
-
 /* Section Variations et rotations (Simon, 7 décembre 2026, maquette) : bande repliable comme Type, Liste et Modulations;
    un mode par ligne, le choix marqué d'un trait à gauche et en gras; les rotations sous un trait fin. */
 .mode-details-section[hidden], .mode-details-body[hidden] { display: none; }
@@ -7325,6 +7320,9 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 .mode-variation-button:hover { background: #eeeae1; }
 .mode-variation-button[aria-pressed="true"] { box-shadow: inset 2px 0 0 var(--ink); font-weight: 600; }
 .mode-variation-level { padding-left: 8px; font-weight: 400; }
+/* Bloqué par le filtre (7 décembre 2026) : visible, grisé comme une limite absente. */
+.mode-variation-button.is-filtered, .mode-rotation-entry.is-filtered { opacity: .35; cursor: default; }
+.mode-variation-button.is-filtered:hover { background: transparent; }
 .mode-variation-discordant { color: #FF0000; }
 .mode-details-section.has-both .mode-rotation-control { margin: 6px 8px 0 20px; padding-top: 4px; border-top: 1px solid var(--line); }
 .mode-details-section .mode-rotation-control { padding: 0; background: transparent; }
