@@ -2,6 +2,7 @@ const DEGREE_TO_PITCH_CLASS = new Map([
   ["1", 0],
   ["♭2", 1],
   ["2", 2],
+  ["♯2", 3],
   ["♭3", 3],
   ["3", 4],
   ["♭4", 4],
@@ -21,6 +22,10 @@ const DEGREE_SPELLING_OVERRIDES = new Map([
   ["13/10", "♭4"],
   ["25/16", "♯5"],
   ["11/9", "3"],
+  // Fonction tonale du Traité (6 décembre 2026) : 11/6 est un 7, 7/5 un ♭5, 75/64 un ♯2.
+  ["11/6", "7"],
+  ["7/5", "♭5"],
+  ["75/64", "♯2"],
 ]);
 
 function modulo12(value) {
@@ -111,7 +116,7 @@ export function buildGenericModeCatalog(modeGroups) {
       }
 
       modes.push({
-        id: `${groupIndex}-${familyIndex}`,
+        id: family.id ?? `${groupIndex}-${familyIndex}`,
         group: group.label,
         name: family.label,
         degrees: [...variants[0].degrees],

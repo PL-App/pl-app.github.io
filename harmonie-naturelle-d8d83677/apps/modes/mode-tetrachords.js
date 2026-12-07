@@ -19,6 +19,7 @@ const TETRACHORD_RATIOS = Object.freeze({
   "Phryg-60L7sm": ["1/1", "21/20", "7/6", "4/3"],
   "Phryg-60L7m": ["1/1", "21/20", "6/5", "4/3"],
   "Phryg-12L13": ["1/1", "13/12", "7/6", "4/3"],
+  "Phryg-48L7": ["1/1", "49/48", "7/6", "4/3"],
   "Phryg3-60L5": ["1/1", "16/15", "5/4", "4/3"],
   "Phryg3-60L7": ["1/1", "21/20", "5/4", "4/3"],
   "Phryg3-108L7": ["1/1", "28/27", "5/4", "4/3"],
@@ -26,12 +27,12 @@ const TETRACHORD_RATIOS = Object.freeze({
   "Phryg3-12L13": ["1/1", "13/12", "5/4", "4/3"],
 });
 
-// Catalogue retenu du Traité, révision du 3 septembre 2026.
+// Catalogue retenu du Traité, révision du 3 septembre 2026; Phryg-48L7 ajouté (20 tétracordes, 4 décembre 2026).
 // Les tétracordes non retenus ne participent ni au menu ni aux pointillés.
 const RETAINED_TETRACHORD_GROUPS = Object.freeze([
   { label: "Majeur", codes: ["Maj-24L5", "Maj-36L5", "Maj-21L7", "Maj-9L11"] },
   { label: "Mineur", codes: ["Min-120L5", "Min-18L7", "Min-24L7", "Min-105L7", "Min-30L11"] },
-  { label: "Phrygien", codes: ["Phryg-15L5", "Phryg-54L7", "Phryg-60L7sm", "Phryg-60L7m", "Phryg-12L13"] },
+  { label: "Phrygien", codes: ["Phryg-15L5", "Phryg-54L7", "Phryg-60L7sm", "Phryg-60L7m", "Phryg-12L13", "Phryg-48L7"] },
   { label: "Phrygien 3", codes: ["Phryg3-60L5", "Phryg3-60L7", "Phryg3-108L7", "Phryg3-27L11", "Phryg3-12L13"] },
 ]);
 
@@ -140,7 +141,12 @@ function matchingTetrachordStarts(ratios, tetrachordName) {
 }
 
 function documentedTetrachordPairs(mode) {
-  const constructions = MODE_TETRACHORD_CONSTRUCTIONS[mode.label] ?? [];
+  // Table du Traité (260903) pour les 49 modes d'origine, sous leur ancien nom au besoin; sinon les constructions
+  // du catalogue des 432 modes (refonte du 6 décembre 2026).
+  const constructions = MODE_TETRACHORD_CONSTRUCTIONS[mode.label]
+    ?? MODE_TETRACHORD_CONSTRUCTIONS[mode.legacyLabel]
+    ?? mode.tetrachords
+    ?? [];
   const retained = new Set(RETAINED_TETRACHORD_GROUPS.flatMap((group) => group.codes));
   return constructions.flatMap((codes, sourceIndex) => {
     if (codes.length !== 2 || codes.some((code) => !retained.has(code))) return [];

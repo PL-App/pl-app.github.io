@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=e897309f" />
+    <link rel="stylesheet" href="./styles.css?v=97a97b1a" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -451,16 +451,27 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
               <div class="mode-variant-selector" id="mode-variant-selector" role="group" aria-label="Limite harmonique"></div>
             </div>
 
+            <!-- Variations et rotations (Simon, 7 décembre 2026, maquette) : section repliable sous les limites. -->
+            <div class="mode-details-section" id="mode-details-section" hidden>
+              <div class="panel-section-head">
+                <button type="button" class="panel-section-toggle" data-section-toggle="variations" aria-expanded="true" aria-controls="mode-details-body">Variations et rotations<span class="panel-section-chevron" aria-hidden="true"></span></button>
+              </div>
+              <div class="mode-details-body" id="mode-details-body">
+                <div class="mode-variation-selector" id="mode-variation-selector" role="group" aria-label="Variations du mode" hidden></div>
+                <section class="mode-rotation-control" id="mode-rotation-control" hidden aria-label="Rotations exactes">
+                  <div class="mode-rotation-details" id="mode-rotation-details" aria-live="polite"></div>
+                </section>
+              </div>
+            </div>
+
             <button type="button" class="panel-section-toggle kind-section-toggle" data-section-toggle="kind" aria-expanded="false" aria-controls="selection-kind-switch"><span>Type</span><span class="kind-section-current"></span><span class="panel-section-chevron" aria-hidden="true"></span></button>
             <div class="selection-kind-switch" id="selection-kind-switch" role="group" aria-label="Choisir le menu des intervalles, des tétracordes, des accords ou des modes">
               <button type="button" data-harmonic-view="intervalles" aria-pressed="true">Intervalles</button>
               <button type="button" data-harmonic-view="accords" aria-pressed="false">Accords</button>
               <button type="button" data-harmonic-view="tetracordes" aria-pressed="false">Tétracordes</button>
               <button type="button" data-harmonic-view="modes" aria-pressed="false">Modes</button>
+              <button type="button" class="mode-filter-button" id="mode-filter-button" aria-haspopup="dialog" aria-controls="mode-filter-dialog" hidden>Filtres</button>
             </div>
-            <section class="mode-rotation-control" id="mode-rotation-control" hidden aria-label="Rotation modale exacte">
-              <div class="mode-rotation-details" id="mode-rotation-details" aria-live="polite"></div>
-            </section>
             </div>
 
             <section class="selection-browse" id="selection-browse" hidden aria-label="Liste et modulations">
@@ -1333,7 +1344,7 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="../accords/chords-data.js?v=e6585dc9" defer></script>
     <script src="./mode-chords.js?v=793cdbf2" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
-    <script src="./mode-tetrachords.js?v=658e8a37" defer></script>
-    <script src="./app.js?v=103c11d0" defer></script>
+    <script src="./mode-tetrachords.js?v=ced9ae74" defer></script>
+    <script src="./app.js?v=ef8c1f21" defer></script>
   </body>
 </html>
