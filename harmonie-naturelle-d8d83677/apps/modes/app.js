@@ -6514,15 +6514,48 @@ function exactModeRotationRelations(targetMode) {
   });
 }
 
+/** Tonique du mode d'origine d'une rotation : la tonique actuelle divisée par le rapport du degré dans ce mode. */
+function modeRotationSourceTonic(relation, tonic = state.selectedTonic) {
+  return divideAndReduce(tonic, relation.degreeRatio);
+}
+
+/** Une rotation se clique (Simon, 7 décembre 2026) si son mode passe le filtre et que sa tonique est dans le réseau. */
+function modeRotationIsSelectable(relation, tonic = state.selectedTonic) {
+  if (!modeLevelIsActive(relation.sourceMode)) return false;
+  const sourceTonic = modeRotationSourceTonic(relation, tonic);
+  return Boolean(sourceTonic && TONIC_RATIO_SET.has(sourceTonic)
+    && (typeof networkAdmitsModeAtTonic !== "function" || networkAdmitsModeAtTonic(sourceTonic, relation.sourceMode)));
+}
+
+// Abréviations des modes de la Majeure, réservées aux rotations, seulement quand la ligne ne tient pas autrement
+// (Simon, 7 décembre 2026, 17 h 23). Ailleurs, la Majeure ne s'abrège pas.
+const MODE_ROTATION_TIGHT_ABBREVIATIONS = new Map([
+  ["Lydien", "Lyd."], ["Ionien", "Ion."], ["Mixolydien", "Mixo."], ["Dorien", "Dor."],
+  ["Éolien", "Éol."], ["Phrygien", "Phryg."], ["Locrien", "Locr."],
+].map(([name, label]) => [formatModeLabel(name), label]));
+
+function appendModeRotationName(container, mode) {
+  const tight = MODE_ROTATION_TIGHT_ABBREVIATIONS.get(formatModeLabel(mode.family));
+  if (!tight) {
+    appendColorizedModeName(container, mode, { abbreviated: true });
+    return;
+  }
+  container.append(document.createTextNode(`${tight} `));
+  appendColorizedModeSpecific(container, mode);
+}
+
 function renderModeRotationControl() {
   const visible = state.catalog === "modes" && Boolean(state.selectedTonic && state.selectedFamily);
   const selectedMode = visible ? selectedModeById() : null;
-  // Les rotations permises par le filtre d'abord, puis celles qu'il bloque (grisées).
+  // Ordre (Simon, 7 décembre 2026, 17 h 05) : les rotations permises par le filtre d'abord, puis par niveau, puis
+  // par degré.
   const relations = exactModeRotationRelations(selectedMode)
-    .sort((a, b) => Number(!modeLevelIsActive(a.sourceMode)) - Number(!modeLevelIsActive(b.sourceMode)));
+    .sort((a, b) => Number(!modeLevelIsActive(a.sourceMode)) - Number(!modeLevelIsActive(b.sourceMode))
+      || (a.sourceMode.level ?? 1) - (b.sourceMode.level ?? 1)
+      || a.startIndex - b.startIndex);
   elements.modeRotationDetails.replaceChildren();
   // Rotations (Simon, 7 décembre 2026) : dans la section Variations et rotations, sans « Rotation : » ni niveau;
-  // une ligne par rotation (« VI de Phrygien L5 v16/15 »), au code de couleur. Pas de ligne sans rotation.
+  // une ligne par rotation (« VI : Phrygien L5 v16/15 »), au code de couleur. Pas de ligne sans rotation.
   elements.modeRotationControl.hidden = !selectedMode || !relations.length;
   if (elements.modeRotationControl.hidden) {
     elements.modeRotationDetails.removeAttribute("aria-label");
@@ -6531,15 +6564,25 @@ function renderModeRotationControl() {
     return;
   }
   const descriptions = [];
-  relations.forEach(({ degree, sourceMode }) => {
-    const entry = document.createElement("div");
+  relations.forEach((relation) => {
+    const { degree, sourceMode } = relation;
+    const entry = document.createElement("button");
+    entry.type = "button";
     entry.className = "mode-rotation-entry";
+    entry.dataset.modeId = sourceMode.id;
+    const sourceTonic = modeRotationSourceTonic(relation);
+    if (sourceTonic) entry.dataset.tonic = sourceTonic;
     if (!modeLevelIsActive(sourceMode)) {
       entry.classList.add("is-filtered");
+      entry.setAttribute("aria-disabled", "true");
       entry.title = "Bloqué par le filtre";
+    } else if (!modeRotationIsSelectable(relation)) {
+      entry.classList.add("is-unavailable");
+      entry.setAttribute("aria-disabled", "true");
+      entry.title = "Tonique hors du réseau";
     }
-    // « III : Lyd. ♯5 L5 (niv. 2) » (Simon, 7 décembre 2026, 15 h 43), comme le chiffrage d'une modulation; le nom
-    // complet, ou son abréviation quand la ligne ne tient pas (fitModeRotationNames).
+    // « III : Lyd. ♯5 L5 » (Simon, 7 décembre 2026), comme le chiffrage d'une modulation; sans niveau (17 h 14 : trop
+    // de lignes coupées). Le nom complet, sinon l'abréviation, sinon (Majeure) l'abréviation réservée aux rotations.
     entry.append(document.createTextNode(`${degree}\u00a0: `));
     const full = document.createElement("span");
     full.className = "mode-rotation-name is-full";
@@ -6548,10 +6591,11 @@ function renderModeRotationControl() {
     short.className = "mode-rotation-name is-short";
     short.hidden = true;
     appendColorizedModeName(short, sourceMode, { abbreviated: true });
-    const level = document.createElement("span");
-    level.className = "mode-variation-level";
-    level.textContent = `(niv. ${sourceMode.level ?? 1})`;
-    entry.append(full, short, level);
+    const tight = document.createElement("span");
+    tight.className = "mode-rotation-name is-tight";
+    tight.hidden = true;
+    appendModeRotationName(tight, sourceMode);
+    entry.append(full, short, tight);
     const description = `${formatModeLabel(selectedMode.label)} est le degré ${degree} de ${formatModeLabel(sourceMode.label)}`;
     entry.setAttribute("aria-label", description);
     descriptions.push(description);
@@ -6770,24 +6814,24 @@ function modeLimitNumber(mode) {
   return Number(modeSpecificLabel(mode).match(/^L(5|7|11|13)/)?.[1] ?? 99);
 }
 
-/** Une rotation par ligne : le nom complet du mode d'origine, ou son abréviation si la ligne déborde. */
+/** Une rotation par ligne : le nom complet du mode d'origine, sinon son abréviation, sinon (modes de la Majeure)
+ *  l'abréviation réservée aux rotations; si la ligne déborde encore, elle passe à la ligne. */
 function fitModeRotationNames() {
   const details = elements.modeRotationDetails;
   if (!details?.querySelectorAll) return;
   details.querySelectorAll(".mode-rotation-entry").forEach((entry) => {
-    const full = entry.querySelector(".mode-rotation-name.is-full");
-    const short = entry.querySelector(".mode-rotation-name.is-short");
-    if (!full || !short) return;
-    full.hidden = false;
-    short.hidden = true;
+    const names = [".is-full", ".is-short", ".is-tight"].map((name) => entry.querySelector(`.mode-rotation-name${name}`));
+    if (names.some((name) => !name)) return;
+    const show = (index) => names.forEach((name, position) => { name.hidden = position !== index; });
     entry.classList.remove("is-wrapped");
+    show(0);
     if (!entry.clientWidth) return;
-    if (entry.scrollWidth > entry.clientWidth + 1) {
-      full.hidden = true;
-      short.hidden = false;
-      // Même abrégée (les modes de la Majeure ne s'abrègent pas), la ligne peut déborder : elle passe alors à la ligne.
-      if (entry.scrollWidth > entry.clientWidth + 1) entry.classList.add("is-wrapped");
-    }
+    const overflows = () => entry.scrollWidth > entry.clientWidth + 1;
+    if (!overflows()) return;
+    show(1);
+    if (!overflows()) return;
+    show(2);
+    if (overflows()) entry.classList.add("is-wrapped");
   });
 }
 
@@ -19497,6 +19541,26 @@ elements.modeVariationSelector?.addEventListener("click", (event) => {
   discardModulationPreview();
   clearIntervalTransitionContexts();
   state.selectedModeId = button.dataset.modeId;
+  elements.modeSelect.value = state.selectedModeId;
+  updateModeMenuLabel();
+  render();
+});
+
+// Une rotation se clique comme une variation (Simon, 7 décembre 2026) : elle choisit le mode d'origine sur sa propre
+// tonique (la tonique actuelle divisée par le rapport du degré). Bloquée par le filtre ou hors du réseau : rien.
+elements.modeRotationDetails?.addEventListener("click", (event) => {
+  const entry = event.target.closest(".mode-rotation-entry[data-mode-id]");
+  if (!entry || entry.getAttribute("aria-disabled") === "true") return;
+  const tonic = entry.dataset.tonic;
+  const mode = selectedModeById(entry.dataset.modeId);
+  if (!mode || !tonic || !TONIC_RATIO_SET.has(tonic)) return;
+  stopAllSounds();
+  discardModulationPreview();
+  clearIntervalTransitionContexts();
+  state.selectedTonic = tonic;
+  state.selectedFamily = TONIC_FAMILY_BY_RATIO.get(tonic);
+  state.selectedModeId = mode.id;
+  populateSelectionMenu();
   elements.modeSelect.value = state.selectedModeId;
   updateModeMenuLabel();
   render();
