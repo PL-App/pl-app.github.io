@@ -1522,9 +1522,6 @@ const altoCelloModes = MODE_PRESETS.filter((mode) => ALTO_CELLO_MODE_LABELS.incl
 if (altoCelloModes.length !== ALTO_CELLO_MODE_LABELS.length) {
   throw new Error("Le catalogue Alto-vcelle ne retrouve pas ses trois modes.");
 }
-ALTO_CELLO_NETWORK_CONFIGURATION.excludedModeIds = MODE_PRESETS
-  .filter((mode) => !ALTO_CELLO_MODE_LABELS.includes(mode.label))
-  .map((mode) => mode.id);
 
 let modeConnectionApi = null;
 let genericModeCatalog = [];
@@ -2110,8 +2107,6 @@ const elements = {
   networkFamilyConfig: document.querySelector("#network-family-config"),
   networkFunctionBulk: document.querySelector("#network-function-bulk"),
   networkFunctionConfig: document.querySelector("#network-function-config"),
-  networkModeBulk: document.querySelector("#network-mode-bulk"),
-  networkModeConfig: document.querySelector("#network-mode-config"),
   networkCopyDataButton: document.querySelector("#network-copy-data-button"),
   networkCopyDataStatus: document.querySelector("#network-copy-data-status"),
   networkGeneratorNote: document.querySelector("#network-generator-note"),
@@ -6909,10 +6904,9 @@ function normalizeNetworkConfiguration(configuration, fallbackId = networkPreset
     // La liste précise n'est plus configurable dans le Réseau : elle reste
     // l'inventaire de référence utilisé pour construire les menus.
     concordances: [...NETWORK_CONCORDANCE_RATIOS],
-    excludedModeIds: Array.isArray(source.excludedModeIds)
-      ? [...new Set(source.excludedModeIds.map(String))]
-        .filter((id) => MODE_PRESETS.some((mode) => mode.id === id))
-      : [],
+    // Plus de liste de modes dans le Réseau (Simon, 7 décembre 2026) : le choix des modes passe par la fenêtre Filtres.
+    // Une liste enregistrée avant ce lot ne compte plus; chaque réseau montre tous les modes que ses notes permettent.
+    excludedModeIds: [],
     families: {},
   };
   NETWORK_FAMILY_ORDER.forEach((familyKey) => {
@@ -8390,12 +8384,10 @@ function networkBulkActions(scope) {
   const scopeLabels = {
     families: "Sélection globale des toniques",
     functions: "Sélection globale des fonctions",
-    modes: "Sélection globale des modes",
   };
   const datasetKeys = {
     families: "networkFamilyBulk",
     functions: "networkFunctionBulk",
-    modes: "networkModeBulk",
   };
   actions.setAttribute("aria-label", scopeLabels[scope]);
   [
@@ -8635,11 +8627,6 @@ function refreshImportedNetworkFilters() {
     }, networkManager.draft.id);
     elements.networkConfigurePanel.hidden = false;
     renderImportedNetworkFamilyConfiguration(configuration);
-    if (document.querySelector("#network-modes-title")?.parentElement?.open) {
-      renderNetworkModeConfiguration(configuration);
-    } else {
-      elements.networkModeBulk.replaceChildren(...networkBulkActions("modes").children);
-    }
   } catch {
     // No stale choices against incomplete input. Keep the text editable.
     elements.networkConfigurePanel.hidden = true;
@@ -8705,7 +8692,56 @@ const NETWORK_FUNCTION_LIMITS = [5, 7, 11, 13];
 
 function modalFunctionLimit(ratio) {
   const primes = factorOddPrimes(parseFraction(ratio));
-  return NETWORK_FUNCTION_LIMITS.findLast((prime) => primes.has(BigInt(prime))) ?? 5;
+  return NETWORK_FUNCTION_LIMITS.findLast((prime) => primes.has(BigInt(prime))) ?? 3;
+}
+
+// Définition de chaque niveau, au survol (Traité 261205, « Lignes de force et niveaux »).
+const MODAL_FUNCTION_LEVEL_DEFINITIONS = new Map([
+  [1, "Niveau 1 : toutes les notes sont les notes attendues, concordantes avec la tonique et avec la quinte."],
+  [2, "Niveau 2 : une note concordante avec la quinte dans une seule position (16/15, 11/10, 13/10, 13/12, 11/6); "
+    + "une quinte altérée (7/5 ou 25/16); ou une note concordante, mais autre que la note attendue."],
+  [3, "Niveau 3 : une note toujours discordante avec la quinte (28/27, 10/9, 8/7, 11/9, 16/9, 40/21); "
+    + "ou aucune triade majeure, mineure ou sous-mineure sur la tonique."],
+  [4, "Niveau 4 : une note discordante avec la tonique, concordante avec la quinte dans au moins une position; "
+    + "une note discordante avec la tonique et aucune triade majeure, mineure ou sous-mineure sur la tonique; "
+    + "ou deux notes discordantes avec la tonique, concordantes avec la quinte dans les deux positions."],
+]);
+
+/** Fonctions d'un niveau, par hauteur (refonte du panneau Réseau, Simon, 7 décembre 2026). */
+function modalFunctionsOfLevel(level) {
+  return OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => (MODAL_FUNCTION_LEVELS.get(ratio) ?? 4) === level);
+}
+
+function setNetworkCheckState(checkbox, selectedCount, total) {
+  checkbox.checked = total > 0 && selectedCount === total;
+  checkbox.indeterminate = selectedCount > 0 && selectedCount < total;
+}
+
+// Cases Niveau 1 à 4 de la bande Fonctions modales : elles valent pour toutes les familles actives.
+function renderNetworkFunctionGlobalLevels(configuration) {
+  const levels = document.createElement("div");
+  levels.className = "network-function-global-levels";
+  levels.setAttribute("role", "group");
+  levels.setAttribute("aria-label", "Niveaux des fonctions, toutes les familles");
+  const activeFamilies = NETWORK_FAMILY_ORDER.map((key) => configuration.families[key]).filter((family) => family.enabled);
+  MODE_LEVELS.forEach((level) => {
+    const ratios = modalFunctionsOfLevel(level);
+    const label = document.createElement("label");
+    label.className = "network-function-global-level";
+    label.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.dataset.networkFunctionGlobalLevel = String(level);
+    checkbox.setAttribute("aria-label", `Niveau ${level}, toutes les familles`);
+    checkbox.disabled = !activeFamilies.length;
+    const total = ratios.length * activeFamilies.length;
+    const selected = activeFamilies.reduce((sum, family) => (
+      sum + ratios.filter((ratio) => family.functions.includes(ratio)).length), 0);
+    setNetworkCheckState(checkbox, selected, total);
+    label.append(checkbox, document.createTextNode(String(level)));
+    levels.append(label);
+  });
+  return levels;
 }
 
 function renderNetworkFunctionConfiguration(configuration) {
@@ -8725,40 +8761,33 @@ function renderNetworkFunctionConfiguration(configuration) {
       button.dataset.networkBulkAction = button.textContent === "Tout" ? "all" : "none";
       button.disabled = !familyConfiguration.enabled;
     });
-    const columns = document.createElement("div");
-    columns.className = "network-function-columns";
-    columns.setAttribute("role", "group");
-    columns.setAttribute("aria-label", `Fonctions modales de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
-    NETWORK_FUNCTION_LIMITS.forEach((limit) => {
-      const column = document.createElement("section");
-      column.className = "network-function-column";
+    // Une rangée par niveau (Traité 261205, « Lignes de force et niveaux »), avec sa case (tout, rien ou en partie);
+    // les notes par hauteur, au code de couleur (Simon, 7 décembre 2026).
+    const levels = document.createElement("div");
+    levels.className = "network-function-levels";
+    levels.setAttribute("role", "group");
+    levels.setAttribute("aria-label", `Fonctions modales de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
+    MODE_LEVELS.forEach((level) => {
+      const ratios = modalFunctionsOfLevel(level);
+      if (!ratios.length) return;
+      const row = document.createElement("section");
+      row.className = "network-function-level-row";
+      row.dataset.level = String(level);
       const heading = document.createElement("label");
-      heading.className = "network-function-column-heading";
-      const limitCheck = document.createElement("input");
-      limitCheck.type = "checkbox";
-      limitCheck.dataset.networkFunctionLimit = String(limit);
-      limitCheck.dataset.networkFunctionFamily = familyKey;
-      limitCheck.disabled = !familyConfiguration.enabled;
-      // Classées par niveau (le plus bas niveau des modes qui emploient la note), puis par hauteur (6 décembre 2026).
-      const ratios = OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => modalFunctionLimit(ratio) === limit)
-        .sort((first, second) => (MODAL_FUNCTION_LEVELS.get(first) ?? 9) - (MODAL_FUNCTION_LEVELS.get(second) ?? 9)
-          || ratioCents(first) - ratioCents(second));
-      const selectedCount = ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length;
-      limitCheck.checked = selectedCount > 0 && selectedCount === ratios.length;
-      limitCheck.indeterminate = selectedCount > 0 && selectedCount < ratios.length;
-      limitCheck.setAttribute("aria-label", `Toutes les fonctions de limite ${limit}`);
-      heading.append(limitCheck, document.createTextNode(String(limit)));
-      column.append(heading);
-      let previousLevel = null;
+      heading.className = "network-function-level-heading";
+      heading.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
+      const levelCheck = document.createElement("input");
+      levelCheck.type = "checkbox";
+      levelCheck.dataset.networkFunctionLevel = String(level);
+      levelCheck.dataset.networkFunctionFamily = familyKey;
+      levelCheck.disabled = !familyConfiguration.enabled;
+      levelCheck.setAttribute("aria-label", `Toutes les fonctions du niveau ${level}`);
+      setNetworkCheckState(levelCheck,
+        ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
+      heading.append(levelCheck, document.createTextNode(`Niveau ${level}`));
+      const notes = document.createElement("div");
+      notes.className = "network-function-level-notes";
       ratios.forEach((ratio) => {
-        const level = MODAL_FUNCTION_LEVELS.get(ratio) ?? null;
-        if (level !== previousLevel) {
-          const levelHeading = document.createElement("div");
-          levelHeading.className = "network-function-level";
-          levelHeading.textContent = `Niveau ${level}`;
-          column.append(levelHeading);
-          previousLevel = level;
-        }
         const label = document.createElement("label");
         label.className = "network-function-choice";
         const checkbox = document.createElement("input");
@@ -8768,89 +8797,17 @@ function renderNetworkFunctionConfiguration(configuration) {
         checkbox.dataset.networkFamilyFunction = familyKey;
         checkbox.dataset.networkFunctionRatio = ratio;
         label.append(checkbox, createColorizedRatio(ratio));
-        column.append(label);
+        notes.append(label);
       });
-      columns.append(column);
+      row.append(heading, notes);
+      levels.append(row);
     });
-    details.append(localActions, columns);
+    details.append(localActions, levels);
     tree.append(details);
   });
-  elements.networkFunctionBulk.replaceChildren(...networkBulkActions("functions").children);
+  const bulk = networkBulkActions("functions");
+  elements.networkFunctionBulk.replaceChildren(renderNetworkFunctionGlobalLevels(configuration), ...bulk.children);
   elements.networkFunctionConfig.replaceChildren(tree);
-}
-
-function renderNetworkModeConfiguration(configuration) {
-  const tree = document.createElement("div");
-  tree.className = "network-config-tree";
-  // Tous les modes sont permis dans le panneau, présents ou non dans le réseau (Simon, 5 novembre 2026, 13 h 55) :
-  // jamais désactivés; modifier la liste ou les toniques ne touche pas au choix. Le site n'utilise ensuite que les
-  // modes que le réseau peut former.
-  const possibleIds = new Set(MODE_PRESETS.map((mode) => mode.id));
-  MODE_GROUPS.forEach((group, groupIndex) => {
-    const groupTitle = document.createElement("span");
-    const groupCheck = document.createElement("input");
-    groupCheck.type = "checkbox";
-    groupCheck.dataset.networkModeGroup = String(groupIndex);
-    groupCheck.setAttribute("aria-label", `Tous les modes de ${group.label}`);
-    groupCheck.addEventListener("click", (event) => event.stopPropagation());
-    groupTitle.append(groupCheck, document.createTextNode(group.label));
-    const details = networkDetails(`modes:${groupIndex}`, groupTitle);
-    const groupModes = MODE_PRESETS.filter((mode) => mode.group === group.label);
-    const groupPossible = groupModes.filter((mode) => possibleIds.has(mode.id));
-    const groupSelected = groupPossible.filter((mode) => !configuration.excludedModeIds.includes(mode.id)).length;
-    groupCheck.checked = groupPossible.length > 0 && groupSelected === groupPossible.length;
-    groupCheck.indeterminate = groupSelected > 0 && groupSelected < groupPossible.length;
-    groupCheck.disabled = groupPossible.length === 0;
-    group.families.forEach((family, familyIndex) => {
-      const familyTitle = document.createElement("span");
-      const familyCheck = document.createElement("input");
-      familyCheck.type = "checkbox";
-      familyCheck.dataset.networkModeFamily = `${groupIndex}:${familyIndex}`;
-      familyCheck.setAttribute("aria-label", `Tous les modes de ${family.label}`);
-      familyCheck.addEventListener("click", (event) => event.stopPropagation());
-      familyTitle.append(familyCheck, document.createTextNode(family.label));
-      const familyDetails = networkDetails(`modes:${groupIndex}:${familyIndex}`, familyTitle,
-        { open: details.open });
-      const list = document.createElement("div");
-      list.className = "network-config-choice-list";
-      const familyPossible = [];
-      family.presets.forEach((preset, presetIndex) => {
-        const mode = MODE_PRESETS.find((entry) => entry.id === preset.id);
-        if (!mode) return;
-        const possible = possibleIds.has(mode.id);
-        if (possible) familyPossible.push(mode);
-        const label = document.createElement("label");
-        label.className = "network-config-choice";
-        label.classList.toggle("is-inactive", !possible);
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = possible && !configuration.excludedModeIds.includes(mode.id);
-        checkbox.disabled = !possible;
-        checkbox.dataset.networkModeId = mode.id;
-        const text = document.createElement("span");
-        const marker = mode.label.search(/\bL(?:5|7|11|13)/);
-        if (marker < 0) text.textContent = mode.label;
-        else {
-          text.append(document.createTextNode(mode.label.slice(0, marker)));
-          appendColorizedModeLimit(text, mode.label.slice(marker));
-        }
-        label.append(checkbox, text);
-        list.append(label);
-      });
-      const familySelected = familyPossible.filter((mode) => !configuration.excludedModeIds.includes(mode.id)).length;
-      familyCheck.checked = familyPossible.length > 0 && familySelected === familyPossible.length;
-      familyCheck.indeterminate = familySelected > 0 && familySelected < familyPossible.length;
-      familyCheck.disabled = familyPossible.length === 0;
-      familyDetails.append(list);
-      details.append(familyDetails);
-    });
-    details.addEventListener("toggle", () => {
-      if (details.open) details.querySelectorAll(":scope > details").forEach((child) => { child.open = true; });
-    });
-    tree.append(details);
-  });
-  elements.networkModeBulk.replaceChildren(...networkBulkActions("modes").children);
-  elements.networkModeConfig.replaceChildren(tree);
 }
 
 let networkPreviewFrame = null;
@@ -8947,11 +8904,6 @@ function renderNetworkConfigurator(message = "") {
   if (!fromScala) {
     renderNetworkFamilyConfiguration(configuration);
     renderNetworkFunctionConfiguration(configuration);
-    if (document.querySelector("#network-modes-title")?.parentElement?.open) {
-      renderNetworkModeConfiguration(configuration);
-    } else {
-      elements.networkModeBulk.replaceChildren(...networkBulkActions("modes").children);
-    }
   }
   // Panneau Réseau (Simon, 4 novembre 2026, 22 h 25–22 h 46). Réseau d'une touche (TFE enregistrée ou TFP du
   // catalogue) : seulement le bouton Frettier. Nouveau réseau : bande Construction (trois approches), repliable,
@@ -16174,7 +16126,6 @@ function networkAdmitsModeAtTonic(
 ) {
   return Boolean(
     mode
-    && !configuration.excludedModeIds?.includes(mode.id)
     && networkAllowsModeFunctionsAtTonic(tonic, mode, configuration)
     && networkContainsRatiosAtTonic(mode.ratios, tonic, configuration, options)
     && ratiosUseEnabledNetworkConcordances(mode.ratios, configuration)
@@ -19022,11 +18973,6 @@ document.querySelector("#network-edit-in-frettier")?.addEventListener("click", (
 elements.networkConfigUndo.addEventListener("click", () => travelNetworkDraftHistory("undo"));
 elements.networkConfigRedo.addEventListener("click", () => travelNetworkDraftHistory("redo"));
 elements.networkConfigReset.addEventListener("click", resetNetworkDraftToOpening);
-document.querySelector("#network-modes-title")?.parentElement?.addEventListener("toggle", (event) => {
-  if (!event.target.open || !networkManager.draft) return;
-  if (networkConfiguratorMethod === "scala") refreshImportedNetworkFilters();
-  else renderNetworkModeConfiguration(networkManager.draft);
-});
 [
   elements.networkNameInput,
   elements.networkDiapasonInput,
@@ -19203,19 +19149,35 @@ elements.networkFunctionBulk.addEventListener("click", (event) => {
   previewNetworkDraft();
 });
 
+function setFamilyLevelFunctions(family, level, selected) {
+  const ratios = modalFunctionsOfLevel(level);
+  family.functions = selected
+    ? OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => ratios.includes(ratio) || family.functions.includes(ratio))
+    : family.functions.filter((ratio) => !ratios.includes(ratio));
+}
+
+// Cases Niveau 1 à 4 de la bande Fonctions modales : toutes les familles actives à la fois.
+elements.networkFunctionBulk.addEventListener("change", (event) => {
+  const checkbox = event.target.closest("[data-network-function-global-level]");
+  if (!checkbox || !networkManager.draft) return;
+  rememberNetworkDraftChange();
+  const level = Number(checkbox.dataset.networkFunctionGlobalLevel);
+  NETWORK_FAMILY_ORDER.forEach((familyKey) => {
+    const family = networkManager.draft.families[familyKey];
+    if (family.enabled) setFamilyLevelFunctions(family, level, checkbox.checked);
+  });
+  previewNetworkDraft();
+});
+
 elements.networkFunctionConfig.addEventListener("change", (event) => {
   if (!networkManager.draft) return;
-  const rowCheck = event.target.dataset?.networkFunctionLimit
+  // Case d'un niveau dans une famille : coche ou décoche toutes les notes de ce niveau (Simon, 7 décembre 2026).
+  const levelCheck = event.target.dataset?.networkFunctionLevel
     && event.target.dataset?.networkFunctionFamily ? event.target : null;
-  if (rowCheck) {
+  if (levelCheck) {
     rememberNetworkDraftChange();
-    const family = networkManager.draft.families[rowCheck.dataset.networkFunctionFamily];
-    const ratios = OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => (
-      modalFunctionLimit(ratio) === Number(rowCheck.dataset.networkFunctionLimit)
-    ));
-    family.functions = rowCheck.checked
-      ? OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => ratios.includes(ratio) || family.functions.includes(ratio))
-      : family.functions.filter((ratio) => !ratios.includes(ratio));
+    const family = networkManager.draft.families[levelCheck.dataset.networkFunctionFamily];
+    setFamilyLevelFunctions(family, Number(levelCheck.dataset.networkFunctionLevel), levelCheck.checked);
     previewNetworkDraft();
     return;
   }
@@ -19238,46 +19200,6 @@ elements.networkFunctionConfig.addEventListener("click", (event) => {
   rememberNetworkDraftChange();
   networkManager.draft.families[button.dataset.networkFunctionLocalBulk].functions =
     button.dataset.networkBulkAction === "all" ? [...OPTIONAL_MODAL_FUNCTION_RATIOS] : [];
-  previewNetworkDraft();
-});
-
-elements.networkModeBulk.addEventListener("click", (event) => {
-  const bulk = event.target.closest("[data-network-mode-bulk]");
-  if (!bulk || !networkManager.draft) return;
-  rememberNetworkDraftChange();
-  networkManager.draft.excludedModeIds = bulk.dataset.networkModeBulk === "all"
-    ? [] : MODE_PRESETS.map((mode) => mode.id);
-  previewNetworkDraft();
-});
-
-elements.networkModeConfig.addEventListener("change", (event) => {
-  if (!networkManager.draft) return;
-  const groupCheck = event.target.dataset?.networkModeGroup !== undefined ? event.target : null;
-  const familyCheck = event.target.dataset?.networkModeFamily !== undefined ? event.target : null;
-  if (groupCheck || familyCheck) {
-    rememberNetworkDraftChange();
-    const [groupIndex, familyIndex] = familyCheck
-      ? familyCheck.dataset.networkModeFamily.split(":").map(Number)
-      : [Number(groupCheck.dataset.networkModeGroup), null];
-    const selected = Boolean((groupCheck ?? familyCheck).checked);
-    // Tous les modes sont permis dans le panneau (5 novembre 2026) : le groupe agit sur tous ses modes.
-    const affected = MODE_PRESETS.filter((mode) => (
-      mode.group === MODE_GROUPS[groupIndex].label
-      && (familyIndex === null || mode.family === MODE_GROUPS[groupIndex].families[familyIndex].label)
-    )).map((mode) => mode.id);
-    networkManager.draft.excludedModeIds = selected
-      ? networkManager.draft.excludedModeIds.filter((id) => !affected.includes(id))
-      : [...new Set([...networkManager.draft.excludedModeIds, ...affected])];
-    previewNetworkDraft();
-    return;
-  }
-  const checkbox = event.target.closest("[data-network-mode-id]");
-  if (!checkbox) return;
-  rememberNetworkDraftChange();
-  const id = checkbox.dataset.networkModeId;
-  networkManager.draft.excludedModeIds = checkbox.checked
-    ? networkManager.draft.excludedModeIds.filter((candidate) => candidate !== id)
-    : [...new Set([...networkManager.draft.excludedModeIds, id])];
   previewNetworkDraft();
 });
 

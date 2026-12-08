@@ -2807,14 +2807,12 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   padding: 0;
 }
 
-.network-function-columns {
+/* Fonctions par niveau (refonte du panneau Réseau, Simon, 7 décembre 2026) : une rangée par niveau, avec sa case;
+   les notes par hauteur, cinq par ligne. */
+.network-function-levels {
   display: grid;
-  grid-template-columns: repeat(4, max-content);
-  column-gap: 25px;
-  width: max-content;
-  max-width: calc(100% - 20px);
-  margin: 7px 10px 12px;
-  overflow-x: auto;
+  gap: 8px;
+  margin: 4px 10px 12px;
   background: #fff;
   font-size: var(--fs-2);
 }
@@ -2829,16 +2827,14 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   padding-left: 10px;
 }
 
-.network-function-column {
+.network-function-level-row {
   display: grid;
-  align-content: start;
-  gap: 3px;
-  min-width: 64px;
-  background: #fff;
+  gap: 2px;
 }
 
-.network-function-column-heading,
-.network-function-choice {
+.network-function-level-heading,
+.network-function-choice,
+.network-function-global-level {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2848,25 +2844,34 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   cursor: pointer;
 }
 
-.network-function-column-heading {
-  margin-bottom: 3px;
+.network-function-level-heading {
   font-weight: 600;
+  justify-self: start;
 }
 
-/* Fonctions classées par niveau (6 décembre 2026) : petit titre « Niveau n » avant chaque groupe. */
-.network-function-level {
-  margin-top: 4px;
-  color: var(--ink);
+.network-function-level-notes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 6px;
+  padding-left: 22px;
+}
+
+.network-function-global-levels {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 6px;
   font-size: var(--fs-1);
-  white-space: nowrap;
+  color: var(--ink);
 }
 
-.network-function-column:nth-child(1) .network-function-column-heading { color: rgb(196, 44, 44); }
-.network-function-column:nth-child(2) .network-function-column-heading { color: rgb(80, 96, 248); }
-.network-function-column:nth-child(3) .network-function-column-heading { color: rgb(220, 137, 56); }
-.network-function-column:nth-child(4) .network-function-column-heading { color: rgb(153, 40, 153); }
+.network-function-global-level { min-height: 0; gap: 4px; pointer-events: auto; }
 
-.network-function-column input {
+/* Entre les cases, un clic passe à la bande (ouvrir ou fermer). */
+.network-function-global-levels { pointer-events: none; }
+
+.network-function-levels input,
+.network-function-global-levels input {
   flex: none;
   width: 16px;
   height: 16px;
@@ -2874,14 +2879,16 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   accent-color: var(--ink);
 }
 
-.network-function-column input:indeterminate {
+.network-function-levels input:indeterminate,
+.network-function-global-levels input:indeterminate {
   appearance: none;
   border: 1px solid var(--ink);
   border-radius: 3px;
   background: #fff linear-gradient(var(--ink), var(--ink)) center / 8px 2px no-repeat;
 }
 
-.network-function-column label:has(input:disabled) { cursor: default; }
+.network-function-levels label:has(input:disabled),
+.network-function-global-levels label:has(input:disabled) { cursor: default; }
 
 .network-function-choices {
   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
