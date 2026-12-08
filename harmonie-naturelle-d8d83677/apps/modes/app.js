@@ -4196,6 +4196,9 @@ async function startPressedKeyVoice(code, pitch) {
     stopAudioVoice(voice);
     return;
   }
+  // Deux frappes rapides de la même touche (Simon, 8 décembre 2026) : la voix précédente ne doit pas rester orpheline.
+  const previous = audioEngine.keyboardVoices.get(code);
+  if (previous && previous !== voice) stopAudioVoice(previous);
   audioEngine.keyboardVoices.set(code, voice);
   refreshSoundingIndicators();
 }
@@ -5249,10 +5252,9 @@ function isAdmittedIntervalRatio(value) {
   return TOLERATED_INTERVAL_RATIOS.has(fractionToString(interval));
 }
 
-// Qualité des intervalles (Simon, 8 décembre 2026) : la Liste x260113e fait foi ; sinon l'épellation HEJI
-// (chaque harmonique remplacé par sa note pythagoricienne : 5 → 81/16, 7 → 64/9, 11 → 729/64, 13 → 1024/81).
-// Ex. 48:49 = 2m (pas 2d), 32:49 = 6m (pas 6d), 64:49 = 3M.
-const LISTE_INTERVAL_QUALITIES = new Map([["105/104","1A"], ["66/65","2m"], ["55/54","1A"], ["49/48","2m"], ["40/39","1A"], ["33/32","1A"], ["28/27","2m"], ["27/26","1A"], ["25/24","1A"], ["22/21","2m"], ["21/20","2m"], ["256/243","2m"], ["135/128","1A"], ["16/15","2m"], ["15/14","1A"], ["14/13","2M"], ["27/25","2m"], ["13/12","2m"], ["88/81","2M"], ["12/11","2m"], ["35/32","2m"], ["11/10","2M"], ["10/9","2M"], ["28/25","3d"], ["9/8","2M"], ["112/99","3d"], ["256/225","3d"], ["8/7","2M"], ["15/13","2A"], ["7/6","3m"], ["75/64","2A"], ["33/28","2A"], ["13/11","3m"], ["32/27","3m"], ["25/21","2A"], ["6/5","3m"], ["135/112","2A"], ["40/33","3m"], ["39/32","3m"], ["11/9","3M"], ["27/22","3m"], ["16/13","3M"], ["26/21","3m"], ["56/45","4d"], ["5/4","3M"], ["81/64","3M"], ["14/11","4d"], ["32/25","4d"], ["9/7","3M"], ["13/10","4d"], ["21/16","4J"], ["4/3","4J"], ["27/20","4J"], ["15/11","4J"], ["11/8","4A"], ["18/13","4A"], ["25/18","4A"], ["7/5","5d"], ["45/32","4A"], ["64/45","5d"], ["729/512","4A"], ["10/7","4A"], ["36/25","5d"], ["13/9","5d"], ["40/27","5J"], ["3/2","5J"], ["14/9","6m"], ["25/16","5A"], ["11/7","5A"], ["8/5","6m"], ["45/28","5A"], ["13/8","6m"], ["5/3","6M"], ["42/25","7d"], ["27/16","6M"], ["22/13","6M"], ["128/75","7d"], ["12/7","6M"], ["7/4","7m"], ["225/128","6A"], ["16/9","7m"], ["25/14","6A"], ["9/5","7m"], ["11/6","7M"], ["81/44","7m"], ["13/7","7m"], ["28/15","8d"], ["15/8","7M"], ["40/21","7M"], ["27/14","7M"]]);
+// Qualité des intervalles : méthode du Traité, « Fonction tonale des rapports » (Simon, 8 décembre 2026). Position de chaque
+// harmonique dans la suite des quintes : 3 = +1, 5 = +4, 7 = −2, 11 = +6, 13 = −4; position du rapport = numérateur −
+// dénominateur; un seul résultat possible. Ex. 48:49 = 2m, 32:49 = 6m, 11:13 = 3d, 13:22 = 6A.
 const HEJI_PRIME_IMAGES = { 5: [-4, 4], 7: [6, -2], 11: [-6, 6], 13: [10, -4] };
 
 function hejiFifthsOfRatio(ratio) {
@@ -5309,8 +5311,6 @@ function semitoneIntervalName(ratio, genericNumber) {
 
 function exactIntervalName(ratio, lowerIndex, upperIndex) {
   const genericNumber = upperIndex - lowerIndex + 1;
-  const listed = LISTE_INTERVAL_QUALITIES.get(ratio);
-  if (listed && Number.parseInt(listed, 10) === genericNumber) return listed;
   return hejiIntervalName(ratio, genericNumber) || semitoneIntervalName(ratio, genericNumber);
 }
 
@@ -13144,6 +13144,12 @@ function updateModeMenuLabel() {
 
 function renderModeVariantSelector() {
   elements.modeVariantSelector.replaceChildren();
+  // Lot v133 (Simon, 8 décembre 2026) : un mode que le filtre bloque est d'abord remplacé, comme le fait le tableau;
+  // sinon le point de la limite et Variations et rotations restaient sur le mode bloqué.
+  const requested = selectedModeById();
+  if (state.catalog === "modes" && requested && !modeLevelIsActive(requested) && typeof ensureCurrentModeSelection === "function") {
+    ensureCurrentModeSelection();
+  }
   const selectedMode = selectedModeById();
   if (!state.selectedFamily || !selectedMode) {
     renderFixedLimitSelector("", "mode");
@@ -13230,7 +13236,12 @@ function renderModeVariationSelector(siblings = []) {
       button.setAttribute("aria-disabled", "true");
       button.title = "Bloqué par le filtre";
     }
-    appendColorizedModeName(button, mode, { abbreviated: true });
+    // Le nom dans un seul bloc de texte (lot v133) : dans le bouton « flex », les espaces entre les morceaux colorés
+    // disparaissaient (« L7v16/9 », « v8/5+ v16/9 »).
+    const name = document.createElement("span");
+    name.className = "mode-variation-name";
+    appendColorizedModeName(name, mode, { abbreviated: true });
+    button.append(name);
     const level = document.createElement("span");
     level.className = "mode-variation-level";
     level.textContent = `(niv. ${mode.level ?? 1})`;
@@ -16429,6 +16440,8 @@ function confirmIntervalFunctionPreview() {
 }
 
 function confirmAnalysisPreview() {
+  // Lot v133 (Simon, 8 décembre 2026) : Confirmer referme la fenêtre agrandie, pour voir le résultat derrière.
+  if (modulationColumnWindow.expanded) setModulationExpanded(false, { restoreFocus: false });
   if (state.catalog === "intervalles") confirmIntervalFunctionPreview();
   else if (state.catalog === "tetracordes") confirmTetrachordFunctionPreview();
   else if (state.catalog === "accords") confirmChordFunctionPreview();
@@ -16618,10 +16631,37 @@ function createModulationTonicRow(columns) {
       : `${Math.abs(column.fifthDistance)} générateur${Math.abs(column.fifthDistance) > 1 ? "s" : ""} de quinte ${column.fifthDistance < 0 ? "descendant" : "ascendant"}${Math.abs(column.fifthDistance) > 1 ? "s" : ""}`;
     tonic.title = `${tonicName} — ${generatorLabel}.`;
     tonic.setAttribute("aria-label", `${tonicName}, ${generatorLabel}`);
+    // Lot v133 (Simon, 8 décembre 2026) : le degré de cette tonique dans le mode courant, collé à la note (« VI : B »).
+    const degree = modulationColumnDegreeLabel(column.ratio);
+    if (degree) {
+      const label = document.createElement("span");
+      label.className = "modulation-tonic-degree";
+      label.textContent = `${degree} :`;
+      tonic.append(label);
+      tonic.setAttribute("aria-label", `${tonicName}, degré ${degree}, ${generatorLabel}`);
+    }
     tonic.append(createHejiPitch(column.ratio, false));
     row.append(tonic);
   });
   return row;
+}
+
+/** Degré (chiffre romain) d'une tonique de colonne dans le mode courant : par le nom des notes; ♭ ou ♯ devant quand la
+ *  note diffère de celle du mode sur ce degré (même lettre, autre altération). */
+function modulationColumnDegreeLabel(columnRatio) {
+  const mode = selectedModeById();
+  const tonic = ratioToHeji(state.selectedTonic);
+  const target = ratioToHeji(columnRatio);
+  if (!mode || !tonic || !target) return "";
+  const letters = ["C", "D", "E", "F", "G", "A", "B"];
+  const step = positiveModulo(letters.indexOf(target.note) - letters.indexOf(tonic.note), 7);
+  const roman = MODE_ROTATION_DEGREE_LABELS[step];
+  const modeDegree = mode.ratios[step] ? ratioToHeji(multiplyAndReduce(state.selectedTonic, mode.ratios[step])) : null;
+  if (!modeDegree || modeDegree.note !== target.note) return roman;
+  const difference = target.conventionalAccidental - modeDegree.conventionalAccidental;
+  if (difference > 0) return `${"♯".repeat(difference)}${roman}`;
+  if (difference < 0) return `${"♭".repeat(-difference)}${roman}`;
+  return roman;
 }
 
 function createModulationRow(rowDefinition, columns, entries) {
@@ -22787,23 +22827,53 @@ function renderScoreControls() {
 
 {
   loadScoreSettings();
-  // Chaque voix qui commence à sonner paraît sur la portée; elle disparaît quand elle s'arrête.
+  // Lot v133 (Simon, 8 décembre 2026 : « je touche deux notes, ça en active 4 ») : la portée ne tient plus sa propre
+  // liste. Elle lit les voix qui sonnent vraiment (souris et clavier), la même source que le tableau et le graphique;
+  // une voix perdue en route ne peut plus y rester.
+  const syncScoreSounding = () => {
+    const live = [...audioEngine.latchedVoices.values(), ...audioEngine.keyboardVoices.values()];
+    const next = new Map();
+    live.forEach((voice) => {
+      if (voice.scoreNote === undefined) voice.scoreNote = scoreNoteFor(voice.value, voice.frequency);
+      if (voice.scoreNote) next.set(voice, voice.scoreNote);
+    });
+    const changed = next.size !== scoreState.sounding.size || [...next.keys()].some((voice) => !scoreState.sounding.has(voice));
+    scoreState.sounding = next;
+    if (!changed) return;
+    if (scoreState.visible) renderScore();
+    // Les autres fenêtres qui lisent ces voix (Lissajous, cordes, Chladni, touche) suivent aussi.
+    if (typeof lissajousSoundsChanged === "function") lissajousSoundsChanged();
+    if (typeof refreshStrings === "function") refreshStrings();
+    if (typeof refreshChladni === "function") refreshChladni();
+    if (typeof touchWindow !== "undefined" && touchWindow.visible && typeof renderTouchWindow === "function") renderTouchWindow();
+  };
+  // Une voix qui commence paraît tout de suite (les fenêtres voisines la lisent en même temps); la synchronisation
+  // ci-dessus retire ensuite toute voix qui n'est pas, ou plus, dans les listes du son.
   const baseStartAudioVoice = startAudioVoice;
   startAudioVoice = async (value, relativeRatio, octaveShift, options = {}) => {
     const voice = await baseStartAudioVoice(value, relativeRatio, octaveShift, options);
     if (voice) {
-      const note = scoreNoteFor(value, voice.frequency);
-      if (note) {
-        scoreState.sounding.set(voice, note);
+      voice.scoreNote = scoreNoteFor(value, voice.frequency);
+      if (voice.scoreNote) {
+        scoreState.sounding.set(voice, voice.scoreNote);
         if (scoreState.visible) renderScore();
       }
     }
     return voice;
   };
+  const baseRefreshSoundingIndicators = refreshSoundingIndicators;
+  refreshSoundingIndicators = (...args) => {
+    baseRefreshSoundingIndicators(...args);
+    syncScoreSounding();
+  };
   const baseStopAudioVoice = stopAudioVoice;
   stopAudioVoice = (voice) => {
     baseStopAudioVoice(voice);
-    if (voice && scoreState.sounding.delete(voice) && scoreState.visible) renderScore();
+    // Une voix arrêtée hors des listes (ex. Mono, timbre changé) quitte la portée tout de suite.
+    if (voice && scoreState.sounding.has(voice)) {
+      scoreState.sounding.delete(voice);
+      if (scoreState.visible) renderScore();
+    }
   };
   const baseRenderModesWindows = renderModesWindows;
   renderModesWindows = (...args) => {
@@ -28948,6 +29018,9 @@ function renderModeFilterTree() {
 function applyModeFilterChange(modes, active) {
   setModesActive(modes, active);
   renderModeFilterTree();
+  // Lot v133 (Simon, 8 décembre 2026) : si le filtre bloque le mode choisi, le remplacer AVANT de refaire le menu, pour
+  // que le point de la limite et Variations et rotations suivent le mode affiché.
+  if (typeof ensureCurrentModeSelection === "function") ensureCurrentModeSelection();
   populateModeSelect();
   render();
   if (typeof syncNetworkAnalysis === "function") syncNetworkAnalysis();
