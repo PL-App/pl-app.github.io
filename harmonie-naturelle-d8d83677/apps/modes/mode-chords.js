@@ -91,14 +91,14 @@
 
   function combineAugmentedSixths(candidates) {
     const french = candidates.find((candidate) => candidate.name === "Fr+6");
-    const german = candidates.find((candidate) => candidate.name === "Gr+6");
+    const german = candidates.find((candidate) => candidate.name === "Ger+6");
     if (!french || !german) return candidates;
     const combined = {
       ...french,
       menuIndex: Math.min(french.menuIndex, german.menuIndex),
       name: "Fr/Ger+6",
       pitchCount: Math.max(french.pitchCount, german.pitchCount),
-      sourceNames: ["Fr+6", "Gr+6"],
+      sourceNames: ["Fr+6", "Ger+6"],
     };
     return candidates.filter((candidate) => candidate !== french && candidate !== german).concat(combined);
   }
@@ -126,7 +126,7 @@
   // ajout (6, add…), les accords de sixte d'abord; 3 = accords de 7e et plus (accords conséquents, comme avant).
   // Un degré sans accord du niveau choisi garde celui du niveau inférieur (les triades restent candidates).
   const SUSPENDED_CHORDS = new Set(["sus2", "sus4", "7no3", "9no3"]);
-  const SEVENTH_LIKE_ADDED = new Set(["Fr+6", "Gr+6"]);
+  const SEVENTH_LIKE_ADDED = new Set(["Fr+6", "Ger+6"]);
 
   function levelAllows(level, name, columnIndex) {
     if (level >= 3) return !IGNORED_CONSEQUENT_CHORDS.has(name);

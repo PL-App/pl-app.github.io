@@ -1761,7 +1761,7 @@ const CHORD_MODE_MODELS = {
   "#5": ["Ionien #5 L5"], 6: ["Ionien L5"], add9: ["Ionien L5"], add11: ["Ionien L5"],
   "add#11": ["Lydien L5", "Lydien L7", "Lydien L11"],
   "6add#11": ["Lydien L7"], addb6: ["Majeure harmonique L13"],
-  "Fr+6": ["Lydien dom. b6 L5"], "Gr+6": ["Mineur harmonique #4 L5"],
+  "Fr+6": ["Lydien dom. b6 L5"], "Ger+6": ["Mineur harmonique #4 L5"],
   m6: ["Dorien L7m"], sm6: ["Dorien L7sm"], madd9: ["Éolien L5"], madd11: ["Éolien L5"],
   smadd9: ["Éolien L7sm"], smadd11: ["Éolien L7sm"], maddb9: ["Phrygien L7m"],
   smaddb9: ["Phrygien L7sm"], maj7: ["Ionien L5"], maj9: ["Ionien L5"],
@@ -2098,6 +2098,9 @@ const elements = {
   networkUnsavedDiscard: document.querySelector("#network-unsaved-discard"),
   networkUnsavedSave: document.querySelector("#network-unsaved-save"),
   networkUpdateDialog: document.querySelector("#network-update-dialog"),
+  analysisStatsDialog: document.querySelector("#analysis-stats-dialog"),
+  analysisStatsYes: document.querySelector("#analysis-stats-yes"),
+  analysisStatsNo: document.querySelector("#analysis-stats-no"),
   networkUpdateTitle: document.querySelector("#network-update-title"),
   networkUpdateCancel: document.querySelector("#network-update-cancel"),
   networkUpdateRename: document.querySelector("#network-update-rename"),
@@ -5905,7 +5908,7 @@ const CONSEQUENT_CHORD_NAME_PARTS = new Map([
   ["m(maj7)", ["m", "maj7"]],
   ["m(maj9)", ["m", "maj9"]],
   ["Fr+6", ["Fr", "+6"]],
-  ["Gr+6", ["Gr", "+6"]],
+  ["Ger+6", ["Ger", "+6"]],
   ["Fr/Ger+6", ["Fr/Ger", "+6"]],
   ["9#11", ["9", "♯11"]],
   ["7b13", ["7", "♭13"]],
@@ -11101,12 +11104,42 @@ function networkAnalysisIdentity(network) {
   });
 }
 
+const ANALYSIS_STATS_PITCH_LIMIT = 24;
+let analysisStatsConfirmedKey = "";
+
+function analysisStatsAllowed(configuration = appliedNetworkConfiguration) {
+  return fullNetworkPitchRatios(configuration).length <= ANALYSIS_STATS_PITCH_LIMIT
+    || analysisStatsConfirmedKey === JSON.stringify(configuration);
+}
+
+/** Bouton Statistiques : ouvre ou ferme; sur un réseau de plus de 24 hauteurs, demande d'abord confirmation. */
+function toggleAnalysisStats() {
+  if (analysisStatsAllowed()) {
+    sendNetworkAnalysisCommand("toggle-stats");
+    return;
+  }
+  // Grand réseau sans statistiques : la question d'abord, même si le panneau était resté ouvert (vide).
+  elements.analysisStatsDialog.showModal();
+}
+
+function confirmAnalysisStats() {
+  elements.analysisStatsDialog.close();
+  analysisStatsConfirmedKey = JSON.stringify(appliedNetworkConfiguration);
+  // Laisser la fenêtre se fermer avant le calcul, qui peut prendre quelques secondes.
+  setTimeout(() => {
+    syncNetworkAnalysis();
+    if (!networkAnalysisUiState.statsOpen) sendNetworkAnalysisCommand("toggle-stats");
+  }, 30);
+}
+
 function syncNetworkAnalysis() {
   const frame = document.querySelector("#network-analysis-frame");
   if (frame?.dataset.ready !== "true") return;
   const network = networkAnalysisData();
-  // Polyvalence : calculée seulement quand l'onglet Analyse est affiché (jusqu'à ~0,6 s sur un grand réseau).
-  if (document.body.dataset.pageTab === "analysis") network.connectionStats = networkConnectionStats();
+  // Polyvalence : calculée seulement quand l'onglet Analyse est affiché, et automatiquement seulement pour un réseau
+  // d'au plus 24 hauteurs (Simon, 8 décembre 2026 : jusqu'à une dizaine de secondes sur un grand réseau; les
+  // statistiques servent surtout à comparer des réseaux restreints). Au-delà, sur demande (bouton Statistiques).
+  if (document.body.dataset.pageTab === "analysis" && analysisStatsAllowed()) network.connectionStats = networkConnectionStats();
   const signature = JSON.stringify(network);
   if (signature === frame.dataset.networkSignature) return;
   frame.contentWindow.postMessage({ type: "harmonie:network-analysis", network },
@@ -14085,7 +14118,7 @@ function renderChordDetails() {
 }
 
 function chordSpecificAuxiliaryExponents() {
-  if (state.catalog !== "accords" || state.selectedChordName !== "Gr+6" || currentChordVariant()?.label !== "L5") return [];
+  if (state.catalog !== "accords" || state.selectedChordName !== "Ger+6" || currentChordVariant()?.label !== "L5") return [];
   const missingLimitFiveStep = parseFraction("9/8");
   return missingLimitFiveStep ? [factorOddPrimes(missingLimitFiveStep)] : [];
 }
@@ -18607,7 +18640,9 @@ elements.frettierTfeButton.addEventListener("click", () => switchFretboardType("
 elements.analysisToolbarSteps.addEventListener("click", () => sendNetworkAnalysisCommand("set-matrix-view", "steps"));
 elements.analysisToolbarIntervals.addEventListener("click", () => sendNetworkAnalysisCommand("set-matrix-view", "intervals"));
 elements.analysisToolbarDiscordances.addEventListener("click", () => sendNetworkAnalysisCommand("cycle-discordances"));
-elements.analysisToolbarStats?.addEventListener("click", () => sendNetworkAnalysisCommand("toggle-stats"));
+elements.analysisToolbarStats?.addEventListener("click", () => toggleAnalysisStats());
+elements.analysisStatsYes?.addEventListener("click", () => confirmAnalysisStats());
+elements.analysisStatsNo?.addEventListener("click", () => elements.analysisStatsDialog.close());
 elements.frettierTfpButton.addEventListener("click", () => switchFretboardType("tfp"));
 elements.frettierDiscordanceButton.addEventListener("click", () => sendFrettierCommand("cycle-discordances"));
 elements.frettierFlexibilityButton.addEventListener("click", () => sendFrettierCommand("toggle-flexibility"));

@@ -3,7 +3,7 @@
 window.HN_CHORD_DATA = {
   columns: [
     { level: "Niveau 1", group: "Triades", names: ["M", "m", "sm", "mb5", "smb5", "#5", "sus2", "sus4"] },
-    { level: "Niveau 2", group: "6 / add", names: ["6", "add9", "add11", "add#11", "6add#11", "addb6", "Fr+6", "Gr+6"] },
+    { level: "Niveau 2", group: "6 / add", names: ["6", "add9", "add11", "add#11", "6add#11", "addb6", "Fr+6", "Ger+6"] },
     { level: "Niveau 2", group: "m6 / add", names: ["m6", "sm6", "madd9", "madd11", "smadd9", "smadd11", "maddb9", "smaddb9"] },
     { level: "Niveau 3", group: "maj7", names: ["maj7", "maj9", "maj7#11", "maj9#11", "maj7#5", "m(maj7)", "m(maj9)"] },
     { level: "Niveau 3", group: "7", names: ["7", "9", "9#11", "7b13", "9b13", "m7", "m9", "7no3", "9no3", "m7b5", "m7b9"] },
@@ -111,7 +111,7 @@ window.HN_CHORD_DATA = {
       degrees: ["♭6", "1", "2", "♯4"],
       variants: [{ proportions: "128:160:180:225", intervals: "4:5 + 8:9 + 4:5", notation: "(8/5):8:9:(45)", pitchRatios: ["8/5", "1/1", "9/8", "45/32"] }],
     },
-    "Gr+6": {
+    "Ger+6": {
       degrees: ["♭6", "1", "♭3", "♯4"],
       enharmonicSeventhRootRatio: "8/5",
       variants: [

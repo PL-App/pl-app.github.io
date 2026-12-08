@@ -675,7 +675,7 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                         <select id="table-chord-level" aria-label="Niveau des accords">
                           <option value="1">Triades</option>
                           <option value="2">Ajouts</option>
-                          <option value="3" selected>7e et plus</option>
+                          <option value="3" selected>Extensions</option>
                         </select>
                       </div>
                       <label><input type="checkbox" id="table-show-degrees" checked> Degrés</label>
@@ -1324,6 +1324,17 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
       </div>
     </dialog>
 
+    <!-- Lot v131 (Simon, 8 décembre 2026) : au-delà de 24 hauteurs, les statistiques d'Analyse se calculent sur demande. -->
+    <dialog id="analysis-stats-dialog" class="network-unsaved-dialog" aria-labelledby="analysis-stats-title">
+      <div class="network-unsaved-heading">
+        <h2 id="analysis-stats-title">Voulez-vous vraiment calculer les statistiques de ce réseau ?</h2>
+      </div>
+      <div class="network-unsaved-actions">
+        <button type="button" id="analysis-stats-no">Non</button>
+        <button type="button" id="analysis-stats-yes" class="is-primary">Oui</button>
+      </div>
+    </dialog>
+
     <dialog id="network-update-dialog" class="network-unsaved-dialog" aria-labelledby="network-update-title">
       <div class="network-unsaved-heading">
         <h2 id="network-update-title"></h2>
@@ -1335,10 +1346,10 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
       </div>
     </dialog>
 
-    <script src="../accords/chords-data.js?v=e6585dc9" defer></script>
-    <script src="./mode-chords.js?v=793cdbf2" defer></script>
+    <script src="../accords/chords-data.js?v=0db86fc2" defer></script>
+    <script src="./mode-chords.js?v=2f58fb05" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
-    <script src="./mode-tetrachords.js?v=ced9ae74" defer></script>
-    <script src="./app.js?v=67ee9510" defer></script>
+    <script src="./mode-tetrachords.js?v=c3f44cad" defer></script>
+    <script src="./app.js?v=12e38911" defer></script>
   </body>
 </html>
