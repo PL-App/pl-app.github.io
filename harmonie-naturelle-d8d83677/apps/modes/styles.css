@@ -8165,3 +8165,9 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .mode-filter-caret::before { content: ""; position: absolute; left: 7px; top: 6px; width: 6px; height: 6px; border-right: 1.5px solid var(--ink);
   border-bottom: 1.5px solid var(--ink); transform: rotate(-45deg); transition: transform .12s; }
 .mode-filter-caret[aria-expanded="true"]::before { transform: rotate(45deg); }
+
+/* Lot v134 : notes qui sonnent en carrés noirs aussi dans le graphique des Toniques (partie 47). */
+.tonic-active-box { overflow: visible; }
+.tonic-active-box .tonic-active-label, .tonic-active-box .tonic-active-label * { color: #fff !important; fill: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.tonic-active-point { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; }
+.tonic-active-point.is-star { width: auto; height: auto; margin: 0; background: none; color: #fff; font-size: 10px; line-height: 1; transform: translate(-50%, -50%); }

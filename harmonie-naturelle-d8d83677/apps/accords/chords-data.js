@@ -116,6 +116,20 @@ window.HN_CHORD_DATA = {
       enharmonicSeventhRootRatio: "8/5",
       variants: [
         { label: "L5", proportions: "128:160:192:225", intervals: "4:5 + 5:6 + 64:75", notation: "(8/5):8:(6/5):(45)", pitchRatios: ["8/5", "1/1", "6/5", "45/32"] },
+        // Ger+6 enh. (Traité 261205, tableau 6/add : 4:5:6:7, Mixolydien L7; Simon, 8 décembre 2026, 10 h 40) : l'accord
+        // de 7 sur le ♭6, réinterprété en sixte allemande (écart 225/224). Rapports donnés dans le mode, dont la tonique
+        // est le ♭6 de l'accord.
+        {
+          label: "L7",
+          contextLabel: "Mixo. L7",
+          functionDegrees: ["1", "3", "5", "♭7"],
+          intervals: "4:5 + 5:6 + 6:7",
+          modeTonicDegreeRatio: "5/4",
+          notation: "(8/5):8:(6/5):(7/5)",
+          pitchRatios: ["1/1", "5/4", "3/2", "7/4"],
+          proportions: "4:5:6:7",
+          tonicAnchorRatio: "5/4",
+        },
       ],
     },
     "m6": {

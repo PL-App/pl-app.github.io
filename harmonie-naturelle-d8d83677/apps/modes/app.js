@@ -1762,7 +1762,7 @@ const CHORD_MODE_MODELS = {
   "#5": ["Ionien ♯5 L5"], 6: ["Ionien L5"], add9: ["Ionien L5"], add11: ["Ionien L5"],
   "add#11": ["Lydien L5", "Lydien L7", "Lydien L11"],
   "6add#11": ["Lydien L7"], addb6: ["Majeure harmonique L13"],
-  "Fr+6": ["Lydien dom. ♭6 L5"], "Ger+6": ["Mineur harmonique ♯4 L5"],
+  "Fr+6": ["Lydien dom. ♭6 L5"], "Ger+6": ["Mineur harmonique ♯4 L5", "Mixolydien L7"],
   m6: ["Dorien L7m"], sm6: ["Dorien L7sm"], madd9: ["Éolien L5"], madd11: ["Éolien L5"],
   smadd9: ["Éolien L7sm"], smadd11: ["Éolien L7sm"], maddb9: ["Phrygien L7m"],
   smaddb9: ["Phrygien L7sm"], maj7: ["Ionien L5"], maj9: ["Ionien L5"],
@@ -5190,10 +5190,40 @@ const DISCORDANT_PROPORTIONS = new Set([
 ]);
 
 const MAX_ADMITTED_SUPERPARTICULAR_DENOMINATOR = 48n;
+// Traité, « Concordance » : rapports dont les deux termes sont 15 ou moins (liste du Traité, avec 11/7, 15/11 et 15/13,
+// ajoutés au lot v134), plus 25/16 et 45/32 par exception.
 const TOLERATED_INTERVAL_RATIOS = new Set([
-  "9/7", "14/9", "11/8", "11/9", "7/5", "10/7", "14/11",
+  "9/7", "14/9", "11/8", "11/9", "7/5", "10/7", "14/11", "11/7", "15/11", "15/13",
   "13/9", "25/16", "13/10", "45/32", "13/8", "13/11",
 ]);
+// Traité, « Concordance avec la tonique » : discordants contre la tonique, même concordants entre deux autres notes.
+const TONIC_DISCORDANT_RATIOS = new Set(["21/16", "27/16", "39/32", "49/32", "75/64"]);
+
+/** Rapport réduit à l'octave (1 ≤ r < 2), en texte. */
+function octaveReducedRatio(value) {
+  const fraction = parseFraction(value);
+  if (!fraction || fraction.numerator <= 0n) return null;
+  let { numerator, denominator } = fraction;
+  while (numerator < denominator) numerator *= 2n;
+  while (numerator >= denominator * 2n) denominator *= 2n;
+  return fractionToString(simplify({ numerator, denominator }));
+}
+
+/** Lot v134 (Simon, 7 décembre 2026, 23 h 46) : discordance d'une proportion « a:b » selon les règles du Traité, au lieu
+ *  d'une liste fixe (64:81 restait en noir). */
+function isDiscordantProportion(value) {
+  const [lower, upper] = String(value).split(":");
+  if (!lower || !upper || String(value).split(":").length !== 2) return false;
+  const reduced = octaveReducedRatio(`${upper}/${lower}`);
+  return Boolean(reduced) && reduced !== "1/1" && !isAdmittedIntervalRatio(reduced);
+}
+
+/** Une note du mode discordante avec la tonique (27/16 dans Ionien L5 v27/16) : en écarlate dans le Tableau. */
+function isTonicDiscordantRatio(value) {
+  const reduced = octaveReducedRatio(value);
+  if (!reduced || reduced === "1/1") return false;
+  return TONIC_DISCORDANT_RATIOS.has(reduced) || !isAdmittedIntervalRatio(reduced);
+}
 const INTERVAL_NAME_ORDER = [
   "2d", "2m", "2M", "2A",
   "3d", "3m", "3M", "3A",
@@ -5737,7 +5767,7 @@ function createColorizedProportion(value) {
   wrapper.className = "colorized-ratio";
   wrapper.setAttribute("aria-label", value);
   // Lot v86 (Simon, 9 novembre 2026, 11 h 17) : case « Discordances » du Tableau; décochée, code de couleur normal.
-  if (DISCORDANT_PROPORTIONS.has(value) && (typeof state === "undefined" || state.tableShowDiscordances !== false)) {
+  if (isDiscordantProportion(value) && (typeof state === "undefined" || state.tableShowDiscordances !== false)) {
     wrapper.classList.add("discordant-proportion");
     wrapper.textContent = value;
     return wrapper;
@@ -6126,7 +6156,15 @@ function renderSelectedModeTable(mode, options = {}) {
     ratioCell.className = "mode-ratio-cell";
     ratioCell.classList.toggle("is-function-context", isContextPitch);
     placeOnModeGrid(ratioCell, degreeLabel, slots);
-    ratioCell.append(createColorizedRatio(ratio));
+    if (isTonicDiscordantRatio(ratio) && state.tableShowDiscordances !== false) {
+      const scarlet = document.createElement("span");
+      scarlet.className = "colorized-ratio discordant-proportion tonic-discordant-ratio";
+      scarlet.setAttribute("aria-label", `${ratio}, discordant avec la tonique`);
+      scarlet.textContent = ratio;
+      ratioCell.append(scarlet);
+    } else {
+      ratioCell.append(createColorizedRatio(ratio));
+    }
     ratioRow.append(ratioCell);
 
   });
@@ -14080,7 +14118,8 @@ function renderChordAnalysis(chord, variant) {
   pitchBody.append(ratioRow, hejiRow);
   model.append(degreeRow, pitchBody, proportions);
   const contents = [model];
-  if (chord.enharmonicSeventhRootRatio) {
+  // L7 (lot v134) : c'est l'accord de 7 lui-même; la note d'équivalence ne vaut que pour L5.
+  if (chord.enharmonicSeventhRootRatio && variant?.label !== "L7") {
     const note = document.createElement("p");
     note.className = "chord-equivalence-note";
     note.append(document.createTextNode("Quasi équivalent enharmonique de "));
@@ -28841,6 +28880,107 @@ function renderGraphActiveOverlay() {
       bottom = Math.max(bottom, cy + (below ? far : near) * k + 2);
     });
     return { x: left - origin.left, y: top - origin.top, width: right - left, height: bottom - top };
+  };
+}
+
+// Lot v134 (Simon, 8 décembre 2026, 10 h 24 : « les notes activées s'affichent toujours en carrés noirs ») : le graphique
+// des Toniques allume aussi ses notes qui sonnent, avec le même rectangle noir que le graphique de la sélection
+// (filet blanc, coins de la case du Tableau, dessiné à l'échelle de l'écran). Il couvre l'étiquette et le point.
+function tonicActiveOverlay() {
+  const panel = elements.tonicNetworkGraphPanel;
+  if (!panel) return null;
+  let overlay = panel.querySelector(":scope > .graph-active-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.className = "graph-active-overlay tonic-active-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+    if (getComputedStyle(panel).position === "static") panel.style.position = "relative";
+    panel.append(overlay);
+  }
+  return overlay;
+}
+
+function tonicActiveBox(target, overlay) {
+  const marker = target.querySelector(".tonic-mini-marker");
+  const holder = elements.tonicMiniMap.querySelector(`.tonic-mini-label[data-node-index="${target.dataset.nodeIndex}"]`);
+  const label = holder?.querySelector(".tonic-mini-label-content");
+  if (!marker) return null;
+  const origin = overlay.getBoundingClientRect();
+  const dot = marker.getBoundingClientRect();
+  const inkOf = (element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const r = range.getBoundingClientRect();
+    return r.width && r.height ? r : null;
+  };
+  const ink = label ? inkOf(label) : null;
+  const parts = [dot, ...(ink ? [ink] : [])];
+  const pad = 5;
+  const left = Math.round(Math.min(...parts.map((r) => r.left)) - pad);
+  const right = Math.round(Math.max(...parts.map((r) => r.right)) + pad);
+  const top = Math.round(Math.min(...parts.map((r) => r.top)) - pad);
+  const bottom = Math.round(Math.max(...parts.map((r) => r.bottom)) + pad);
+  const box = document.createElement("div");
+  box.className = "graph-active-box tonic-active-box";
+  box.style.left = `${left - origin.left}px`;
+  box.style.top = `${top - origin.top}px`;
+  box.style.width = `${right - left}px`;
+  box.style.height = `${bottom - top}px`;
+  overlay.append(box);
+  if (label && ink) {
+    // Copie de l'étiquette à l'échelle du graphique (« zoom », comme au lot v115), recalée pour que son encre tombe
+    // exactement sur celle de l'étiquette d'origine.
+    const svg = elements.tonicMiniMap.querySelector("svg");
+    const viewWidth = svg?.viewBox?.baseVal?.width || 1000;
+    const scale = (svg?.getBoundingClientRect().width || viewWidth) / viewWidth;
+    const copy = document.createElement("div");
+    copy.className = "tonic-active-label";
+    copy.append(...[...label.childNodes].map((node) => node.cloneNode(true)));
+    copy.style.position = "absolute";
+    copy.style.left = "0px";
+    copy.style.top = "0px";
+    copy.style.whiteSpace = "nowrap";
+    copy.style.lineHeight = "1";
+    copy.style.fontSize = getComputedStyle(label).fontSize;
+    copy.style.zoom = String(scale);
+    box.append(copy);
+    const placed = inkOf(copy);
+    if (placed) {
+      copy.style.left = `${(ink.left - placed.left) / scale}px`;
+      copy.style.top = `${(ink.top - placed.top) / scale}px`;
+    }
+  }
+  const point = document.createElement("span");
+  point.className = `tonic-active-point${marker.classList.contains("tonic-mini-star") ? " is-star" : ""}`;
+  point.style.left = `${dot.left + dot.width / 2 - left}px`;
+  point.style.top = `${dot.top + dot.height / 2 - top}px`;
+  if (marker.classList.contains("tonic-mini-star")) point.textContent = "★";
+  box.append(point);
+  box.remove();
+  return box;
+}
+
+function renderTonicActiveOverlay() {
+  const overlay = tonicActiveOverlay();
+  if (!overlay) return;
+  const boxes = elements.tonicNetworkGraphPanel.hidden ? []
+    : [...elements.tonicMiniMap.querySelectorAll(".tonic-mini-target.is-sounding")]
+      .map((target) => tonicActiveBox(target, overlay)).filter(Boolean);
+  overlay.replaceChildren(...boxes);
+}
+
+{
+  const baseRefresh = refreshSoundingIndicators;
+  refreshSoundingIndicators = (...args) => {
+    const result = baseRefresh(...args);
+    renderTonicActiveOverlay();
+    return result;
+  };
+  const baseFit = fitGraphsToWorkspace;
+  fitGraphsToWorkspace = (...args) => {
+    const result = baseFit(...args);
+    renderTonicActiveOverlay();
+    return result;
   };
 }
 // Sous-menus trop longs (lot v123, go de Simon le 25 novembre 2026, 13 h 25; demande du 18 novembre, 12 h 20, capture
