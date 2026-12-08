@@ -1058,20 +1058,20 @@ const MODE_TRAITE_GROUPS = [
     ] },
   ] },
   { label: "Mineure mélodique", families: [
-    { id: "1-0", label: "Lydien #5", abbreviation: "Lyd. ♯5", number: 3, presets: [
-      {"id":"1-0-0","label":"Lydien #5 L5","ratios":["1/1","9/8","5/4","45/32","25/16","5/3","15/8","2/1"],"level":2,"limit":"L5","variations":[],"scale":"min. m. 80 L5","tetrachords":[["Maj-24L5","Phryg-15L5"]]},
-      {"id":"1-0-100","label":"Lydien #5 L5 v10/9","ratios":["1/1","10/9","5/4","45/32","25/16","5/3","15/8","2/1"],"level":3,"limit":"L5","variations":[["10/9",false]],"scale":"min. m. 240 L5","tetrachords":[["Maj-24L5","Min-120L5"]]},
+    { id: "1-0", label: "Lydien ♯5", abbreviation: "Lyd. ♯5", number: 3, presets: [
+      {"id":"1-0-0","label":"Lydien ♯5 L5","ratios":["1/1","9/8","5/4","45/32","25/16","5/3","15/8","2/1"],"level":2,"limit":"L5","variations":[],"scale":"min. m. 80 L5","tetrachords":[["Maj-24L5","Phryg-15L5"]]},
+      {"id":"1-0-100","label":"Lydien ♯5 L5 v10/9","ratios":["1/1","10/9","5/4","45/32","25/16","5/3","15/8","2/1"],"level":3,"limit":"L5","variations":[["10/9",false]],"scale":"min. m. 240 L5","tetrachords":[["Maj-24L5","Min-120L5"]]},
     ] },
-    { id: "1-1", label: "Lydien b7", abbreviation: "Lyd. ♭7", number: 4, presets: [
-      {"id":"1-1-0","label":"Lydien b7 L7 v45/32","ratios":["1/1","9/8","5/4","45/32","3/2","5/3","7/4","2/1"],"level":2,"limit":"L7","variations":[["45/32",false]],"scale":"min. m. 72 L7","tetrachords":[["Maj-36L5","Min-18L7"]],"legacyLabel":"Lydien b7 L7"},
-      {"id":"1-1-100","label":"Lydien b7 L7 v10/9 + v45/32","ratios":["1/1","10/9","5/4","45/32","3/2","5/3","7/4","2/1"],"level":3,"limit":"L7","variations":[["10/9",false],["45/32",false]],"scale":"min. m. 216 L7","tetrachords":[["Min-120L5","Phryg-60L7m"]]},
-      {"id":"1-1-101","label":"Lydien b7 L7 v45/32 + v27/16","ratios":["1/1","9/8","5/4","45/32","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["27/16",true]],"scale":"min. m. 24 L7","tetrachords":[["Maj-36L5","Min-24L7"]]},
-      {"id":"1-1-1","label":"Lydien b7 L11","ratios":["1/1","9/8","5/4","11/8","3/2","5/3","7/4","2/1"],"level":1,"limit":"L11","variations":[],"scale":"min. m. 18 L11","tetrachords":[["Maj-9L11","Min-18L7"]]},
-      {"id":"1-1-102","label":"Lydien b7 L11 v10/9","ratios":["1/1","10/9","5/4","11/8","3/2","5/3","7/4","2/1"],"level":3,"limit":"L11","variations":[["10/9",false]],"scale":"min. m. 54a L11","tetrachords":[["Min-30L11","Phryg-60L7m"]]},
-      {"id":"1-1-103","label":"Lydien b7 L11 v27/16","ratios":["1/1","9/8","5/4","11/8","3/2","27/16","7/4","2/1"],"level":4,"limit":"L11","variations":[["27/16",true]],"scale":"min. m. 24 L11","tetrachords":[["Maj-9L11","Min-24L7"]]},
-      {"id":"1-1-104","label":"Lydien b7 L11 v10/9 + v16/9","ratios":["1/1","10/9","5/4","11/8","3/2","5/3","16/9","2/1"],"level":3,"limit":"L11","variations":[["10/9",false],["16/9",false]],"scale":"min. m. 54b L11","tetrachords":[["Min-30L11","Phryg-15L5"]]},
-      {"id":"1-1-105","label":"Lydien b7 L11 v27/16 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","27/16","9/5","2/1"],"level":4,"limit":"L11","variations":[["27/16",true],["9/5",false]],"scale":"min. m. 120a L11","tetrachords":[["Maj-9L11","Min-120L5"]]},
-      {"id":"1-1-106","label":"Lydien b7 L11 v33/20 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","33/20","9/5","2/1"],"level":4,"limit":"L11","variations":[["33/20",true],["9/5",false]],"scale":"min. m. 30 L11","tetrachords":[["Maj-9L11","Min-30L11"]]},
+    { id: "1-1", label: "Lydien ♭7", abbreviation: "Lyd. ♭7", number: 4, presets: [
+      {"id":"1-1-0","label":"Lydien ♭7 L7 v45/32","ratios":["1/1","9/8","5/4","45/32","3/2","5/3","7/4","2/1"],"level":2,"limit":"L7","variations":[["45/32",false]],"scale":"min. m. 72 L7","tetrachords":[["Maj-36L5","Min-18L7"]],"legacyLabel":"Lydien ♭7 L7"},
+      {"id":"1-1-100","label":"Lydien ♭7 L7 v10/9 + v45/32","ratios":["1/1","10/9","5/4","45/32","3/2","5/3","7/4","2/1"],"level":3,"limit":"L7","variations":[["10/9",false],["45/32",false]],"scale":"min. m. 216 L7","tetrachords":[["Min-120L5","Phryg-60L7m"]]},
+      {"id":"1-1-101","label":"Lydien ♭7 L7 v45/32 + v27/16","ratios":["1/1","9/8","5/4","45/32","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["27/16",true]],"scale":"min. m. 24 L7","tetrachords":[["Maj-36L5","Min-24L7"]]},
+      {"id":"1-1-1","label":"Lydien ♭7 L11","ratios":["1/1","9/8","5/4","11/8","3/2","5/3","7/4","2/1"],"level":1,"limit":"L11","variations":[],"scale":"min. m. 18 L11","tetrachords":[["Maj-9L11","Min-18L7"]]},
+      {"id":"1-1-102","label":"Lydien ♭7 L11 v10/9","ratios":["1/1","10/9","5/4","11/8","3/2","5/3","7/4","2/1"],"level":3,"limit":"L11","variations":[["10/9",false]],"scale":"min. m. 54a L11","tetrachords":[["Min-30L11","Phryg-60L7m"]]},
+      {"id":"1-1-103","label":"Lydien ♭7 L11 v27/16","ratios":["1/1","9/8","5/4","11/8","3/2","27/16","7/4","2/1"],"level":4,"limit":"L11","variations":[["27/16",true]],"scale":"min. m. 24 L11","tetrachords":[["Maj-9L11","Min-24L7"]]},
+      {"id":"1-1-104","label":"Lydien ♭7 L11 v10/9 + v16/9","ratios":["1/1","10/9","5/4","11/8","3/2","5/3","16/9","2/1"],"level":3,"limit":"L11","variations":[["10/9",false],["16/9",false]],"scale":"min. m. 54b L11","tetrachords":[["Min-30L11","Phryg-15L5"]]},
+      {"id":"1-1-105","label":"Lydien ♭7 L11 v27/16 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","27/16","9/5","2/1"],"level":4,"limit":"L11","variations":[["27/16",true],["9/5",false]],"scale":"min. m. 120a L11","tetrachords":[["Maj-9L11","Min-120L5"]]},
+      {"id":"1-1-106","label":"Lydien ♭7 L11 v33/20 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","33/20","9/5","2/1"],"level":4,"limit":"L11","variations":[["33/20",true],["9/5",false]],"scale":"min. m. 30 L11","tetrachords":[["Maj-9L11","Min-30L11"]]},
     ] },
     { id: "1-2", label: "Mineur mélodique", abbreviation: "min. m.", number: 1, presets: [
       {"id":"1-2-0","label":"Mineur mélodique L5","ratios":["1/1","9/8","6/5","4/3","3/2","5/3","15/8","2/1"],"level":1,"limit":"L5","variations":[],"scale":"min. m. 120a L5","tetrachords":[["Min-120L5","Maj-36L5"]]},
@@ -1094,46 +1094,46 @@ const MODE_TRAITE_GROUPS = [
       {"id":"1-2-115","label":"Mineur mélodique L11m v11/10 + v11/6","ratios":["1/1","11/10","6/5","4/3","3/2","5/3","11/6","2/1"],"level":2,"limit":"L11m","variations":[["11/10",false],["11/6",false]],"scale":"min. m. 30 L11","tetrachords":[["Min-30L11","Maj-9L11"]]},
       {"id":"1-2-116","label":"Mineur mélodique L11m v11/10 + v27/16","ratios":["1/1","11/10","6/5","4/3","3/2","27/16","15/8","2/1"],"level":4,"limit":"L11m","variations":[["11/10",false],["27/16",true]],"scale":"min. m. 240 L11","tetrachords":[["Min-30L11","Maj-24L5"]]},
     ] },
-    { id: "1-3", label: "Mixolydien b6", abbreviation: "Mixo. ♭6", number: 5, presets: [
-      {"id":"1-3-0","label":"Mixolydien b6 L5","ratios":["1/1","9/8","5/4","4/3","3/2","8/5","9/5","2/1"],"level":1,"limit":"L5","variations":[],"scale":"min. m. 80 L5","tetrachords":[["Maj-24L5","Phryg-15L5"]]},
-      {"id":"1-3-100","label":"Mixolydien b6 L5 v10/9","ratios":["1/1","10/9","5/4","4/3","3/2","8/5","9/5","2/1"],"level":3,"limit":"L5","variations":[["10/9",false]],"scale":"min. m. 120b L5","tetrachords":[["Maj-36L5","Phryg-15L5"]]},
-      {"id":"1-3-101","label":"Mixolydien b6 L5 v16/9","ratios":["1/1","9/8","5/4","4/3","3/2","8/5","16/9","2/1"],"level":3,"limit":"L5","variations":[["16/9",false]],"scale":"min. m. 240 L5","tetrachords":[["Maj-24L5","Min-120L5"]]},
-      {"id":"1-3-102","label":"Mixolydien b6 L5 v10/9 + v16/9","ratios":["1/1","10/9","5/4","4/3","3/2","8/5","16/9","2/1"],"level":3,"limit":"L5","variations":[["10/9",false],["16/9",false]],"scale":"min. m. 120a L5","tetrachords":[["Maj-36L5","Min-120L5"]]},
-      {"id":"1-3-1","label":"Mixolydien b6 L7","ratios":["1/1","9/8","5/4","4/3","3/2","14/9","7/4","2/1"],"level":1,"limit":"L7","variations":[],"scale":"min. m. 48a L7","tetrachords":[["Maj-24L5","Phryg-54L7"]]},
-      {"id":"1-3-103","label":"Mixolydien b6 L7 v10/9","ratios":["1/1","10/9","5/4","4/3","3/2","14/9","7/4","2/1"],"level":3,"limit":"L7","variations":[["10/9",false]],"scale":"min. m. 48b L7","tetrachords":[["Maj-36L5","Phryg-54L7"]]},
-      {"id":"1-3-104","label":"Mixolydien b6 L7 v16/9","ratios":["1/1","9/8","5/4","4/3","3/2","14/9","16/9","2/1"],"level":3,"limit":"L7","variations":[["16/9",false]],"scale":"min. m. 48c L7","tetrachords":[["Maj-24L5","Min-24L7"]]},
-      {"id":"1-3-105","label":"Mixolydien b6 L7 v21/16","ratios":["1/1","9/8","5/4","21/16","3/2","14/9","7/4","2/1"],"level":4,"limit":"L7","variations":[["21/16",true]],"scale":"min. m. 189a L7","tetrachords":[["Min-18L7","Phryg-54L7"]]},
-      {"id":"1-3-106","label":"Mixolydien b6 L7 v49/32","ratios":["1/1","9/8","5/4","4/3","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7","variations":[["49/32",true]],"scale":"min. m. 128 L7","tetrachords":[["Maj-24L5","Phryg-48L7"]]},
-      {"id":"1-3-107","label":"Mixolydien b6 L7 v63/40","ratios":["1/1","9/8","5/4","4/3","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["63/40",true]],"scale":"min. m. 160a L7","tetrachords":[["Maj-24L5","Phryg-60L7sm"]]},
-      {"id":"1-3-108","label":"Mixolydien b6 L7 v10/9 + v16/9","ratios":["1/1","10/9","5/4","4/3","3/2","14/9","16/9","2/1"],"level":3,"limit":"L7","variations":[["10/9",false],["16/9",false]],"scale":"min. m. 24 L7","tetrachords":[["Maj-36L5","Min-24L7"]]},
-      {"id":"1-3-109","label":"Mixolydien b6 L7 v10/9 + v49/32","ratios":["1/1","10/9","5/4","4/3","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7","variations":[["10/9",false],["49/32",true]],"scale":"min. m. 384 L7","tetrachords":[["Maj-36L5","Phryg-48L7"]]},
-      {"id":"1-3-110","label":"Mixolydien b6 L7 v10/9 + v63/40","ratios":["1/1","10/9","5/4","4/3","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["10/9",false],["63/40",true]],"scale":"min. m. 480a L7","tetrachords":[["Maj-36L5","Phryg-60L7sm"]]},
-      {"id":"1-3-111","label":"Mixolydien b6 L7 v21/16 + v63/40","ratios":["1/1","9/8","5/4","21/16","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["21/16",true],["63/40",true]],"scale":"min. m. 105 L7","tetrachords":[["Min-18L7","Phryg-60L7sm"]]},
-      {"id":"1-3-112","label":"Mixolydien b6 L7 v63/40 + v9/5","ratios":["1/1","9/8","5/4","4/3","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7","variations":[["63/40",true],["9/5",false]],"scale":"min. m. 160b L7","tetrachords":[["Maj-24L5","Phryg-60L7m"]]},
-      {"id":"1-3-113","label":"Mixolydien b6 L7 v10/9 + v63/40 + v9/5","ratios":["1/1","10/9","5/4","4/3","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7","variations":[["10/9",false],["63/40",true],["9/5",false]],"scale":"min. m. 480b L7","tetrachords":[["Maj-36L5","Phryg-60L7m"]]},
-      {"id":"1-3-114","label":"Mixolydien b6 L7 v8/7 + v9/7 + v8/5 + v9/5","ratios":["1/1","8/7","9/7","4/3","3/2","8/5","9/5","2/1"],"level":3,"limit":"L7","variations":[["8/7",false],["9/7",false],["8/5",false],["9/5",false]],"scale":"min. m. 280 L7","tetrachords":[["Maj-21L7","Phryg-15L5"]]},
-      {"id":"1-3-115","label":"Mixolydien b6 L7 v9/7 + v27/20 + v8/5 + v9/5","ratios":["1/1","9/8","9/7","27/20","3/2","8/5","9/5","2/1"],"level":4,"limit":"L7","variations":[["9/7",false],["27/20",true],["8/5",false],["9/5",false]],"scale":"min. m. 189b L7","tetrachords":[["Min-105L7","Phryg-15L5"]]},
-      {"id":"1-3-116","label":"Mixolydien b6 L11 v10/9 + v11/9","ratios":["1/1","10/9","11/9","4/3","3/2","14/9","7/4","2/1"],"level":3,"limit":"L11","variations":[["10/9",false],["11/9",false]],"scale":"min. m. 48 L11","tetrachords":[["Maj-9L11","Phryg-54L7"]]},
-      {"id":"1-3-117","label":"Mixolydien b6 L11 v10/9 + v11/9 + v8/5 + v9/5","ratios":["1/1","10/9","11/9","4/3","3/2","8/5","9/5","2/1"],"level":3,"limit":"L11","variations":[["10/9",false],["11/9",false],["8/5",false],["9/5",false]],"scale":"min. m. 120c L11","tetrachords":[["Maj-9L11","Phryg-15L5"]]},
-      {"id":"1-3-2","label":"Mixolydien b6 L13","ratios":["1/1","9/8","5/4","4/3","3/2","13/8","7/4","2/1"],"level":1,"limit":"L13","variations":[],"scale":"min. m. 32 L13","tetrachords":[["Maj-24L5","Phryg-12L13"]]},
-      {"id":"1-3-118","label":"Mixolydien b6 L13 v10/9","ratios":["1/1","10/9","5/4","4/3","3/2","13/8","7/4","2/1"],"level":3,"limit":"L13","variations":[["10/9",false]],"scale":"min. m. 96a L13","tetrachords":[["Maj-36L5","Phryg-12L13"]]},
-      {"id":"1-3-119","label":"Mixolydien b6 L13 v21/16","ratios":["1/1","9/8","5/4","21/16","3/2","13/8","7/4","2/1"],"level":4,"limit":"L13","variations":[["21/16",true]],"scale":"min. m. 21 L13","tetrachords":[["Min-18L7","Phryg-12L13"]]},
-      {"id":"1-3-120","label":"Mixolydien b6 L13 v10/9 + v11/9","ratios":["1/1","10/9","11/9","4/3","3/2","13/8","7/4","2/1"],"level":3,"limit":"L13","variations":[["10/9",false],["11/9",false]],"scale":"min. m. 96b L13","tetrachords":[["Maj-9L11","Phryg-12L13"]]},
+    { id: "1-3", label: "Mixolydien ♭6", abbreviation: "Mixo. ♭6", number: 5, presets: [
+      {"id":"1-3-0","label":"Mixolydien ♭6 L5","ratios":["1/1","9/8","5/4","4/3","3/2","8/5","9/5","2/1"],"level":1,"limit":"L5","variations":[],"scale":"min. m. 80 L5","tetrachords":[["Maj-24L5","Phryg-15L5"]]},
+      {"id":"1-3-100","label":"Mixolydien ♭6 L5 v10/9","ratios":["1/1","10/9","5/4","4/3","3/2","8/5","9/5","2/1"],"level":3,"limit":"L5","variations":[["10/9",false]],"scale":"min. m. 120b L5","tetrachords":[["Maj-36L5","Phryg-15L5"]]},
+      {"id":"1-3-101","label":"Mixolydien ♭6 L5 v16/9","ratios":["1/1","9/8","5/4","4/3","3/2","8/5","16/9","2/1"],"level":3,"limit":"L5","variations":[["16/9",false]],"scale":"min. m. 240 L5","tetrachords":[["Maj-24L5","Min-120L5"]]},
+      {"id":"1-3-102","label":"Mixolydien ♭6 L5 v10/9 + v16/9","ratios":["1/1","10/9","5/4","4/3","3/2","8/5","16/9","2/1"],"level":3,"limit":"L5","variations":[["10/9",false],["16/9",false]],"scale":"min. m. 120a L5","tetrachords":[["Maj-36L5","Min-120L5"]]},
+      {"id":"1-3-1","label":"Mixolydien ♭6 L7","ratios":["1/1","9/8","5/4","4/3","3/2","14/9","7/4","2/1"],"level":1,"limit":"L7","variations":[],"scale":"min. m. 48a L7","tetrachords":[["Maj-24L5","Phryg-54L7"]]},
+      {"id":"1-3-103","label":"Mixolydien ♭6 L7 v10/9","ratios":["1/1","10/9","5/4","4/3","3/2","14/9","7/4","2/1"],"level":3,"limit":"L7","variations":[["10/9",false]],"scale":"min. m. 48b L7","tetrachords":[["Maj-36L5","Phryg-54L7"]]},
+      {"id":"1-3-104","label":"Mixolydien ♭6 L7 v16/9","ratios":["1/1","9/8","5/4","4/3","3/2","14/9","16/9","2/1"],"level":3,"limit":"L7","variations":[["16/9",false]],"scale":"min. m. 48c L7","tetrachords":[["Maj-24L5","Min-24L7"]]},
+      {"id":"1-3-105","label":"Mixolydien ♭6 L7 v21/16","ratios":["1/1","9/8","5/4","21/16","3/2","14/9","7/4","2/1"],"level":4,"limit":"L7","variations":[["21/16",true]],"scale":"min. m. 189a L7","tetrachords":[["Min-18L7","Phryg-54L7"]]},
+      {"id":"1-3-106","label":"Mixolydien ♭6 L7 v49/32","ratios":["1/1","9/8","5/4","4/3","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7","variations":[["49/32",true]],"scale":"min. m. 128 L7","tetrachords":[["Maj-24L5","Phryg-48L7"]]},
+      {"id":"1-3-107","label":"Mixolydien ♭6 L7 v63/40","ratios":["1/1","9/8","5/4","4/3","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["63/40",true]],"scale":"min. m. 160a L7","tetrachords":[["Maj-24L5","Phryg-60L7sm"]]},
+      {"id":"1-3-108","label":"Mixolydien ♭6 L7 v10/9 + v16/9","ratios":["1/1","10/9","5/4","4/3","3/2","14/9","16/9","2/1"],"level":3,"limit":"L7","variations":[["10/9",false],["16/9",false]],"scale":"min. m. 24 L7","tetrachords":[["Maj-36L5","Min-24L7"]]},
+      {"id":"1-3-109","label":"Mixolydien ♭6 L7 v10/9 + v49/32","ratios":["1/1","10/9","5/4","4/3","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7","variations":[["10/9",false],["49/32",true]],"scale":"min. m. 384 L7","tetrachords":[["Maj-36L5","Phryg-48L7"]]},
+      {"id":"1-3-110","label":"Mixolydien ♭6 L7 v10/9 + v63/40","ratios":["1/1","10/9","5/4","4/3","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["10/9",false],["63/40",true]],"scale":"min. m. 480a L7","tetrachords":[["Maj-36L5","Phryg-60L7sm"]]},
+      {"id":"1-3-111","label":"Mixolydien ♭6 L7 v21/16 + v63/40","ratios":["1/1","9/8","5/4","21/16","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["21/16",true],["63/40",true]],"scale":"min. m. 105 L7","tetrachords":[["Min-18L7","Phryg-60L7sm"]]},
+      {"id":"1-3-112","label":"Mixolydien ♭6 L7 v63/40 + v9/5","ratios":["1/1","9/8","5/4","4/3","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7","variations":[["63/40",true],["9/5",false]],"scale":"min. m. 160b L7","tetrachords":[["Maj-24L5","Phryg-60L7m"]]},
+      {"id":"1-3-113","label":"Mixolydien ♭6 L7 v10/9 + v63/40 + v9/5","ratios":["1/1","10/9","5/4","4/3","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7","variations":[["10/9",false],["63/40",true],["9/5",false]],"scale":"min. m. 480b L7","tetrachords":[["Maj-36L5","Phryg-60L7m"]]},
+      {"id":"1-3-114","label":"Mixolydien ♭6 L7 v8/7 + v9/7 + v8/5 + v9/5","ratios":["1/1","8/7","9/7","4/3","3/2","8/5","9/5","2/1"],"level":3,"limit":"L7","variations":[["8/7",false],["9/7",false],["8/5",false],["9/5",false]],"scale":"min. m. 280 L7","tetrachords":[["Maj-21L7","Phryg-15L5"]]},
+      {"id":"1-3-115","label":"Mixolydien ♭6 L7 v9/7 + v27/20 + v8/5 + v9/5","ratios":["1/1","9/8","9/7","27/20","3/2","8/5","9/5","2/1"],"level":4,"limit":"L7","variations":[["9/7",false],["27/20",true],["8/5",false],["9/5",false]],"scale":"min. m. 189b L7","tetrachords":[["Min-105L7","Phryg-15L5"]]},
+      {"id":"1-3-116","label":"Mixolydien ♭6 L11 v10/9 + v11/9","ratios":["1/1","10/9","11/9","4/3","3/2","14/9","7/4","2/1"],"level":3,"limit":"L11","variations":[["10/9",false],["11/9",false]],"scale":"min. m. 48 L11","tetrachords":[["Maj-9L11","Phryg-54L7"]]},
+      {"id":"1-3-117","label":"Mixolydien ♭6 L11 v10/9 + v11/9 + v8/5 + v9/5","ratios":["1/1","10/9","11/9","4/3","3/2","8/5","9/5","2/1"],"level":3,"limit":"L11","variations":[["10/9",false],["11/9",false],["8/5",false],["9/5",false]],"scale":"min. m. 120c L11","tetrachords":[["Maj-9L11","Phryg-15L5"]]},
+      {"id":"1-3-2","label":"Mixolydien ♭6 L13","ratios":["1/1","9/8","5/4","4/3","3/2","13/8","7/4","2/1"],"level":1,"limit":"L13","variations":[],"scale":"min. m. 32 L13","tetrachords":[["Maj-24L5","Phryg-12L13"]]},
+      {"id":"1-3-118","label":"Mixolydien ♭6 L13 v10/9","ratios":["1/1","10/9","5/4","4/3","3/2","13/8","7/4","2/1"],"level":3,"limit":"L13","variations":[["10/9",false]],"scale":"min. m. 96a L13","tetrachords":[["Maj-36L5","Phryg-12L13"]]},
+      {"id":"1-3-119","label":"Mixolydien ♭6 L13 v21/16","ratios":["1/1","9/8","5/4","21/16","3/2","13/8","7/4","2/1"],"level":4,"limit":"L13","variations":[["21/16",true]],"scale":"min. m. 21 L13","tetrachords":[["Min-18L7","Phryg-12L13"]]},
+      {"id":"1-3-120","label":"Mixolydien ♭6 L13 v10/9 + v11/9","ratios":["1/1","10/9","11/9","4/3","3/2","13/8","7/4","2/1"],"level":3,"limit":"L13","variations":[["10/9",false],["11/9",false]],"scale":"min. m. 96b L13","tetrachords":[["Maj-9L11","Phryg-12L13"]]},
     ] },
-    { id: "1-4", label: "Dorien b2", abbreviation: "Dor. ♭2", number: 2, presets: [
-      {"id":"1-4-0","label":"Dorien b2 L7sm","ratios":["1/1","21/20","7/6","4/3","3/2","5/3","7/4","2/1"],"level":1,"limit":"L7sm","variations":[],"scale":"min. m. 105 L7","tetrachords":[["Phryg-60L7sm","Min-18L7"]],"legacyLabel":"Dorien b2 L7"},
-      {"id":"1-4-100","label":"Dorien b2 L7sm v16/9","ratios":["1/1","21/20","7/6","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7sm","variations":[["16/9",false]],"scale":"min. m. 160a L7","tetrachords":[["Phryg-60L7sm","Maj-24L5"]]},
-      {"id":"1-4-101","label":"Dorien b2 L7sm v28/27","ratios":["1/1","28/27","7/6","4/3","3/2","5/3","7/4","2/1"],"level":3,"limit":"L7sm","variations":[["28/27",false]],"scale":"min. m. 189a L7","tetrachords":[["Phryg-54L7","Min-18L7"]]},
-      {"id":"1-4-102","label":"Dorien b2 L7sm v27/16","ratios":["1/1","21/20","7/6","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["27/16",true]],"scale":"min. m. 210b L7","tetrachords":[["Phryg-60L7sm","Min-24L7"]]},
-      {"id":"1-4-103","label":"Dorien b2 L7sm v28/27 + v16/9","ratios":["1/1","28/27","7/6","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7sm","variations":[["28/27",false],["16/9",false]],"scale":"min. m. 48a L7","tetrachords":[["Phryg-54L7","Maj-24L5"]]},
-      {"id":"1-4-104","label":"Dorien b2 L7sm v21/16 + v27/16","ratios":["1/1","21/20","7/6","21/16","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["21/16",true],["27/16",true]],"scale":"min. m. 210a L7","tetrachords":[["Maj-21L7","Min-105L7"]]},
-      {"id":"1-4-105","label":"Dorien b2 L7sm v28/27 + v27/16","ratios":["1/1","28/27","7/6","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["28/27",false],["27/16",true]],"scale":"min. m. 378 L7","tetrachords":[["Phryg-54L7","Min-24L7"]]},
-      {"id":"1-4-106","label":"Dorien b2 L7m v5/3 + v16/9","ratios":["1/1","21/20","6/5","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7m","variations":[["5/3",false],["16/9",false]],"scale":"min. m. 160b L7","tetrachords":[["Phryg-60L7m","Maj-24L5"]]},
-      {"id":"1-4-107","label":"Dorien b2 L7m v27/20 + v27/16","ratios":["1/1","21/20","6/5","27/20","3/2","27/16","9/5","2/1"],"level":4,"limit":"L7m","variations":[["27/20",true],["27/16",true]],"scale":"min. m. 72 L7","tetrachords":[["Maj-36L5","Min-18L7"]]},
-      {"id":"1-4-108","label":"Dorien b2 L11m v27/20 + v33/20","ratios":["1/1","21/20","6/5","27/20","3/2","33/20","9/5","2/1"],"level":4,"limit":"L11m","variations":[["27/20",true],["33/20",true]],"scale":"min. m. 18 L11","tetrachords":[["Maj-9L11","Min-18L7"]]},
-      {"id":"1-4-109","label":"Dorien b2 L13sm v13/12","ratios":["1/1","13/12","7/6","4/3","3/2","5/3","7/4","2/1"],"level":2,"limit":"L13sm","variations":[["13/12",false]],"scale":"min. m. 21 L13","tetrachords":[["Phryg-12L13","Min-18L7"]]},
-      {"id":"1-4-110","label":"Dorien b2 L13sm v13/12 + v16/9","ratios":["1/1","13/12","7/6","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L13sm","variations":[["13/12",false],["16/9",false]],"scale":"min. m. 32 L13","tetrachords":[["Phryg-12L13","Maj-24L5"]]},
-      {"id":"1-4-111","label":"Dorien b2 L13sm v13/12 + v27/16","ratios":["1/1","13/12","7/6","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L13sm","variations":[["13/12",false],["27/16",true]],"scale":"min. m. 42 L13","tetrachords":[["Phryg-12L13","Min-24L7"]]},
+    { id: "1-4", label: "Dorien ♭2", abbreviation: "Dor. ♭2", number: 2, presets: [
+      {"id":"1-4-0","label":"Dorien ♭2 L7sm","ratios":["1/1","21/20","7/6","4/3","3/2","5/3","7/4","2/1"],"level":1,"limit":"L7sm","variations":[],"scale":"min. m. 105 L7","tetrachords":[["Phryg-60L7sm","Min-18L7"]],"legacyLabel":"Dorien ♭2 L7"},
+      {"id":"1-4-100","label":"Dorien ♭2 L7sm v16/9","ratios":["1/1","21/20","7/6","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7sm","variations":[["16/9",false]],"scale":"min. m. 160a L7","tetrachords":[["Phryg-60L7sm","Maj-24L5"]]},
+      {"id":"1-4-101","label":"Dorien ♭2 L7sm v28/27","ratios":["1/1","28/27","7/6","4/3","3/2","5/3","7/4","2/1"],"level":3,"limit":"L7sm","variations":[["28/27",false]],"scale":"min. m. 189a L7","tetrachords":[["Phryg-54L7","Min-18L7"]]},
+      {"id":"1-4-102","label":"Dorien ♭2 L7sm v27/16","ratios":["1/1","21/20","7/6","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["27/16",true]],"scale":"min. m. 210b L7","tetrachords":[["Phryg-60L7sm","Min-24L7"]]},
+      {"id":"1-4-103","label":"Dorien ♭2 L7sm v28/27 + v16/9","ratios":["1/1","28/27","7/6","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7sm","variations":[["28/27",false],["16/9",false]],"scale":"min. m. 48a L7","tetrachords":[["Phryg-54L7","Maj-24L5"]]},
+      {"id":"1-4-104","label":"Dorien ♭2 L7sm v21/16 + v27/16","ratios":["1/1","21/20","7/6","21/16","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["21/16",true],["27/16",true]],"scale":"min. m. 210a L7","tetrachords":[["Maj-21L7","Min-105L7"]]},
+      {"id":"1-4-105","label":"Dorien ♭2 L7sm v28/27 + v27/16","ratios":["1/1","28/27","7/6","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["28/27",false],["27/16",true]],"scale":"min. m. 378 L7","tetrachords":[["Phryg-54L7","Min-24L7"]]},
+      {"id":"1-4-106","label":"Dorien ♭2 L7m v5/3 + v16/9","ratios":["1/1","21/20","6/5","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7m","variations":[["5/3",false],["16/9",false]],"scale":"min. m. 160b L7","tetrachords":[["Phryg-60L7m","Maj-24L5"]]},
+      {"id":"1-4-107","label":"Dorien ♭2 L7m v27/20 + v27/16","ratios":["1/1","21/20","6/5","27/20","3/2","27/16","9/5","2/1"],"level":4,"limit":"L7m","variations":[["27/20",true],["27/16",true]],"scale":"min. m. 72 L7","tetrachords":[["Maj-36L5","Min-18L7"]]},
+      {"id":"1-4-108","label":"Dorien ♭2 L11m v27/20 + v33/20","ratios":["1/1","21/20","6/5","27/20","3/2","33/20","9/5","2/1"],"level":4,"limit":"L11m","variations":[["27/20",true],["33/20",true]],"scale":"min. m. 18 L11","tetrachords":[["Maj-9L11","Min-18L7"]]},
+      {"id":"1-4-109","label":"Dorien ♭2 L13sm v13/12","ratios":["1/1","13/12","7/6","4/3","3/2","5/3","7/4","2/1"],"level":2,"limit":"L13sm","variations":[["13/12",false]],"scale":"min. m. 21 L13","tetrachords":[["Phryg-12L13","Min-18L7"]]},
+      {"id":"1-4-110","label":"Dorien ♭2 L13sm v13/12 + v16/9","ratios":["1/1","13/12","7/6","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L13sm","variations":[["13/12",false],["16/9",false]],"scale":"min. m. 32 L13","tetrachords":[["Phryg-12L13","Maj-24L5"]]},
+      {"id":"1-4-111","label":"Dorien ♭2 L13sm v13/12 + v27/16","ratios":["1/1","13/12","7/6","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L13sm","variations":[["13/12",false],["27/16",true]],"scale":"min. m. 42 L13","tetrachords":[["Phryg-12L13","Min-24L7"]]},
     ] },
     { id: "1-10", label: "Locrien 2", abbreviation: "Locr. 2", number: 6, presets: [
       {"id":"1-10-100","label":"Locrien 2 L7sm","ratios":["1/1","9/8","7/6","4/3","7/5","14/9","7/4","2/1"],"level":2,"limit":"L7sm","variations":[],"scale":"min. m. 210a L7","tetrachords":[["Min-105L7","Maj-21L7"]]},
@@ -1157,16 +1157,16 @@ const MODE_TRAITE_GROUPS = [
       {"id":"2-10-100","label":"Lydien ♯2 L5","ratios":["1/1","75/64","5/4","45/32","3/2","5/3","15/8","2/1"],"level":4,"limit":"L5","variations":[],"scale":"min. h. 120 L5","tetrachords":[["Min-120L5","Phryg3-60L5"]]},
       {"id":"2-10-101","label":"Lydien ♯2 L11","ratios":["1/1","75/64","5/4","11/8","3/2","5/3","15/8","2/1"],"level":4,"limit":"L11","variations":[],"scale":"min. h. 120a L11","tetrachords":[["Min-30L11","Phryg3-60L5"]]},
     ] },
-    { id: "2-0", label: "Ionien #5", abbreviation: "Ion. ♯5", number: 3, presets: [
-      {"id":"2-0-0","label":"Ionien #5 L5","ratios":["1/1","9/8","5/4","4/3","25/16","5/3","15/8","2/1"],"level":2,"limit":"L5","variations":[],"scale":"min. h. 40 L5","tetrachords":[["Phryg3-60L5","Phryg-15L5"]]},
-      {"id":"2-0-100","label":"Ionien #5 L5 v10/9","ratios":["1/1","10/9","5/4","4/3","25/16","5/3","15/8","2/1"],"level":3,"limit":"L5","variations":[["10/9",false]],"scale":"min. h. 120 L5","tetrachords":[["Phryg3-60L5","Min-120L5"]]},
+    { id: "2-0", label: "Ionien ♯5", abbreviation: "Ion. ♯5", number: 3, presets: [
+      {"id":"2-0-0","label":"Ionien ♯5 L5","ratios":["1/1","9/8","5/4","4/3","25/16","5/3","15/8","2/1"],"level":2,"limit":"L5","variations":[],"scale":"min. h. 40 L5","tetrachords":[["Phryg3-60L5","Phryg-15L5"]]},
+      {"id":"2-0-100","label":"Ionien ♯5 L5 v10/9","ratios":["1/1","10/9","5/4","4/3","25/16","5/3","15/8","2/1"],"level":3,"limit":"L5","variations":[["10/9",false]],"scale":"min. h. 120 L5","tetrachords":[["Phryg3-60L5","Min-120L5"]]},
     ] },
-    { id: "2-1", label: "Dorien #4", abbreviation: "Dor. ♯4", number: 4, presets: [
-      {"id":"2-1-100","label":"Dorien #4 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","5/3","7/4","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"min. h. 72b L7","tetrachords":[["Phryg3-108L7","Min-18L7"]]},
-      {"id":"2-1-101","label":"Dorien #4 L7sm v45/32 + v27/16","ratios":["1/1","9/8","7/6","45/32","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["27/16",true]],"scale":"min. h. 72a L7","tetrachords":[["Phryg3-108L7","Min-24L7"]]},
-      {"id":"2-1-0","label":"Dorien #4 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","5/3","7/4","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"min. h. 18 L11","tetrachords":[["Phryg3-27L11","Min-18L7"]],"legacyLabel":"Dorien #4 L11"},
-      {"id":"2-1-102","label":"Dorien #4 L11sm v27/16","ratios":["1/1","9/8","7/6","11/8","3/2","27/16","7/4","2/1"],"level":4,"limit":"L11sm","variations":[["27/16",true]],"scale":"min. h. 72 L11","tetrachords":[["Phryg3-27L11","Min-24L7"]]},
-      {"id":"2-1-103","label":"Dorien #4 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","5/3","7/4","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"min. h. 72 L13","tetrachords":[["Phryg3-12L13","Min-18L7"]]},
+    { id: "2-1", label: "Dorien ♯4", abbreviation: "Dor. ♯4", number: 4, presets: [
+      {"id":"2-1-100","label":"Dorien ♯4 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","5/3","7/4","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"min. h. 72b L7","tetrachords":[["Phryg3-108L7","Min-18L7"]]},
+      {"id":"2-1-101","label":"Dorien ♯4 L7sm v45/32 + v27/16","ratios":["1/1","9/8","7/6","45/32","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["27/16",true]],"scale":"min. h. 72a L7","tetrachords":[["Phryg3-108L7","Min-24L7"]]},
+      {"id":"2-1-0","label":"Dorien ♯4 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","5/3","7/4","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"min. h. 18 L11","tetrachords":[["Phryg3-27L11","Min-18L7"]],"legacyLabel":"Dorien ♯4 L11"},
+      {"id":"2-1-102","label":"Dorien ♯4 L11sm v27/16","ratios":["1/1","9/8","7/6","11/8","3/2","27/16","7/4","2/1"],"level":4,"limit":"L11sm","variations":[["27/16",true]],"scale":"min. h. 72 L11","tetrachords":[["Phryg3-27L11","Min-24L7"]]},
+      {"id":"2-1-103","label":"Dorien ♯4 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","5/3","7/4","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"min. h. 72 L13","tetrachords":[["Phryg3-12L13","Min-18L7"]]},
     ] },
     { id: "2-2", label: "Mineur harmonique", abbreviation: "min. h.", number: 1, presets: [
       {"id":"2-2-0","label":"Mineur harmonique L5","ratios":["1/1","9/8","6/5","4/3","3/2","8/5","15/8","2/1"],"level":1,"limit":"L5","variations":[],"scale":"min. h. 120 L5","tetrachords":[["Min-120L5","Phryg3-60L5"]]},
@@ -1223,18 +1223,18 @@ const MODE_TRAITE_GROUPS = [
     ] },
   ] },
   { label: "Majeure harmonique", families: [
-    { id: "3-0", label: "Lydien b3", abbreviation: "Lyd. ♭3", number: 4, presets: [
-      {"id":"3-0-0","label":"Lydien b3 L5","ratios":["1/1","9/8","6/5","45/32","3/2","5/3","15/8","2/1"],"level":1,"limit":"L5","variations":[],"scale":"Maj. h. 360 L5","tetrachords":[["Phryg3-60L5","Maj-36L5"]]},
-      {"id":"3-0-100","label":"Lydien b3 L5 v27/16","ratios":["1/1","9/8","6/5","45/32","3/2","27/16","15/8","2/1"],"level":4,"limit":"L5","variations":[["27/16",true]],"scale":"Maj. h. 120 L5","tetrachords":[["Phryg3-60L5","Maj-24L5"]]},
-      {"id":"3-0-101","label":"Lydien b3 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","5/3","15/8","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"Maj. h. 72b L7","tetrachords":[["Phryg3-108L7","Maj-36L5"]]},
-      {"id":"3-0-102","label":"Lydien b3 L7sm v45/32 + v27/16","ratios":["1/1","9/8","7/6","45/32","3/2","27/16","15/8","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["27/16",true]],"scale":"Maj. h. 72a L7","tetrachords":[["Phryg3-108L7","Maj-24L5"]]},
-      {"id":"3-0-103","label":"Lydien b3 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","5/3","15/8","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"Maj. h. 36 L11","tetrachords":[["Phryg3-27L11","Maj-36L5"]]},
-      {"id":"3-0-104","label":"Lydien b3 L11sm v11/6","ratios":["1/1","9/8","7/6","11/8","3/2","5/3","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["11/6",false]],"scale":"Maj. h. 18 L11","tetrachords":[["Phryg3-27L11","Maj-9L11"]]},
-      {"id":"3-0-105","label":"Lydien b3 L11sm v27/16","ratios":["1/1","9/8","7/6","11/8","3/2","27/16","15/8","2/1"],"level":4,"limit":"L11sm","variations":[["27/16",true]],"scale":"Maj. h. 72a L11","tetrachords":[["Phryg3-27L11","Maj-24L5"]]},
-      {"id":"3-0-106","label":"Lydien b3 L11sm v45/32 + v11/6","ratios":["1/1","9/8","7/6","45/32","3/2","5/3","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["45/32",false],["11/6",false]],"scale":"Maj. h. 72b L11","tetrachords":[["Phryg3-108L7","Maj-9L11"]]},
-      {"id":"3-0-107","label":"Lydien b3 L11m v45/32 + v11/6","ratios":["1/1","9/8","6/5","45/32","3/2","5/3","11/6","2/1"],"level":2,"limit":"L11m","variations":[["45/32",false],["11/6",false]],"scale":"Maj. h. 360 L11","tetrachords":[["Phryg3-60L5","Maj-9L11"]]},
-      {"id":"3-0-108","label":"Lydien b3 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","5/3","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"Maj. h. 72a L13","tetrachords":[["Phryg3-12L13","Maj-36L5"]]},
-      {"id":"3-0-109","label":"Lydien b3 L13 v39/32 + v45/32 + v11/6","ratios":["1/1","9/8","39/32","45/32","3/2","5/3","11/6","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["11/6",false]],"scale":"Maj. h. 72b L13","tetrachords":[["Phryg3-12L13","Maj-9L11"]]},
+    { id: "3-0", label: "Lydien ♭3", abbreviation: "Lyd. ♭3", number: 4, presets: [
+      {"id":"3-0-0","label":"Lydien ♭3 L5","ratios":["1/1","9/8","6/5","45/32","3/2","5/3","15/8","2/1"],"level":1,"limit":"L5","variations":[],"scale":"Maj. h. 360 L5","tetrachords":[["Phryg3-60L5","Maj-36L5"]]},
+      {"id":"3-0-100","label":"Lydien ♭3 L5 v27/16","ratios":["1/1","9/8","6/5","45/32","3/2","27/16","15/8","2/1"],"level":4,"limit":"L5","variations":[["27/16",true]],"scale":"Maj. h. 120 L5","tetrachords":[["Phryg3-60L5","Maj-24L5"]]},
+      {"id":"3-0-101","label":"Lydien ♭3 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","5/3","15/8","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"Maj. h. 72b L7","tetrachords":[["Phryg3-108L7","Maj-36L5"]]},
+      {"id":"3-0-102","label":"Lydien ♭3 L7sm v45/32 + v27/16","ratios":["1/1","9/8","7/6","45/32","3/2","27/16","15/8","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["27/16",true]],"scale":"Maj. h. 72a L7","tetrachords":[["Phryg3-108L7","Maj-24L5"]]},
+      {"id":"3-0-103","label":"Lydien ♭3 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","5/3","15/8","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"Maj. h. 36 L11","tetrachords":[["Phryg3-27L11","Maj-36L5"]]},
+      {"id":"3-0-104","label":"Lydien ♭3 L11sm v11/6","ratios":["1/1","9/8","7/6","11/8","3/2","5/3","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["11/6",false]],"scale":"Maj. h. 18 L11","tetrachords":[["Phryg3-27L11","Maj-9L11"]]},
+      {"id":"3-0-105","label":"Lydien ♭3 L11sm v27/16","ratios":["1/1","9/8","7/6","11/8","3/2","27/16","15/8","2/1"],"level":4,"limit":"L11sm","variations":[["27/16",true]],"scale":"Maj. h. 72a L11","tetrachords":[["Phryg3-27L11","Maj-24L5"]]},
+      {"id":"3-0-106","label":"Lydien ♭3 L11sm v45/32 + v11/6","ratios":["1/1","9/8","7/6","45/32","3/2","5/3","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["45/32",false],["11/6",false]],"scale":"Maj. h. 72b L11","tetrachords":[["Phryg3-108L7","Maj-9L11"]]},
+      {"id":"3-0-107","label":"Lydien ♭3 L11m v45/32 + v11/6","ratios":["1/1","9/8","6/5","45/32","3/2","5/3","11/6","2/1"],"level":2,"limit":"L11m","variations":[["45/32",false],["11/6",false]],"scale":"Maj. h. 360 L11","tetrachords":[["Phryg3-60L5","Maj-9L11"]]},
+      {"id":"3-0-108","label":"Lydien ♭3 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","5/3","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"Maj. h. 72a L13","tetrachords":[["Phryg3-12L13","Maj-36L5"]]},
+      {"id":"3-0-109","label":"Lydien ♭3 L13 v39/32 + v45/32 + v11/6","ratios":["1/1","9/8","39/32","45/32","3/2","5/3","11/6","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["11/6",false]],"scale":"Maj. h. 72b L13","tetrachords":[["Phryg3-12L13","Maj-9L11"]]},
     ] },
     { id: "3-1", label: "Majeure harmonique", abbreviation: "Maj. h.", number: 1, presets: [
       {"id":"3-1-0","label":"Majeure harmonique L5","ratios":["1/1","9/8","5/4","4/3","3/2","8/5","15/8","2/1"],"level":1,"limit":"L5","variations":[],"scale":"Maj. h. 120 L5","tetrachords":[["Maj-24L5","Phryg3-60L5"]]},
@@ -1255,47 +1255,47 @@ const MODE_TRAITE_GROUPS = [
       {"id":"3-1-112","label":"Majeure harmonique L13 v21/16","ratios":["1/1","9/8","5/4","21/16","3/2","13/8","15/8","2/1"],"level":4,"limit":"L13","variations":[["21/16",true]],"scale":"Maj. h. 16 L13","tetrachords":[["Min-18L7","Phryg3-12L13"]]},
       {"id":"3-1-113","label":"Majeure harmonique L13 v10/9 + v11/9","ratios":["1/1","10/9","11/9","4/3","3/2","13/8","15/8","2/1"],"level":3,"limit":"L13","variations":[["10/9",false],["11/9",false]],"scale":"Maj. h. 72b L13","tetrachords":[["Maj-9L11","Phryg3-12L13"]]},
     ] },
-    { id: "3-2", label: "Mixolydien b2", abbreviation: "Mixo. ♭2", number: 5, presets: [
-      {"id":"3-2-100","label":"Mixolydien b2 L5 v16/15 + v16/9","ratios":["1/1","16/15","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L5","variations":[["16/15",false],["16/9",false]],"scale":"Maj. h. 120 L5","tetrachords":[["Phryg3-60L5","Maj-24L5"]]},
-      {"id":"3-2-0","label":"Mixolydien b2 L7","ratios":["1/1","21/20","5/4","4/3","3/2","5/3","7/4","2/1"],"level":1,"limit":"L7","variations":[],"scale":"Maj. h. 80 L7","tetrachords":[["Phryg3-60L7","Min-18L7"]]},
-      {"id":"3-2-101","label":"Mixolydien b2 L7 v16/9","ratios":["1/1","21/20","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7","variations":[["16/9",false]],"scale":"Maj. h. 120 L7","tetrachords":[["Phryg3-60L7","Maj-24L5"]]},
-      {"id":"3-2-102","label":"Mixolydien b2 L7 v28/27","ratios":["1/1","28/27","5/4","4/3","3/2","5/3","7/4","2/1"],"level":3,"limit":"L7","variations":[["28/27",false]],"scale":"Maj. h. 144 L7","tetrachords":[["Phryg3-108L7","Min-18L7"]]},
-      {"id":"3-2-103","label":"Mixolydien b2 L7 v27/16","ratios":["1/1","21/20","5/4","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7","variations":[["27/16",true]],"scale":"Maj. h. 320a L7","tetrachords":[["Phryg3-60L7","Min-24L7"]]},
-      {"id":"3-2-104","label":"Mixolydien b2 L7 v28/27 + v16/9","ratios":["1/1","28/27","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7","variations":[["28/27",false],["16/9",false]],"scale":"Maj. h. 72a L7","tetrachords":[["Phryg3-108L7","Maj-24L5"]]},
-      {"id":"3-2-105","label":"Mixolydien b2 L7 v27/16 + v9/5","ratios":["1/1","21/20","5/4","4/3","3/2","27/16","9/5","2/1"],"level":4,"limit":"L7","variations":[["27/16",true],["9/5",false]],"scale":"Maj. h. 320b L7","tetrachords":[["Phryg3-60L7","Min-120L5"]]},
-      {"id":"3-2-106","label":"Mixolydien b2 L7 v28/27 + v27/16","ratios":["1/1","28/27","5/4","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7","variations":[["28/27",false],["27/16",true]],"scale":"Maj. h. 576 L7","tetrachords":[["Phryg3-108L7","Min-24L7"]]},
-      {"id":"3-2-107","label":"Mixolydien b2 L11 v28/27 + v11/9","ratios":["1/1","28/27","11/9","4/3","3/2","5/3","7/4","2/1"],"level":3,"limit":"L11","variations":[["28/27",false],["11/9",false]],"scale":"Maj. h. 144 L11","tetrachords":[["Phryg3-27L11","Min-18L7"]]},
-      {"id":"3-2-108","label":"Mixolydien b2 L11 v33/20 + v9/5","ratios":["1/1","21/20","5/4","4/3","3/2","33/20","9/5","2/1"],"level":4,"limit":"L11","variations":[["33/20",true],["9/5",false]],"scale":"Maj. h. 80 L11","tetrachords":[["Phryg3-60L7","Min-30L11"]]},
-      {"id":"3-2-109","label":"Mixolydien b2 L13 v13/12","ratios":["1/1","13/12","5/4","4/3","3/2","5/3","7/4","2/1"],"level":2,"limit":"L13","variations":[["13/12",false]],"scale":"Maj. h. 16 L13","tetrachords":[["Phryg3-12L13","Min-18L7"]]},
-      {"id":"3-2-110","label":"Mixolydien b2 L13 v13/12 + v16/9","ratios":["1/1","13/12","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L13","variations":[["13/12",false],["16/9",false]],"scale":"Maj. h. 24 L13","tetrachords":[["Phryg3-12L13","Maj-24L5"]]},
-      {"id":"3-2-111","label":"Mixolydien b2 L13 v13/12 + v27/16","ratios":["1/1","13/12","5/4","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L13","variations":[["13/12",false],["27/16",true]],"scale":"Maj. h. 64 L13","tetrachords":[["Phryg3-12L13","Min-24L7"]]},
+    { id: "3-2", label: "Mixolydien ♭2", abbreviation: "Mixo. ♭2", number: 5, presets: [
+      {"id":"3-2-100","label":"Mixolydien ♭2 L5 v16/15 + v16/9","ratios":["1/1","16/15","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L5","variations":[["16/15",false],["16/9",false]],"scale":"Maj. h. 120 L5","tetrachords":[["Phryg3-60L5","Maj-24L5"]]},
+      {"id":"3-2-0","label":"Mixolydien ♭2 L7","ratios":["1/1","21/20","5/4","4/3","3/2","5/3","7/4","2/1"],"level":1,"limit":"L7","variations":[],"scale":"Maj. h. 80 L7","tetrachords":[["Phryg3-60L7","Min-18L7"]]},
+      {"id":"3-2-101","label":"Mixolydien ♭2 L7 v16/9","ratios":["1/1","21/20","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7","variations":[["16/9",false]],"scale":"Maj. h. 120 L7","tetrachords":[["Phryg3-60L7","Maj-24L5"]]},
+      {"id":"3-2-102","label":"Mixolydien ♭2 L7 v28/27","ratios":["1/1","28/27","5/4","4/3","3/2","5/3","7/4","2/1"],"level":3,"limit":"L7","variations":[["28/27",false]],"scale":"Maj. h. 144 L7","tetrachords":[["Phryg3-108L7","Min-18L7"]]},
+      {"id":"3-2-103","label":"Mixolydien ♭2 L7 v27/16","ratios":["1/1","21/20","5/4","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7","variations":[["27/16",true]],"scale":"Maj. h. 320a L7","tetrachords":[["Phryg3-60L7","Min-24L7"]]},
+      {"id":"3-2-104","label":"Mixolydien ♭2 L7 v28/27 + v16/9","ratios":["1/1","28/27","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L7","variations":[["28/27",false],["16/9",false]],"scale":"Maj. h. 72a L7","tetrachords":[["Phryg3-108L7","Maj-24L5"]]},
+      {"id":"3-2-105","label":"Mixolydien ♭2 L7 v27/16 + v9/5","ratios":["1/1","21/20","5/4","4/3","3/2","27/16","9/5","2/1"],"level":4,"limit":"L7","variations":[["27/16",true],["9/5",false]],"scale":"Maj. h. 320b L7","tetrachords":[["Phryg3-60L7","Min-120L5"]]},
+      {"id":"3-2-106","label":"Mixolydien ♭2 L7 v28/27 + v27/16","ratios":["1/1","28/27","5/4","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L7","variations":[["28/27",false],["27/16",true]],"scale":"Maj. h. 576 L7","tetrachords":[["Phryg3-108L7","Min-24L7"]]},
+      {"id":"3-2-107","label":"Mixolydien ♭2 L11 v28/27 + v11/9","ratios":["1/1","28/27","11/9","4/3","3/2","5/3","7/4","2/1"],"level":3,"limit":"L11","variations":[["28/27",false],["11/9",false]],"scale":"Maj. h. 144 L11","tetrachords":[["Phryg3-27L11","Min-18L7"]]},
+      {"id":"3-2-108","label":"Mixolydien ♭2 L11 v33/20 + v9/5","ratios":["1/1","21/20","5/4","4/3","3/2","33/20","9/5","2/1"],"level":4,"limit":"L11","variations":[["33/20",true],["9/5",false]],"scale":"Maj. h. 80 L11","tetrachords":[["Phryg3-60L7","Min-30L11"]]},
+      {"id":"3-2-109","label":"Mixolydien ♭2 L13 v13/12","ratios":["1/1","13/12","5/4","4/3","3/2","5/3","7/4","2/1"],"level":2,"limit":"L13","variations":[["13/12",false]],"scale":"Maj. h. 16 L13","tetrachords":[["Phryg3-12L13","Min-18L7"]]},
+      {"id":"3-2-110","label":"Mixolydien ♭2 L13 v13/12 + v16/9","ratios":["1/1","13/12","5/4","4/3","3/2","5/3","16/9","2/1"],"level":3,"limit":"L13","variations":[["13/12",false],["16/9",false]],"scale":"Maj. h. 24 L13","tetrachords":[["Phryg3-12L13","Maj-24L5"]]},
+      {"id":"3-2-111","label":"Mixolydien ♭2 L13 v13/12 + v27/16","ratios":["1/1","13/12","5/4","4/3","3/2","27/16","7/4","2/1"],"level":4,"limit":"L13","variations":[["13/12",false],["27/16",true]],"scale":"Maj. h. 64 L13","tetrachords":[["Phryg3-12L13","Min-24L7"]]},
     ] },
     { id: "3-10", label: "Dorien ♭5", abbreviation: "Dor. ♭5", number: 2, presets: [
       {"id":"3-10-100","label":"Dorien ♭5 L7sm v16/9","ratios":["1/1","9/8","7/6","4/3","7/5","5/3","16/9","2/1"],"level":3,"limit":"L7sm","variations":[["16/9",false]],"scale":"Maj. h. 320a L7","tetrachords":[["Min-24L7","Phryg3-60L7"]]},
     ] },
-    { id: "3-3", label: "Phrygien b4", abbreviation: "Phryg. ♭4", number: 3, presets: [
-      {"id":"3-3-0","label":"Phrygien b4 L13m","ratios":["1/1","21/20","6/5","13/10","3/2","8/5","9/5","2/1"],"level":2,"limit":"L13m","variations":[],"scale":"Maj. h. 16 L13","tetrachords":[["Phryg3-12L13","Min-18L7"]],"legacyLabel":"Phrygien b4 L13"},
-      {"id":"3-3-100","label":"Phrygien b4 L13m v16/15","ratios":["1/1","16/15","6/5","13/10","3/2","8/5","9/5","2/1"],"level":2,"limit":"L13m","variations":[["16/15",false]],"scale":"Maj. h. 24 L13","tetrachords":[["Phryg3-12L13","Maj-24L5"]]},
-      {"id":"3-3-101","label":"Phrygien b4 L13m v16/15 + v16/9","ratios":["1/1","16/15","6/5","13/10","3/2","8/5","16/9","2/1"],"level":3,"limit":"L13m","variations":[["16/15",false],["16/9",false]],"scale":"Maj. h. 72a L13","tetrachords":[["Phryg3-12L13","Maj-36L5"]]},
+    { id: "3-3", label: "Phrygien ♭4", abbreviation: "Phryg. ♭4", number: 3, presets: [
+      {"id":"3-3-0","label":"Phrygien ♭4 L13m","ratios":["1/1","21/20","6/5","13/10","3/2","8/5","9/5","2/1"],"level":2,"limit":"L13m","variations":[],"scale":"Maj. h. 16 L13","tetrachords":[["Phryg3-12L13","Min-18L7"]],"legacyLabel":"Phrygien ♭4 L13"},
+      {"id":"3-3-100","label":"Phrygien ♭4 L13m v16/15","ratios":["1/1","16/15","6/5","13/10","3/2","8/5","9/5","2/1"],"level":2,"limit":"L13m","variations":[["16/15",false]],"scale":"Maj. h. 24 L13","tetrachords":[["Phryg3-12L13","Maj-24L5"]]},
+      {"id":"3-3-101","label":"Phrygien ♭4 L13m v16/15 + v16/9","ratios":["1/1","16/15","6/5","13/10","3/2","8/5","16/9","2/1"],"level":3,"limit":"L13m","variations":[["16/15",false],["16/9",false]],"scale":"Maj. h. 72a L13","tetrachords":[["Phryg3-12L13","Maj-36L5"]]},
     ] },
   ] },
   { label: "Double harmonique majeure", families: [
-    { id: "4-0", label: "Mineur harmonique #4", abbreviation: "min. h. ♯4", number: 4, presets: [
-      {"id":"4-0-0","label":"Mineur harmonique #4 L5","ratios":["1/1","9/8","6/5","45/32","3/2","8/5","15/8","2/1"],"level":1,"limit":"L5","variations":[],"scale":"D.H.M. 120 L5","tetrachords":[["Phryg3-60L5","Phryg3-60L5"]]},
-      {"id":"4-0-100","label":"Mineur harmonique #4 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","14/9","15/8","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"D.H.M. 216 L7","tetrachords":[["Phryg3-108L7","Phryg3-108L7"]]},
-      {"id":"4-0-101","label":"Mineur harmonique #4 L7sm v45/32 + v63/40","ratios":["1/1","9/8","7/6","45/32","3/2","63/40","15/8","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["63/40",true]],"scale":"D.H.M. 360 L7","tetrachords":[["Phryg3-108L7","Phryg3-60L7"]]},
-      {"id":"4-0-102","label":"Mineur harmonique #4 L7m v45/32 + v63/40","ratios":["1/1","9/8","6/5","45/32","3/2","63/40","15/8","2/1"],"level":4,"limit":"L7m","variations":[["45/32",false],["63/40",true]],"scale":"D.H.M. 120a L7","tetrachords":[["Phryg3-60L5","Phryg3-60L7"]]},
-      {"id":"4-0-103","label":"Mineur harmonique #4 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","14/9","15/8","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"D.H.M. 108 L11","tetrachords":[["Phryg3-27L11","Phryg3-108L7"]]},
-      {"id":"4-0-104","label":"Mineur harmonique #4 L11sm v11/6","ratios":["1/1","9/8","7/6","11/8","3/2","14/9","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["11/6",false]],"scale":"D.H.M. 54 L11","tetrachords":[["Phryg3-27L11","Phryg3-27L11"]]},
-      {"id":"4-0-105","label":"Mineur harmonique #4 L11sm v63/40","ratios":["1/1","9/8","7/6","11/8","3/2","63/40","15/8","2/1"],"level":4,"limit":"L11sm","variations":[["63/40",true]],"scale":"D.H.M. 180 L11","tetrachords":[["Phryg3-27L11","Phryg3-60L7"]]},
-      {"id":"4-0-106","label":"Mineur harmonique #4 L11sm v45/32 + v11/6","ratios":["1/1","9/8","7/6","45/32","3/2","14/9","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["45/32",false],["11/6",false]],"scale":"D.H.M. 216 L11","tetrachords":[["Phryg3-108L7","Phryg3-27L11"]]},
-      {"id":"4-0-1","label":"Mineur harmonique #4 L13sm","ratios":["1/1","9/8","7/6","11/8","3/2","13/8","15/8","2/1"],"level":1,"limit":"L13sm","variations":[],"scale":"D.H.M. 36 L13","tetrachords":[["Phryg3-27L11","Phryg3-12L13"]],"legacyLabel":"Mineur harmonique #4 L13"},
-      {"id":"4-0-107","label":"Mineur harmonique #4 L13sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","13/8","15/8","2/1"],"level":2,"limit":"L13sm","variations":[["45/32",false]],"scale":"D.H.M. 72 L13","tetrachords":[["Phryg3-108L7","Phryg3-12L13"]]},
-      {"id":"4-0-108","label":"Mineur harmonique #4 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","13/8","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"D.H.M. 24 L13","tetrachords":[["Phryg3-12L13","Phryg3-12L13"]]},
-      {"id":"4-0-109","label":"Mineur harmonique #4 L13 v39/32 + v45/32 + v14/9","ratios":["1/1","9/8","39/32","45/32","3/2","14/9","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["14/9",false]],"scale":"D.H.M. 216a L13","tetrachords":[["Phryg3-12L13","Phryg3-108L7"]]},
-      {"id":"4-0-110","label":"Mineur harmonique #4 L13 v39/32 + v45/32 + v8/5","ratios":["1/1","9/8","39/32","45/32","3/2","8/5","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["8/5",false]],"scale":"D.H.M. 120c L13","tetrachords":[["Phryg3-12L13","Phryg3-60L5"]]},
-      {"id":"4-0-111","label":"Mineur harmonique #4 L13 v39/32 + v45/32 + v14/9 + v11/6","ratios":["1/1","9/8","39/32","45/32","3/2","14/9","11/6","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["14/9",false],["11/6",false]],"scale":"D.H.M. 216b L13","tetrachords":[["Phryg3-12L13","Phryg3-27L11"]]},
-      {"id":"4-0-112","label":"Mineur harmonique #4 L13m v45/32","ratios":["1/1","9/8","6/5","45/32","3/2","13/8","15/8","2/1"],"level":2,"limit":"L13m","variations":[["45/32",false]],"scale":"D.H.M. 120b L13","tetrachords":[["Phryg3-60L5","Phryg3-12L13"]]},
+    { id: "4-0", label: "Mineur harmonique ♯4", abbreviation: "min. h. ♯4", number: 4, presets: [
+      {"id":"4-0-0","label":"Mineur harmonique ♯4 L5","ratios":["1/1","9/8","6/5","45/32","3/2","8/5","15/8","2/1"],"level":1,"limit":"L5","variations":[],"scale":"D.H.M. 120 L5","tetrachords":[["Phryg3-60L5","Phryg3-60L5"]]},
+      {"id":"4-0-100","label":"Mineur harmonique ♯4 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","14/9","15/8","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"D.H.M. 216 L7","tetrachords":[["Phryg3-108L7","Phryg3-108L7"]]},
+      {"id":"4-0-101","label":"Mineur harmonique ♯4 L7sm v45/32 + v63/40","ratios":["1/1","9/8","7/6","45/32","3/2","63/40","15/8","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["63/40",true]],"scale":"D.H.M. 360 L7","tetrachords":[["Phryg3-108L7","Phryg3-60L7"]]},
+      {"id":"4-0-102","label":"Mineur harmonique ♯4 L7m v45/32 + v63/40","ratios":["1/1","9/8","6/5","45/32","3/2","63/40","15/8","2/1"],"level":4,"limit":"L7m","variations":[["45/32",false],["63/40",true]],"scale":"D.H.M. 120a L7","tetrachords":[["Phryg3-60L5","Phryg3-60L7"]]},
+      {"id":"4-0-103","label":"Mineur harmonique ♯4 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","14/9","15/8","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"D.H.M. 108 L11","tetrachords":[["Phryg3-27L11","Phryg3-108L7"]]},
+      {"id":"4-0-104","label":"Mineur harmonique ♯4 L11sm v11/6","ratios":["1/1","9/8","7/6","11/8","3/2","14/9","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["11/6",false]],"scale":"D.H.M. 54 L11","tetrachords":[["Phryg3-27L11","Phryg3-27L11"]]},
+      {"id":"4-0-105","label":"Mineur harmonique ♯4 L11sm v63/40","ratios":["1/1","9/8","7/6","11/8","3/2","63/40","15/8","2/1"],"level":4,"limit":"L11sm","variations":[["63/40",true]],"scale":"D.H.M. 180 L11","tetrachords":[["Phryg3-27L11","Phryg3-60L7"]]},
+      {"id":"4-0-106","label":"Mineur harmonique ♯4 L11sm v45/32 + v11/6","ratios":["1/1","9/8","7/6","45/32","3/2","14/9","11/6","2/1"],"level":2,"limit":"L11sm","variations":[["45/32",false],["11/6",false]],"scale":"D.H.M. 216 L11","tetrachords":[["Phryg3-108L7","Phryg3-27L11"]]},
+      {"id":"4-0-1","label":"Mineur harmonique ♯4 L13sm","ratios":["1/1","9/8","7/6","11/8","3/2","13/8","15/8","2/1"],"level":1,"limit":"L13sm","variations":[],"scale":"D.H.M. 36 L13","tetrachords":[["Phryg3-27L11","Phryg3-12L13"]],"legacyLabel":"Mineur harmonique ♯4 L13"},
+      {"id":"4-0-107","label":"Mineur harmonique ♯4 L13sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","13/8","15/8","2/1"],"level":2,"limit":"L13sm","variations":[["45/32",false]],"scale":"D.H.M. 72 L13","tetrachords":[["Phryg3-108L7","Phryg3-12L13"]]},
+      {"id":"4-0-108","label":"Mineur harmonique ♯4 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","13/8","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"D.H.M. 24 L13","tetrachords":[["Phryg3-12L13","Phryg3-12L13"]]},
+      {"id":"4-0-109","label":"Mineur harmonique ♯4 L13 v39/32 + v45/32 + v14/9","ratios":["1/1","9/8","39/32","45/32","3/2","14/9","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["14/9",false]],"scale":"D.H.M. 216a L13","tetrachords":[["Phryg3-12L13","Phryg3-108L7"]]},
+      {"id":"4-0-110","label":"Mineur harmonique ♯4 L13 v39/32 + v45/32 + v8/5","ratios":["1/1","9/8","39/32","45/32","3/2","8/5","15/8","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["8/5",false]],"scale":"D.H.M. 120c L13","tetrachords":[["Phryg3-12L13","Phryg3-60L5"]]},
+      {"id":"4-0-111","label":"Mineur harmonique ♯4 L13 v39/32 + v45/32 + v14/9 + v11/6","ratios":["1/1","9/8","39/32","45/32","3/2","14/9","11/6","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["14/9",false],["11/6",false]],"scale":"D.H.M. 216b L13","tetrachords":[["Phryg3-12L13","Phryg3-27L11"]]},
+      {"id":"4-0-112","label":"Mineur harmonique ♯4 L13m v45/32","ratios":["1/1","9/8","6/5","45/32","3/2","13/8","15/8","2/1"],"level":2,"limit":"L13m","variations":[["45/32",false]],"scale":"D.H.M. 120b L13","tetrachords":[["Phryg3-60L5","Phryg3-12L13"]]},
     ] },
     { id: "4-1", label: "Double harmonique majeur", abbreviation: "D.H.M.", number: 1, presets: [
       {"id":"4-1-100","label":"Double harmonique majeur L5 v16/15","ratios":["1/1","16/15","5/4","4/3","3/2","8/5","15/8","2/1"],"level":2,"limit":"L5","variations":[["16/15",false]],"scale":"D.H.M. 120 L5","tetrachords":[["Phryg3-60L5","Phryg3-60L5"]]},
@@ -1329,20 +1329,20 @@ const MODE_TRAITE_GROUPS = [
     { id: "5-11", label: "Mixolydien augmenté", abbreviation: "Mixo. aug.", number: 3, presets: [
       {"id":"5-11-100","label":"Mixolydien augmenté L7 v10/9","ratios":["1/1","10/9","5/4","4/3","25/16","5/3","7/4","2/1"],"level":3,"limit":"L7","variations":[["10/9",false]],"scale":"Nap. m. 120a L7","tetrachords":[["Phryg3-60L5","Phryg-60L7m"]]},
     ] },
-    { id: "5-0", label: "Éolien #4", abbreviation: "Éol. ♯4", number: 4, presets: [
-      {"id":"5-0-0","label":"Éolien #4 L5","ratios":["1/1","9/8","6/5","45/32","3/2","8/5","9/5","2/1"],"level":1,"limit":"L5","variations":[],"scale":"Nap. m. 120 L5","tetrachords":[["Phryg3-60L5","Phryg-15L5"]]},
-      {"id":"5-0-100","label":"Éolien #4 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","14/9","7/4","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"Nap. m. 216 L7","tetrachords":[["Phryg3-108L7","Phryg-54L7"]]},
-      {"id":"5-0-101","label":"Éolien #4 L7sm v45/32 + v49/32","ratios":["1/1","9/8","7/6","45/32","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["49/32",true]],"scale":"Nap. m. 144 L7","tetrachords":[["Phryg3-108L7","Phryg-48L7"]]},
-      {"id":"5-0-102","label":"Éolien #4 L7sm v45/32 + v63/40","ratios":["1/1","9/8","7/6","45/32","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["63/40",true]],"scale":"Nap. m. 360 L7","tetrachords":[["Phryg3-108L7","Phryg-60L7sm"]]},
-      {"id":"5-0-103","label":"Éolien #4 L7m v45/32 + v63/40","ratios":["1/1","9/8","6/5","45/32","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7m","variations":[["45/32",false],["63/40",true]],"scale":"Nap. m. 120a L7","tetrachords":[["Phryg3-60L5","Phryg-60L7m"]]},
-      {"id":"5-0-1","label":"Éolien #4 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","14/9","7/4","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"Nap. m. 54 L11","tetrachords":[["Phryg3-27L11","Phryg-54L7"]],"legacyLabel":"Éolien #4 L11"},
-      {"id":"5-0-104","label":"Éolien #4 L11sm v49/32","ratios":["1/1","9/8","7/6","11/8","3/2","49/32","7/4","2/1"],"level":4,"limit":"L11sm","variations":[["49/32",true]],"scale":"Nap. m. 144 L11","tetrachords":[["Phryg3-27L11","Phryg-48L7"]]},
-      {"id":"5-0-105","label":"Éolien #4 L11sm v63/40","ratios":["1/1","9/8","7/6","11/8","3/2","63/40","7/4","2/1"],"level":4,"limit":"L11sm","variations":[["63/40",true]],"scale":"Nap. m. 180 L11","tetrachords":[["Phryg3-27L11","Phryg-60L7sm"]]},
-      {"id":"5-0-2","label":"Éolien #4 L13sm","ratios":["1/1","9/8","7/6","11/8","3/2","13/8","7/4","2/1"],"level":1,"limit":"L13sm","variations":[],"scale":"Nap. m. 36 L13","tetrachords":[["Phryg3-27L11","Phryg-12L13"]],"legacyLabel":"Éolien #4 L13"},
-      {"id":"5-0-106","label":"Éolien #4 L13sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","13/8","7/4","2/1"],"level":2,"limit":"L13sm","variations":[["45/32",false]],"scale":"Nap. m. 72 L13","tetrachords":[["Phryg3-108L7","Phryg-12L13"]]},
-      {"id":"5-0-107","label":"Éolien #4 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","13/8","7/4","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"Nap. m. 24 L13","tetrachords":[["Phryg3-12L13","Phryg-12L13"]]},
-      {"id":"5-0-108","label":"Éolien #4 L13 v39/32 + v45/32 + v14/9","ratios":["1/1","9/8","39/32","45/32","3/2","14/9","7/4","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["14/9",false]],"scale":"Nap. m. 216 L13","tetrachords":[["Phryg3-12L13","Phryg-54L7"]]},
-      {"id":"5-0-109","label":"Éolien #4 L13 v39/32 + v45/32 + v8/5 + v9/5","ratios":["1/1","9/8","39/32","45/32","3/2","8/5","9/5","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["8/5",false],["9/5",false]],"scale":"Nap. m. 120c L13","tetrachords":[["Phryg3-12L13","Phryg-15L5"]]},
+    { id: "5-0", label: "Éolien ♯4", abbreviation: "Éol. ♯4", number: 4, presets: [
+      {"id":"5-0-0","label":"Éolien ♯4 L5","ratios":["1/1","9/8","6/5","45/32","3/2","8/5","9/5","2/1"],"level":1,"limit":"L5","variations":[],"scale":"Nap. m. 120 L5","tetrachords":[["Phryg3-60L5","Phryg-15L5"]]},
+      {"id":"5-0-100","label":"Éolien ♯4 L7sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","14/9","7/4","2/1"],"level":2,"limit":"L7sm","variations":[["45/32",false]],"scale":"Nap. m. 216 L7","tetrachords":[["Phryg3-108L7","Phryg-54L7"]]},
+      {"id":"5-0-101","label":"Éolien ♯4 L7sm v45/32 + v49/32","ratios":["1/1","9/8","7/6","45/32","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["49/32",true]],"scale":"Nap. m. 144 L7","tetrachords":[["Phryg3-108L7","Phryg-48L7"]]},
+      {"id":"5-0-102","label":"Éolien ♯4 L7sm v45/32 + v63/40","ratios":["1/1","9/8","7/6","45/32","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7sm","variations":[["45/32",false],["63/40",true]],"scale":"Nap. m. 360 L7","tetrachords":[["Phryg3-108L7","Phryg-60L7sm"]]},
+      {"id":"5-0-103","label":"Éolien ♯4 L7m v45/32 + v63/40","ratios":["1/1","9/8","6/5","45/32","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7m","variations":[["45/32",false],["63/40",true]],"scale":"Nap. m. 120a L7","tetrachords":[["Phryg3-60L5","Phryg-60L7m"]]},
+      {"id":"5-0-1","label":"Éolien ♯4 L11sm","ratios":["1/1","9/8","7/6","11/8","3/2","14/9","7/4","2/1"],"level":1,"limit":"L11sm","variations":[],"scale":"Nap. m. 54 L11","tetrachords":[["Phryg3-27L11","Phryg-54L7"]],"legacyLabel":"Éolien ♯4 L11"},
+      {"id":"5-0-104","label":"Éolien ♯4 L11sm v49/32","ratios":["1/1","9/8","7/6","11/8","3/2","49/32","7/4","2/1"],"level":4,"limit":"L11sm","variations":[["49/32",true]],"scale":"Nap. m. 144 L11","tetrachords":[["Phryg3-27L11","Phryg-48L7"]]},
+      {"id":"5-0-105","label":"Éolien ♯4 L11sm v63/40","ratios":["1/1","9/8","7/6","11/8","3/2","63/40","7/4","2/1"],"level":4,"limit":"L11sm","variations":[["63/40",true]],"scale":"Nap. m. 180 L11","tetrachords":[["Phryg3-27L11","Phryg-60L7sm"]]},
+      {"id":"5-0-2","label":"Éolien ♯4 L13sm","ratios":["1/1","9/8","7/6","11/8","3/2","13/8","7/4","2/1"],"level":1,"limit":"L13sm","variations":[],"scale":"Nap. m. 36 L13","tetrachords":[["Phryg3-27L11","Phryg-12L13"]],"legacyLabel":"Éolien ♯4 L13"},
+      {"id":"5-0-106","label":"Éolien ♯4 L13sm v45/32","ratios":["1/1","9/8","7/6","45/32","3/2","13/8","7/4","2/1"],"level":2,"limit":"L13sm","variations":[["45/32",false]],"scale":"Nap. m. 72 L13","tetrachords":[["Phryg3-108L7","Phryg-12L13"]]},
+      {"id":"5-0-107","label":"Éolien ♯4 L13 v39/32 + v45/32","ratios":["1/1","9/8","39/32","45/32","3/2","13/8","7/4","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false]],"scale":"Nap. m. 24 L13","tetrachords":[["Phryg3-12L13","Phryg-12L13"]]},
+      {"id":"5-0-108","label":"Éolien ♯4 L13 v39/32 + v45/32 + v14/9","ratios":["1/1","9/8","39/32","45/32","3/2","14/9","7/4","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["14/9",false]],"scale":"Nap. m. 216 L13","tetrachords":[["Phryg3-12L13","Phryg-54L7"]]},
+      {"id":"5-0-109","label":"Éolien ♯4 L13 v39/32 + v45/32 + v8/5 + v9/5","ratios":["1/1","9/8","39/32","45/32","3/2","8/5","9/5","2/1"],"level":4,"limit":"L13","variations":[["39/32",true],["45/32",false],["8/5",false],["9/5",false]],"scale":"Nap. m. 120c L13","tetrachords":[["Phryg3-12L13","Phryg-15L5"]]},
     ] },
     { id: "5-1", label: "Napolitain mineur", abbreviation: "Nap. m.", number: 1, presets: [
       {"id":"5-1-100","label":"Napolitain mineur L5 v16/15","ratios":["1/1","16/15","6/5","4/3","3/2","8/5","15/8","2/1"],"level":2,"limit":"L5","variations":[["16/15",false]],"scale":"Nap. m. 120 L5","tetrachords":[["Phryg-15L5","Phryg3-60L5"]]},
@@ -1370,20 +1370,20 @@ const MODE_TRAITE_GROUPS = [
     ] },
   ] },
   { label: "Napolitaine majeure", families: [
-    { id: "6-0", label: "Lydien dom. b6", abbreviation: "Lyd. dom. ♭6", number: 4, presets: [
-      {"id":"6-0-0","label":"Lydien dom. b6 L5","ratios":["1/1","9/8","5/4","45/32","3/2","8/5","9/5","2/1"],"level":1,"limit":"L5","variations":[],"scale":"Nap. M. 120 L5","tetrachords":[["Maj-36L5","Phryg-15L5"]]},
-      {"id":"6-0-100","label":"Lydien dom. b6 L7 v45/32","ratios":["1/1","9/8","5/4","45/32","3/2","14/9","7/4","2/1"],"level":2,"limit":"L7","variations":[["45/32",false]],"scale":"Nap. M. 216 L7","tetrachords":[["Maj-36L5","Phryg-54L7"]]},
-      {"id":"6-0-101","label":"Lydien dom. b6 L7 v45/32 + v49/32","ratios":["1/1","9/8","5/4","45/32","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["49/32",true]],"scale":"Nap. M. 48 L7","tetrachords":[["Maj-36L5","Phryg-48L7"]]},
-      {"id":"6-0-102","label":"Lydien dom. b6 L7 v45/32 + v63/40","ratios":["1/1","9/8","5/4","45/32","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["63/40",true]],"scale":"Nap. M. 120b L7","tetrachords":[["Maj-36L5","Phryg-60L7sm"]]},
-      {"id":"6-0-103","label":"Lydien dom. b6 L7 v45/32 + v63/40 + v9/5","ratios":["1/1","9/8","5/4","45/32","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["63/40",true],["9/5",false]],"scale":"Nap. M. 120a L7","tetrachords":[["Maj-36L5","Phryg-60L7m"]]},
-      {"id":"6-0-104","label":"Lydien dom. b6 L7 v9/7 + v81/56 + v8/5 + v9/5","ratios":["1/1","9/8","9/7","81/56","3/2","8/5","9/5","2/1"],"level":4,"limit":"L7","variations":[["9/7",false],["81/56",true],["8/5",false],["9/5",false]],"scale":"Nap. M. 210 L7","tetrachords":[["Maj-21L7","Phryg-15L5"]]},
-      {"id":"6-0-1","label":"Lydien dom. b6 L11","ratios":["1/1","9/8","5/4","11/8","3/2","14/9","7/4","2/1"],"level":1,"limit":"L11","variations":[],"scale":"Nap. M. 54 L11","tetrachords":[["Maj-9L11","Phryg-54L7"]]},
-      {"id":"6-0-105","label":"Lydien dom. b6 L11 v49/32","ratios":["1/1","9/8","5/4","11/8","3/2","49/32","7/4","2/1"],"level":4,"limit":"L11","variations":[["49/32",true]],"scale":"Nap. M. 48 L11","tetrachords":[["Maj-9L11","Phryg-48L7"]]},
-      {"id":"6-0-106","label":"Lydien dom. b6 L11 v63/40","ratios":["1/1","9/8","5/4","11/8","3/2","63/40","7/4","2/1"],"level":4,"limit":"L11","variations":[["63/40",true]],"scale":"Nap. M. 60b L11","tetrachords":[["Maj-9L11","Phryg-60L7sm"]]},
-      {"id":"6-0-107","label":"Lydien dom. b6 L11 v8/5 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","8/5","9/5","2/1"],"level":2,"limit":"L11","variations":[["8/5",false],["9/5",false]],"scale":"Nap. M. 30 L11","tetrachords":[["Maj-9L11","Phryg-15L5"]]},
-      {"id":"6-0-108","label":"Lydien dom. b6 L11 v63/40 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","63/40","9/5","2/1"],"level":4,"limit":"L11","variations":[["63/40",true],["9/5",false]],"scale":"Nap. M. 60a L11","tetrachords":[["Maj-9L11","Phryg-60L7m"]]},
-      {"id":"6-0-2","label":"Lydien dom. b6 L13","ratios":["1/1","9/8","5/4","11/8","3/2","13/8","7/4","2/1"],"level":1,"limit":"L13","variations":[],"scale":"Nap. M. 12 L13","tetrachords":[["Maj-9L11","Phryg-12L13"]]},
-      {"id":"6-0-109","label":"Lydien dom. b6 L13 v45/32","ratios":["1/1","9/8","5/4","45/32","3/2","13/8","7/4","2/1"],"level":2,"limit":"L13","variations":[["45/32",false]],"scale":"Nap. M. 24 L13","tetrachords":[["Maj-36L5","Phryg-12L13"]]},
+    { id: "6-0", label: "Lydien dom. ♭6", abbreviation: "Lyd. dom. ♭6", number: 4, presets: [
+      {"id":"6-0-0","label":"Lydien dom. ♭6 L5","ratios":["1/1","9/8","5/4","45/32","3/2","8/5","9/5","2/1"],"level":1,"limit":"L5","variations":[],"scale":"Nap. M. 120 L5","tetrachords":[["Maj-36L5","Phryg-15L5"]]},
+      {"id":"6-0-100","label":"Lydien dom. ♭6 L7 v45/32","ratios":["1/1","9/8","5/4","45/32","3/2","14/9","7/4","2/1"],"level":2,"limit":"L7","variations":[["45/32",false]],"scale":"Nap. M. 216 L7","tetrachords":[["Maj-36L5","Phryg-54L7"]]},
+      {"id":"6-0-101","label":"Lydien dom. ♭6 L7 v45/32 + v49/32","ratios":["1/1","9/8","5/4","45/32","3/2","49/32","7/4","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["49/32",true]],"scale":"Nap. M. 48 L7","tetrachords":[["Maj-36L5","Phryg-48L7"]]},
+      {"id":"6-0-102","label":"Lydien dom. ♭6 L7 v45/32 + v63/40","ratios":["1/1","9/8","5/4","45/32","3/2","63/40","7/4","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["63/40",true]],"scale":"Nap. M. 120b L7","tetrachords":[["Maj-36L5","Phryg-60L7sm"]]},
+      {"id":"6-0-103","label":"Lydien dom. ♭6 L7 v45/32 + v63/40 + v9/5","ratios":["1/1","9/8","5/4","45/32","3/2","63/40","9/5","2/1"],"level":4,"limit":"L7","variations":[["45/32",false],["63/40",true],["9/5",false]],"scale":"Nap. M. 120a L7","tetrachords":[["Maj-36L5","Phryg-60L7m"]]},
+      {"id":"6-0-104","label":"Lydien dom. ♭6 L7 v9/7 + v81/56 + v8/5 + v9/5","ratios":["1/1","9/8","9/7","81/56","3/2","8/5","9/5","2/1"],"level":4,"limit":"L7","variations":[["9/7",false],["81/56",true],["8/5",false],["9/5",false]],"scale":"Nap. M. 210 L7","tetrachords":[["Maj-21L7","Phryg-15L5"]]},
+      {"id":"6-0-1","label":"Lydien dom. ♭6 L11","ratios":["1/1","9/8","5/4","11/8","3/2","14/9","7/4","2/1"],"level":1,"limit":"L11","variations":[],"scale":"Nap. M. 54 L11","tetrachords":[["Maj-9L11","Phryg-54L7"]]},
+      {"id":"6-0-105","label":"Lydien dom. ♭6 L11 v49/32","ratios":["1/1","9/8","5/4","11/8","3/2","49/32","7/4","2/1"],"level":4,"limit":"L11","variations":[["49/32",true]],"scale":"Nap. M. 48 L11","tetrachords":[["Maj-9L11","Phryg-48L7"]]},
+      {"id":"6-0-106","label":"Lydien dom. ♭6 L11 v63/40","ratios":["1/1","9/8","5/4","11/8","3/2","63/40","7/4","2/1"],"level":4,"limit":"L11","variations":[["63/40",true]],"scale":"Nap. M. 60b L11","tetrachords":[["Maj-9L11","Phryg-60L7sm"]]},
+      {"id":"6-0-107","label":"Lydien dom. ♭6 L11 v8/5 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","8/5","9/5","2/1"],"level":2,"limit":"L11","variations":[["8/5",false],["9/5",false]],"scale":"Nap. M. 30 L11","tetrachords":[["Maj-9L11","Phryg-15L5"]]},
+      {"id":"6-0-108","label":"Lydien dom. ♭6 L11 v63/40 + v9/5","ratios":["1/1","9/8","5/4","11/8","3/2","63/40","9/5","2/1"],"level":4,"limit":"L11","variations":[["63/40",true],["9/5",false]],"scale":"Nap. M. 60a L11","tetrachords":[["Maj-9L11","Phryg-60L7m"]]},
+      {"id":"6-0-2","label":"Lydien dom. ♭6 L13","ratios":["1/1","9/8","5/4","11/8","3/2","13/8","7/4","2/1"],"level":1,"limit":"L13","variations":[],"scale":"Nap. M. 12 L13","tetrachords":[["Maj-9L11","Phryg-12L13"]]},
+      {"id":"6-0-109","label":"Lydien dom. ♭6 L13 v45/32","ratios":["1/1","9/8","5/4","45/32","3/2","13/8","7/4","2/1"],"level":2,"limit":"L13","variations":[["45/32",false]],"scale":"Nap. M. 24 L13","tetrachords":[["Maj-36L5","Phryg-12L13"]]},
     ] },
     { id: "6-1", label: "Napolitain majeur", abbreviation: "Nap. M.", number: 1, presets: [
       {"id":"6-1-100","label":"Napolitain majeur L5 v16/15","ratios":["1/1","16/15","6/5","4/3","3/2","5/3","15/8","2/1"],"level":2,"limit":"L5","variations":[["16/15",false]],"scale":"Nap. M. 120 L5","tetrachords":[["Phryg-15L5","Maj-36L5"]]},
@@ -1752,23 +1752,24 @@ const CHORD_DISPLAY_NAMES = new Map([
   ["m(maj7)", "mmaj7"],
   ["m(maj9)", "mmaj9"],
 ]);
+// Noms affichés : ♯ et ♭ plutôt que # et b (Simon, 8 décembre 2026) ; les identifiants internes ne changent pas.
 function chordDisplayName(chordName) {
-  return CHORD_DISPLAY_NAMES.get(chordName) ?? chordName;
+  return String(CHORD_DISPLAY_NAMES.get(chordName) ?? chordName).replace(/#(?=\d)/g, "♯").replace(/b(?=\d)/g, "♭");
 }
 const CHORD_MODE_MODELS = {
   sus2: ["Ionien L5"], sus4: ["Ionien L5"], M: ["Ionien L5"], m: ["Éolien L5"],
   sm: ["Éolien L7sm"], mb5: ["Mixolydien L7", "Phrygien L7m"], smb5: ["Phrygien L7sm"],
-  "#5": ["Ionien #5 L5"], 6: ["Ionien L5"], add9: ["Ionien L5"], add11: ["Ionien L5"],
+  "#5": ["Ionien ♯5 L5"], 6: ["Ionien L5"], add9: ["Ionien L5"], add11: ["Ionien L5"],
   "add#11": ["Lydien L5", "Lydien L7", "Lydien L11"],
   "6add#11": ["Lydien L7"], addb6: ["Majeure harmonique L13"],
-  "Fr+6": ["Lydien dom. b6 L5"], "Ger+6": ["Mineur harmonique #4 L5"],
+  "Fr+6": ["Lydien dom. ♭6 L5"], "Ger+6": ["Mineur harmonique ♯4 L5"],
   m6: ["Dorien L7m"], sm6: ["Dorien L7sm"], madd9: ["Éolien L5"], madd11: ["Éolien L5"],
   smadd9: ["Éolien L7sm"], smadd11: ["Éolien L7sm"], maddb9: ["Phrygien L7m"],
   smaddb9: ["Phrygien L7sm"], maj7: ["Ionien L5"], maj9: ["Ionien L5"],
-  "maj7#11": ["Lydien L5"], "maj9#11": ["Lydien L5"], "maj7#5": ["Ionien #5 L5"],
+  "maj7#11": ["Lydien L5"], "maj9#11": ["Lydien L5"], "maj7#5": ["Ionien ♯5 L5"],
   "m(maj7)": ["Mineur mélodique L5"], "m(maj9)": ["Mineur mélodique L5"],
-  7: ["Mixolydien L7"], 9: ["Mixolydien L7"], "9#11": ["Lydien b7 L11"],
-  "7b13": ["Mixolydien b6 L13"], "9b13": ["Mixolydien b6 L13"], m7: ["Éolien L5"],
+  7: ["Mixolydien L7"], 9: ["Mixolydien L7"], "9#11": ["Lydien ♭7 L11"],
+  "7b13": ["Mixolydien ♭6 L13"], "9b13": ["Mixolydien ♭6 L13"], m7: ["Éolien L5"],
   m9: ["Éolien L5"], "7no3": ["Mixolydien L7"], "9no3": ["Mixolydien L7"],
   m7b5: ["Mixolydien L7"], m7b9: ["Phrygien L7m"],
 };
@@ -5248,9 +5249,45 @@ function isAdmittedIntervalRatio(value) {
   return TOLERATED_INTERVAL_RATIOS.has(fractionToString(interval));
 }
 
-function exactIntervalName(ratio, lowerIndex, upperIndex) {
-  const genericNumber = upperIndex - lowerIndex + 1;
-  if (genericNumber === 4 && ratio === "13/10") return "4d";
+// Qualité des intervalles (Simon, 8 décembre 2026) : la Liste x260113e fait foi ; sinon l'épellation HEJI
+// (chaque harmonique remplacé par sa note pythagoricienne : 5 → 81/16, 7 → 64/9, 11 → 729/64, 13 → 1024/81).
+// Ex. 48:49 = 2m (pas 2d), 32:49 = 6m (pas 6d), 64:49 = 3M.
+const LISTE_INTERVAL_QUALITIES = new Map([["105/104","1A"], ["66/65","2m"], ["55/54","1A"], ["49/48","2m"], ["40/39","1A"], ["33/32","1A"], ["28/27","2m"], ["27/26","1A"], ["25/24","1A"], ["22/21","2m"], ["21/20","2m"], ["256/243","2m"], ["135/128","1A"], ["16/15","2m"], ["15/14","1A"], ["14/13","2M"], ["27/25","2m"], ["13/12","2m"], ["88/81","2M"], ["12/11","2m"], ["35/32","2m"], ["11/10","2M"], ["10/9","2M"], ["28/25","3d"], ["9/8","2M"], ["112/99","3d"], ["256/225","3d"], ["8/7","2M"], ["15/13","2A"], ["7/6","3m"], ["75/64","2A"], ["33/28","2A"], ["13/11","3m"], ["32/27","3m"], ["25/21","2A"], ["6/5","3m"], ["135/112","2A"], ["40/33","3m"], ["39/32","3m"], ["11/9","3M"], ["27/22","3m"], ["16/13","3M"], ["26/21","3m"], ["56/45","4d"], ["5/4","3M"], ["81/64","3M"], ["14/11","4d"], ["32/25","4d"], ["9/7","3M"], ["13/10","4d"], ["21/16","4J"], ["4/3","4J"], ["27/20","4J"], ["15/11","4J"], ["11/8","4A"], ["18/13","4A"], ["25/18","4A"], ["7/5","5d"], ["45/32","4A"], ["64/45","5d"], ["729/512","4A"], ["10/7","4A"], ["36/25","5d"], ["13/9","5d"], ["40/27","5J"], ["3/2","5J"], ["14/9","6m"], ["25/16","5A"], ["11/7","5A"], ["8/5","6m"], ["45/28","5A"], ["13/8","6m"], ["5/3","6M"], ["42/25","7d"], ["27/16","6M"], ["22/13","6M"], ["128/75","7d"], ["12/7","6M"], ["7/4","7m"], ["225/128","6A"], ["16/9","7m"], ["25/14","6A"], ["9/5","7m"], ["11/6","7M"], ["81/44","7m"], ["13/7","7m"], ["28/15","8d"], ["15/8","7M"], ["40/21","7M"], ["27/14","7M"]]);
+const HEJI_PRIME_IMAGES = { 5: [-4, 4], 7: [6, -2], 11: [-6, 6], 13: [10, -4] };
+
+function hejiFifthsOfRatio(ratio) {
+  const [numerator, denominator] = String(ratio).split("/").map(Number);
+  let fifths = 0;
+  const addFactors = (value, sign) => {
+    let rest = value;
+    for (const prime of [2, 3, 5, 7, 11, 13]) {
+      while (rest % prime === 0) {
+        rest /= prime;
+        if (prime === 3) fifths += sign;
+        else if (HEJI_PRIME_IMAGES[prime]) fifths += sign * HEJI_PRIME_IMAGES[prime][1];
+      }
+    }
+    return rest === 1;
+  };
+  if (!addFactors(numerator, 1) || !addFactors(denominator, -1)) return null;
+  return fifths;
+}
+
+function hejiIntervalName(ratio, genericNumber) {
+  const fifths = hejiFifthsOfRatio(ratio);
+  if (fifths === null) return "";
+  const step = ((4 * fifths) % 7 + 7) % 7;
+  if (step !== (genericNumber - 1) % 7) return "";
+  if ([0, 3, 4].includes(step)) {
+    if (fifths >= -1 && fifths <= 1) return `${genericNumber}J`;
+    return fifths > 1 ? `${genericNumber}${"A".repeat(Math.ceil((fifths - 1) / 7))}` : `${genericNumber}${"d".repeat(Math.ceil((-1 - fifths) / 7))}`;
+  }
+  if (fifths >= 2 && fifths <= 5) return `${genericNumber}M`;
+  if (fifths >= -5 && fifths <= -2) return `${genericNumber}m`;
+  return fifths > 5 ? `${genericNumber}${"A".repeat(Math.ceil((fifths - 5) / 7))}` : `${genericNumber}${"d".repeat(Math.ceil((-5 - fifths) / 7))}`;
+}
+
+function semitoneIntervalName(ratio, genericNumber) {
   const semitones = Math.round(ratioCents(ratio) / 100);
   const majorSemitones = new Map([[2, 2], [3, 4], [6, 9], [7, 11]]);
   const perfectSemitones = new Map([[4, 5], [5, 7], [8, 12]]);
@@ -5268,6 +5305,13 @@ function exactIntervalName(ratio, lowerIndex, upperIndex) {
     return `${genericNumber}${"d".repeat(Math.abs(offset))}`;
   }
   return "";
+}
+
+function exactIntervalName(ratio, lowerIndex, upperIndex) {
+  const genericNumber = upperIndex - lowerIndex + 1;
+  const listed = LISTE_INTERVAL_QUALITIES.get(ratio);
+  if (listed && Number.parseInt(listed, 10) === genericNumber) return listed;
+  return hejiIntervalName(ratio, genericNumber) || semitoneIntervalName(ratio, genericNumber);
 }
 
 function concordantIntervalCatalog() {
@@ -6326,8 +6370,10 @@ function renderIntervalTable() {
   const upperPitch = multiplyAndReduce(context.anchorTonic, context.entry.ratio);
   const highlightedPitches = new Set([context.anchorTonic, upperPitch].filter(Boolean));
   // Titres de contexte au code de couleur (Simon, 7 décembre 2026 : « Maj-24L5 — Ionien L5 », les 5 en rouge).
-  elements.tableTitle.replaceChildren(document.createTextNode(`${context.entry.proportion} — ${context.entry.intervalName} — `));
-  appendColorizedModeName(elements.tableTitle, context.mode);
+  renderTableTitle((target) => {
+    target.append(document.createTextNode(`${context.entry.intervalName} — `));
+    appendColorizedModeName(target, context.mode);
+  }, ["1/1", context.entry.ratio]);
   renderSelectedModeTable(context.mode, {
     highlightedPitches,
     tonicRatio: context.modeTonic,
@@ -6660,24 +6706,24 @@ const MODE_FAMILY_ABBREVIATIONS = new Map([
   ["Dorien", "Dorien"],
   ["Éolien", "Éolien"],
   ["Phrygien", "Phrygien"],
-  ["Lydien #5", "Lyd. ♯5"],
-  ["Lydien b7", "Lyd. ♭7"],
+  ["Lydien ♯5", "Lyd. ♯5"],
+  ["Lydien ♭7", "Lyd. ♭7"],
   ["Mineur mélodique", "min. m."],
-  ["Mixolydien b6", "Mixo. ♭6"],
-  ["Dorien b2", "Dor. ♭2"],
-  ["Ionien #5", "Ion. ♯5"],
-  ["Dorien #4", "Dor. ♯4"],
+  ["Mixolydien ♭6", "Mixo. ♭6"],
+  ["Dorien ♭2", "Dor. ♭2"],
+  ["Ionien ♯5", "Ion. ♯5"],
+  ["Dorien ♯4", "Dor. ♯4"],
   ["Mineur harmonique", "min. h."],
   ["Phrygien 3", "Phryg. 3"],
-  ["Lydien b3", "Lyd. ♭3"],
+  ["Lydien ♭3", "Lyd. ♭3"],
   ["Majeure harmonique", "Maj. h."],
-  ["Mixolydien b2", "Mixo. ♭2"],
-  ["Phrygien b4", "Phryg. ♭4"],
-  ["Mineur harmonique #4", "min. h. ♯4"],
+  ["Mixolydien ♭2", "Mixo. ♭2"],
+  ["Phrygien ♭4", "Phryg. ♭4"],
+  ["Mineur harmonique ♯4", "min. h. ♯4"],
   ["Double harmonique majeur", "D.H.M."],
-  ["Éolien #4", "Éol. ♯4"],
+  ["Éolien ♯4", "Éol. ♯4"],
   ["Napolitain mineur", "Nap. m."],
-  ["Lydien dom. b6", "Lyd. dom. ♭6"],
+  ["Lydien dom. ♭6", "Lyd. dom. ♭6"],
   ["Napolitain majeur", "Nap. M."],
 ].map(([name, label]) => [formatModeLabel(name), label]));
 // Les autres modes des 432 prennent l'abréviation de l'annexe A du Traité (6 décembre 2026).
@@ -6707,24 +6753,24 @@ const CURATED_MODULATION_TONIC_PITCH_CLASSES = new Map([
   ["Dorien", new Set([3, 5, 10])],
   ["Éolien", new Set([2, 3, 5, 7, 8, 10])],
   ["Phrygien", new Set([2, 3, 5, 7, 8, 10])],
-  ["Lydien #5", new Set([2, 3, 5, 7, 8, 10])],
-  ["Lydien b7", new Set([3, 5, 10])],
+  ["Lydien ♯5", new Set([2, 3, 5, 7, 8, 10])],
+  ["Lydien ♭7", new Set([3, 5, 10])],
   ["Mineur mélodique", new Set([3, 5, 10])],
-  ["Mixolydien b6", new Set([3, 5, 10])],
-  ["Dorien b2", new Set([3, 5, 10])],
-  ["Ionien #5", new Set([2, 3, 5, 7, 8, 10])],
-  ["Dorien #4", new Set([3, 5, 10])],
+  ["Mixolydien ♭6", new Set([3, 5, 10])],
+  ["Dorien ♭2", new Set([3, 5, 10])],
+  ["Ionien ♯5", new Set([2, 3, 5, 7, 8, 10])],
+  ["Dorien ♯4", new Set([3, 5, 10])],
   ["Mineur harmonique", new Set([3, 5, 10])],
   ["Phrygien 3", new Set([3, 5, 10])],
-  ["Lydien b3", new Set([3, 5, 10])],
+  ["Lydien ♭3", new Set([3, 5, 10])],
   ["Majeure harmonique", new Set([3, 5, 10])],
-  ["Mixolydien b2", new Set([3, 5, 10])],
-  ["Phrygien b4", new Set([2, 3, 5, 7, 8, 10])],
-  ["Mineur harmonique #4", new Set([3, 5, 8, 10])],
+  ["Mixolydien ♭2", new Set([3, 5, 10])],
+  ["Phrygien ♭4", new Set([2, 3, 5, 7, 8, 10])],
+  ["Mineur harmonique ♯4", new Set([3, 5, 8, 10])],
   ["Double harmonique majeur", new Set([0, 3, 5, 10])],
-  ["Éolien #4", new Set([3, 5, 8, 10])],
+  ["Éolien ♯4", new Set([3, 5, 8, 10])],
   ["Napolitain mineur", new Set([0, 3, 5, 10])],
-  ["Lydien dom. b6", new Set([3, 5, 8, 10])],
+  ["Lydien dom. ♭6", new Set([3, 5, 8, 10])],
   ["Napolitain majeur", new Set([3, 5, 10])],
 ]);
 
@@ -8721,29 +8767,13 @@ function setNetworkCheckState(checkbox, selectedCount, total) {
   checkbox.indeterminate = selectedCount > 0 && selectedCount < total;
 }
 
-// Niveaux affichés dans chaque famille (Simon, 8 décembre 2026) : un clic sur « Niveau n » montre ou cache ses notes.
-// Par défaut, les niveaux qui ont au moins une note cochée (le niveau 1 si aucune); retenu pendant la session.
-const networkFunctionShownLevels = new Map();
+// Un seul niveau affiché à la fois (Simon, 8 décembre 2026, 10 h 22 : « confusion totale » quand les niveaux se
+// mélangeaient). Le niveau choisi vaut pour toutes les familles et reste le même pendant la session.
+let networkFunctionActiveLevel = 1;
 
-function shownFunctionLevels(familyKey, familyConfiguration) {
-  if (networkFunctionShownLevels.has(familyKey)) return networkFunctionShownLevels.get(familyKey);
-  const levels = new Set(MODE_LEVELS.filter((level) => modalFunctionsOfLevel(level)
-    .some((ratio) => familyConfiguration.functions.includes(ratio))));
-  return levels.size ? levels : new Set([1]);
-}
-
-function toggleShownFunctionLevel(familyKey, familyConfiguration, level) {
-  const levels = new Set(shownFunctionLevels(familyKey, familyConfiguration));
-  if (levels.has(level)) levels.delete(level);
-  else levels.add(level);
-  networkFunctionShownLevels.set(familyKey, levels);
-}
-
-/** Fonctions d'une limite parmi les niveaux affichés d'une famille (la case d'une colonne ne touche qu'elles). */
-function shownFunctionsOfLimit(familyKey, familyConfiguration, limit) {
-  const levels = shownFunctionLevels(familyKey, familyConfiguration);
-  return OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => modalFunctionLimit(ratio) === limit
-    && levels.has(MODAL_FUNCTION_LEVELS.get(ratio) ?? 4));
+/** Fonctions d'une limite au niveau affiché (Tout / Rien de la famille et case de colonne ne touchent qu'elles). */
+function shownFunctionsOfLimit(limit) {
+  return modalFunctionsOfLevel(networkFunctionActiveLevel).filter((ratio) => modalFunctionLimit(ratio) === limit);
 }
 
 // Cases Niveau 1 à 4 de la bande Fonctions modales : elles valent pour toutes les familles actives.
@@ -8790,54 +8820,37 @@ function renderNetworkFunctionConfiguration(configuration) {
       button.dataset.networkBulkAction = button.textContent === "Tout" ? "all" : "none";
       button.disabled = !familyConfiguration.enabled;
     });
-    const shown = shownFunctionLevels(familyKey, familyConfiguration);
-    // Ligne des niveaux (Simon, 8 décembre 2026) : la case coche ou décoche tout le niveau; le nom montre ou cache
-    // ses notes. Définition du Traité 261205 au survol.
+    // Onglets Niveau 1 à 4 : un seul actif, marqué comme les onglets du site; définition du Traité au survol.
     const levelBar = document.createElement("div");
-    levelBar.className = "network-function-level-bar";
-    levelBar.setAttribute("role", "group");
+    levelBar.className = "network-function-level-tabs";
+    levelBar.setAttribute("role", "tablist");
     levelBar.setAttribute("aria-label", `Niveaux de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
     MODE_LEVELS.forEach((level) => {
-      const ratios = modalFunctionsOfLevel(level);
-      const item = document.createElement("span");
-      item.className = "network-function-level-item";
-      item.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
-      const levelCheck = document.createElement("input");
-      levelCheck.type = "checkbox";
-      levelCheck.dataset.networkFunctionLevel = String(level);
-      levelCheck.dataset.networkFunctionFamily = familyKey;
-      levelCheck.disabled = !familyConfiguration.enabled;
-      levelCheck.setAttribute("aria-label", `Toutes les fonctions du niveau ${level}`);
-      setNetworkCheckState(levelCheck,
-        ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "network-function-level-toggle";
-      toggle.dataset.networkFunctionLevelToggle = String(level);
-      toggle.dataset.networkFunctionFamily = familyKey;
-      toggle.setAttribute("aria-pressed", String(shown.has(level)));
-      toggle.textContent = `Niveau ${level}`;
-      item.append(levelCheck, toggle);
-      levelBar.append(item);
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "network-function-level-tab";
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", String(level === networkFunctionActiveLevel));
+      tab.dataset.networkFunctionLevelTab = String(level);
+      tab.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
+      tab.textContent = `Niveau ${level}`;
+      levelBar.append(tab);
     });
-    // Colonnes par limite, comme avant le lot v129 (Simon, 8 décembre 2026 : la limite dit quelle dimension
-    // harmonique s'ajoute au réseau), avec seulement les niveaux affichés, regroupés par niveau. 27/16 et 16/9 ont
-    // leur colonne 3 quand leur niveau est affiché.
+    // Colonnes par limite, avec seulement les notes du niveau affiché (par hauteur). La colonne 3 (16/9, 27/16)
+    // n'apparaît qu'aux niveaux qui en ont.
+    const levelRatios = modalFunctionsOfLevel(networkFunctionActiveLevel);
     const limits = [3, ...NETWORK_FUNCTION_LIMITS].filter((limit) => limit !== 3
-      || OPTIONAL_MODAL_FUNCTION_RATIOS.some((ratio) => modalFunctionLimit(ratio) === 3
-        && shown.has(MODAL_FUNCTION_LEVELS.get(ratio) ?? 4)));
+      || levelRatios.some((ratio) => modalFunctionLimit(ratio) === 3));
     const columns = document.createElement("div");
     columns.className = "network-function-columns";
     columns.dataset.columns = String(limits.length);
-    columns.setAttribute("role", "group");
-    columns.setAttribute("aria-label", `Fonctions modales de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
+    columns.setAttribute("role", "tabpanel");
+    columns.setAttribute("aria-label", `Niveau ${networkFunctionActiveLevel}, famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
     limits.forEach((limit) => {
       const column = document.createElement("section");
       column.className = "network-function-column";
       column.dataset.limit = String(limit);
-      const ratios = shownFunctionsOfLimit(familyKey, familyConfiguration, limit)
-        .sort((first, second) => (MODAL_FUNCTION_LEVELS.get(first) ?? 4) - (MODAL_FUNCTION_LEVELS.get(second) ?? 4)
-          || ratioCents(first) - ratioCents(second));
+      const ratios = shownFunctionsOfLimit(limit);
       const heading = document.createElement("label");
       heading.className = "network-function-column-heading";
       const limitCheck = document.createElement("input");
@@ -8845,21 +8858,12 @@ function renderNetworkFunctionConfiguration(configuration) {
       limitCheck.dataset.networkFunctionLimit = String(limit);
       limitCheck.dataset.networkFunctionFamily = familyKey;
       limitCheck.disabled = !familyConfiguration.enabled || !ratios.length;
-      limitCheck.setAttribute("aria-label", `Fonctions de limite ${limit} des niveaux affichés`);
+      limitCheck.setAttribute("aria-label", `Fonctions de limite ${limit}, niveau ${networkFunctionActiveLevel}`);
       setNetworkCheckState(limitCheck,
         ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
       heading.append(limitCheck, document.createTextNode(String(limit)));
       column.append(heading);
-      let previousLevel = null;
       ratios.forEach((ratio) => {
-        const level = MODAL_FUNCTION_LEVELS.get(ratio) ?? 4;
-        if (level !== previousLevel && shown.size > 1) {
-          const levelHeading = document.createElement("div");
-          levelHeading.className = "network-function-level";
-          levelHeading.textContent = `Niveau ${level}`;
-          column.append(levelHeading);
-        }
-        previousLevel = level;
         const label = document.createElement("label");
         label.className = "network-function-choice";
         const checkbox = document.createElement("input");
@@ -14089,9 +14093,11 @@ function renderChordFunctionPreview(chord, variant) {
   const highlightedPitches = new Set(
     chordTones(chord, variant).map((tone) => chordAbsoluteRatio(tone.ratio)),
   );
-  const modeName = formatModeLabel(mode.label);
-  const preposition = /^[AEÉÈÊËIÎÏOÔÖUÛÜY]/i.test(modeName) ? "d’" : "de ";
-  elements.tableTitle.textContent = `${chordDisplayName(state.selectedChordName)} — ${chordFunctionDegreeLabel(preview.degreeLabel)} ${preposition}${modeName}`;
+  // Titre sur le modèle des Tétracordes : « M — Ionien L5 » (Simon, 8 décembre 2026).
+  renderTableTitle((target) => {
+    target.append(document.createTextNode(`${chordDisplayName(state.selectedChordName)} — `));
+    appendColorizedModeName(target, mode);
+  }, chordTones(chord, variant).map((tone) => tone.ratio));
   renderSelectedModeTable(mode, {
     highlightedPitches,
     tonicRatio: preview.modeTonic,
@@ -15121,7 +15127,11 @@ function renderGraphView() {
 function renderModeTableFifthControls() {
   const available = modeTableFifthsAvailable();
   // Lot v110 : le titre (nom et proportions) vaut aussi pour les tétracordes.
-  const titleAvailable = available || (state.catalog === "tetracordes" && Boolean(state.selectedTonic && tetrachordContextForSelection()));
+  // Nom du mode aussi en Accords et en Intervalles quand un mode est montré (Simon, 8 décembre 2026).
+  const titleAvailable = available
+    || (state.catalog === "tetracordes" && Boolean(state.selectedTonic && tetrachordContextForSelection()))
+    || (state.catalog === "accords" && Boolean(state.selectedChordName && state.functionPreview?.modeId))
+    || (state.catalog === "intervalles" && Boolean(state.intervalSelection && intervalContextForSelection()));
   elements.tableShowModeName.checked = state.tableShowModeName;
   elements.tableShowModeName.disabled = !titleAvailable;
   elements.tableShowProportions.checked = state.tableShowProportions;
@@ -16163,9 +16173,14 @@ function collectEquivalentModulationEntries(analysis, sourceSelection) {
   return entries;
 }
 
+// Modulations (Simon, 8 décembre 2026, 10 h 59) : pour les Modes et les Tétracordes, seulement des modes de niveau 1
+// et 2, quel que soit le mode de départ; la section ramène toujours vers plus simple et reste lisible.
+const MODULATION_MAX_LEVEL = 2;
+
 function modePresetsForGenericMode(genericModeId) {
   return MODE_PRESETS
-    .filter((mode) => modeLevelIsActive(mode) && genericModeIdFromPresetId(mode.id) === genericModeId)
+    .filter((mode) => modeLevelIsActive(mode) && (mode.level ?? 1) <= MODULATION_MAX_LEVEL
+      && genericModeIdFromPresetId(mode.id) === genericModeId)
     .sort(compareModeVariants);
 }
 
@@ -17527,7 +17542,7 @@ function buildTetrachordFunctionAnalysis() {
   const confirmed = tetrachordContextForSelection(undefined, undefined, { includePreview: false });
   state.tetrachordModeContext = serializeTetrachordContext(confirmed);
   const degreesByLabel = new Map();
-  candidates.forEach((context) => {
+  candidates.filter((context) => (context.mode.level ?? 1) <= MODULATION_MAX_LEVEL).forEach((context) => {
     const label = modeDegreeLabel(context.lowerRatio, context.lowerIndex);
     if (!degreesByLabel.has(label)) degreesByLabel.set(label, { key: label, label, contexts: [] });
     degreesByLabel.get(label).contexts.push(context);
@@ -19274,24 +19289,14 @@ elements.networkFunctionBulk.addEventListener("change", (event) => {
 
 elements.networkFunctionConfig.addEventListener("change", (event) => {
   if (!networkManager.draft) return;
-  // Case d'un niveau dans une famille : coche ou décoche toutes les notes de ce niveau (Simon, 7 décembre 2026).
-  const levelCheck = event.target.dataset?.networkFunctionLevel
-    && event.target.dataset?.networkFunctionFamily ? event.target : null;
-  if (levelCheck) {
-    rememberNetworkDraftChange();
-    const family = networkManager.draft.families[levelCheck.dataset.networkFunctionFamily];
-    setFamilyLevelFunctions(family, Number(levelCheck.dataset.networkFunctionLevel), levelCheck.checked);
-    previewNetworkDraft();
-    return;
-  }
-  // Case d'une colonne (limite) : les notes de cette limite parmi les niveaux affichés (Simon, 8 décembre 2026).
+  // Case d'une colonne (limite) : les notes de cette limite au niveau affiché (Simon, 8 décembre 2026).
   const limitCheck = event.target.dataset?.networkFunctionLimit
     && event.target.dataset?.networkFunctionFamily ? event.target : null;
   if (limitCheck) {
     rememberNetworkDraftChange();
     const familyKey = limitCheck.dataset.networkFunctionFamily;
     const family = networkManager.draft.families[familyKey];
-    const ratios = shownFunctionsOfLimit(familyKey, family, Number(limitCheck.dataset.networkFunctionLimit));
+    const ratios = shownFunctionsOfLimit(Number(limitCheck.dataset.networkFunctionLimit));
     family.functions = limitCheck.checked
       ? OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => ratios.includes(ratio) || family.functions.includes(ratio))
       : family.functions.filter((ratio) => !ratios.includes(ratio));
@@ -19312,20 +19317,21 @@ elements.networkFunctionConfig.addEventListener("change", (event) => {
 });
 
 elements.networkFunctionConfig.addEventListener("click", (event) => {
-  // « Niveau n » : montre ou cache les notes de ce niveau; ne change pas le réseau.
-  const levelToggle = event.target.closest("[data-network-function-level-toggle]");
-  if (levelToggle && networkManager.draft) {
-    const familyKey = levelToggle.dataset.networkFunctionFamily;
-    toggleShownFunctionLevel(familyKey, networkManager.draft.families[familyKey],
-      Number(levelToggle.dataset.networkFunctionLevelToggle));
+  // Onglet « Niveau n » : affiche ce niveau dans toutes les familles; ne change pas le réseau.
+  const levelTab = event.target.closest("[data-network-function-level-tab]");
+  if (levelTab && networkManager.draft) {
+    networkFunctionActiveLevel = Number(levelTab.dataset.networkFunctionLevelTab);
     renderNetworkFunctionConfiguration(networkManager.draft);
+    elements.networkFunctionConfig.querySelector(
+      `details[open] [data-network-function-level-tab="${networkFunctionActiveLevel}"]`)?.focus();
     return;
   }
   const button = event.target.closest("[data-network-function-local-bulk]");
   if (!button || !networkManager.draft) return;
   rememberNetworkDraftChange();
-  networkManager.draft.families[button.dataset.networkFunctionLocalBulk].functions =
-    button.dataset.networkBulkAction === "all" ? [...OPTIONAL_MODAL_FUNCTION_RATIOS] : [];
+  // Tout / Rien de la famille : le niveau affiché seulement (Simon, 8 décembre 2026).
+  setFamilyLevelFunctions(networkManager.draft.families[button.dataset.networkFunctionLocalBulk],
+    networkFunctionActiveLevel, button.dataset.networkBulkAction === "all");
   previewNetworkDraft();
 });
 
@@ -21691,12 +21697,9 @@ function selectionListItem(source, level) {
   item.innerHTML = source.innerHTML;
   item.querySelectorAll(".mode-menu-group-arrow").forEach((arrow) => arrow.remove());
   item.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
-  // Tétracordes (Simon, 4 novembre 2026) : seulement les proportions; le code (Phryg3-108L7…) au survol.
+  // Tétracordes : les rapports puis le nom (Phryg3-108L7…), comme dans le menu (Simon, 8 décembre 2026).
   const code = item.querySelector(".tetrachord-menu-code");
-  if (code) {
-    item.title = code.textContent.replace(/^\(|\)$/g, "").trim();
-    code.remove();
-  }
+  if (code) item.title = code.textContent.replace(/^\(|\)$/g, "").trim();
   if (level === 1) {
     // « Tous les … » : aligné et en gras comme les groupes, même sans flèche.
     const caret = document.createElement("span");

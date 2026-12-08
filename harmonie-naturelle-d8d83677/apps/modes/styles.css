@@ -2819,37 +2819,30 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   padding-left: 10px;
 }
 
-.network-function-level-bar {
+.network-function-level-tabs {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  margin: 6px 10px 2px;
+  gap: 2px;
+  margin: 4px 10px 0;
+  border-bottom: 1px solid var(--line);
   font-size: var(--fs-2);
 }
 
-.network-function-level-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.network-function-level-toggle {
-  min-height: 27px;
-  padding: 0 2px;
+/* Onglets de niveau, marqués comme les onglets du site (trait sous l'onglet actif). */
+.network-function-level-tab {
+  min-height: 30px;
+  padding: 0 7px;
   border: 0;
   border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
   background: none;
   color: var(--ink);
   font: inherit;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.network-function-level-toggle[aria-pressed="true"] {
-  border-bottom-color: var(--ink);
-  font-weight: 600;
-}
+.network-function-level-tab:hover { background: var(--paper); }
+.network-function-level-tab[aria-selected="true"] { border-bottom-color: var(--ink); font-weight: 600; }
 
 .network-function-columns {
   display: grid;
@@ -2892,14 +2885,6 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   font-weight: 600;
 }
 
-/* Petit titre « Niveau n » avant chaque groupe, quand plusieurs niveaux sont affichés. */
-.network-function-level {
-  margin-top: 4px;
-  color: var(--ink);
-  font-size: var(--fs-1);
-  white-space: nowrap;
-}
-
 .network-function-column[data-limit="5"] .network-function-column-heading { color: rgb(196, 44, 44); }
 .network-function-column[data-limit="7"] .network-function-column-heading { color: rgb(80, 96, 248); }
 .network-function-column[data-limit="11"] .network-function-column-heading { color: rgb(220, 137, 56); }
@@ -2920,7 +2905,6 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 .network-function-global-levels { pointer-events: none; }
 
 .network-function-columns input,
-.network-function-level-bar input,
 .network-function-global-levels input {
   flex: none;
   width: 16px;
@@ -2930,7 +2914,6 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 }
 
 .network-function-columns input:indeterminate,
-.network-function-level-bar input:indeterminate,
 .network-function-global-levels input:indeterminate {
   appearance: none;
   border: 1px solid var(--ink);
@@ -3667,7 +3650,8 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 }
 
 .tetrachord-menu-code {
-  color: var(--muted);
+  /* En noir, comme le reste (Simon, 8 décembre 2026 : aucune raison pour le gris). */
+  color: var(--ink);
   font-size: 0.9em;
 }
 
@@ -4746,9 +4730,11 @@ body.is-modulation-expanded .primary-selection {
   z-index: 200;
 }
 
+/* Fenêtre agrandie nette (Simon, 8 décembre 2026) : par-dessus tout le panneau de gauche, fond plein, bord net. */
 .modulation-control.is-expanded {
   position: fixed;
-  z-index: 200;
+  z-index: 1000;
+  isolation: isolate;
   top: 52px;
   right: 12px;
   bottom: auto;
@@ -4765,6 +4751,9 @@ body.is-modulation-expanded .primary-selection {
 
 .modulation-control.is-expanded .modulation-heading-row {
   grid-template-columns: max-content minmax(0, 1fr) 29px;
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
 }
 
 .modulation-control.is-expanded .modulation-column-navigation {
@@ -7435,6 +7424,8 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 .primary-selection .mode-rotation-control { padding: 4px 3px 6px; }
 .primary-selection .selection-list { padding-top: 4px; }
 .primary-selection .modulation-control { margin-top: 0; padding: 6px 0 0; border: 0; border-radius: 0; background: transparent; }
+/* Fenêtre agrandie : fond plein et bord net, sinon le panneau de gauche transparaît (Simon, 8 décembre 2026). */
+.primary-selection .modulation-control.is-expanded { padding: 8px; border: 1px solid var(--line-strong); background: var(--surface); }
 .selection-list-group-head, .selection-list-item.level-1 { font-weight: 500; }
 
 /* Zoom du graphique (4 novembre 2026) : loupes discrètes en bas à droite; le graphique zoomé reste dans son cadre. */
@@ -7761,7 +7752,8 @@ details[open] > summary > .network-band-chevron { transform: translateY(-2px) ro
 /* Lot v85 (Simon, 8 novembre 2026, 16 h 40) : section Type comme la Liste : lignes simples, sans cadre; le choix
    actif marqué d'un filet à gauche et en gras, comme le mode choisi dans la Liste. */
 .primary-selection .selection-kind-switch { border: 0; border-radius: 0; background: transparent; overflow: visible; margin: 4px 0 6px; }
-.primary-selection .selection-kind-switch button { display: flex; justify-content: flex-start; min-height: 0; padding: 4px 8px 4px 20px;
+/* Nom centré verticalement dans sa ligne, comme le survol et le trait du choix actif (Simon, 8 décembre 2026). */
+.primary-selection .selection-kind-switch button { display: flex; align-items: center; justify-content: flex-start; min-height: 0; padding: 4px 8px 4px 20px;
   border: 0; border-radius: 0; text-align: left; font-weight: 400; }
 .primary-selection .selection-kind-switch button + button { border-top: 0; }
 .primary-selection .selection-kind-switch button:hover { background: #eeeae1; }
