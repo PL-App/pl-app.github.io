@@ -8707,14 +8707,40 @@ const MODAL_FUNCTION_LEVEL_DEFINITIONS = new Map([
     + "ou deux notes discordantes avec la tonique, concordantes avec la quinte dans les deux positions."],
 ]);
 
-/** Fonctions d'un niveau, par hauteur (refonte du panneau Réseau, Simon, 7 décembre 2026). */
+/** Fonctions d'un niveau, par hauteur. */
 function modalFunctionsOfLevel(level) {
-  return OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => (MODAL_FUNCTION_LEVELS.get(ratio) ?? 4) === level);
+  return OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => (MODAL_FUNCTION_LEVELS.get(ratio) ?? 4) === level)
+    .sort((first, second) => ratioCents(first) - ratioCents(second));
 }
 
 function setNetworkCheckState(checkbox, selectedCount, total) {
   checkbox.checked = total > 0 && selectedCount === total;
   checkbox.indeterminate = selectedCount > 0 && selectedCount < total;
+}
+
+// Niveaux affichés dans chaque famille (Simon, 8 décembre 2026) : un clic sur « Niveau n » montre ou cache ses notes.
+// Par défaut, les niveaux qui ont au moins une note cochée (le niveau 1 si aucune); retenu pendant la session.
+const networkFunctionShownLevels = new Map();
+
+function shownFunctionLevels(familyKey, familyConfiguration) {
+  if (networkFunctionShownLevels.has(familyKey)) return networkFunctionShownLevels.get(familyKey);
+  const levels = new Set(MODE_LEVELS.filter((level) => modalFunctionsOfLevel(level)
+    .some((ratio) => familyConfiguration.functions.includes(ratio))));
+  return levels.size ? levels : new Set([1]);
+}
+
+function toggleShownFunctionLevel(familyKey, familyConfiguration, level) {
+  const levels = new Set(shownFunctionLevels(familyKey, familyConfiguration));
+  if (levels.has(level)) levels.delete(level);
+  else levels.add(level);
+  networkFunctionShownLevels.set(familyKey, levels);
+}
+
+/** Fonctions d'une limite parmi les niveaux affichés d'une famille (la case d'une colonne ne touche qu'elles). */
+function shownFunctionsOfLimit(familyKey, familyConfiguration, limit) {
+  const levels = shownFunctionLevels(familyKey, familyConfiguration);
+  return OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => modalFunctionLimit(ratio) === limit
+    && levels.has(MODAL_FUNCTION_LEVELS.get(ratio) ?? 4));
 }
 
 // Cases Niveau 1 à 4 de la bande Fonctions modales : elles valent pour toutes les familles actives.
@@ -8761,21 +8787,18 @@ function renderNetworkFunctionConfiguration(configuration) {
       button.dataset.networkBulkAction = button.textContent === "Tout" ? "all" : "none";
       button.disabled = !familyConfiguration.enabled;
     });
-    // Une rangée par niveau (Traité 261205, « Lignes de force et niveaux »), avec sa case (tout, rien ou en partie);
-    // les notes par hauteur, au code de couleur (Simon, 7 décembre 2026).
-    const levels = document.createElement("div");
-    levels.className = "network-function-levels";
-    levels.setAttribute("role", "group");
-    levels.setAttribute("aria-label", `Fonctions modales de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
+    const shown = shownFunctionLevels(familyKey, familyConfiguration);
+    // Ligne des niveaux (Simon, 8 décembre 2026) : la case coche ou décoche tout le niveau; le nom montre ou cache
+    // ses notes. Définition du Traité 261205 au survol.
+    const levelBar = document.createElement("div");
+    levelBar.className = "network-function-level-bar";
+    levelBar.setAttribute("role", "group");
+    levelBar.setAttribute("aria-label", `Niveaux de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
     MODE_LEVELS.forEach((level) => {
       const ratios = modalFunctionsOfLevel(level);
-      if (!ratios.length) return;
-      const row = document.createElement("section");
-      row.className = "network-function-level-row";
-      row.dataset.level = String(level);
-      const heading = document.createElement("label");
-      heading.className = "network-function-level-heading";
-      heading.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
+      const item = document.createElement("span");
+      item.className = "network-function-level-item";
+      item.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
       const levelCheck = document.createElement("input");
       levelCheck.type = "checkbox";
       levelCheck.dataset.networkFunctionLevel = String(level);
@@ -8784,10 +8807,56 @@ function renderNetworkFunctionConfiguration(configuration) {
       levelCheck.setAttribute("aria-label", `Toutes les fonctions du niveau ${level}`);
       setNetworkCheckState(levelCheck,
         ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
-      heading.append(levelCheck, document.createTextNode(`Niveau ${level}`));
-      const notes = document.createElement("div");
-      notes.className = "network-function-level-notes";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "network-function-level-toggle";
+      toggle.dataset.networkFunctionLevelToggle = String(level);
+      toggle.dataset.networkFunctionFamily = familyKey;
+      toggle.setAttribute("aria-pressed", String(shown.has(level)));
+      toggle.textContent = `Niveau ${level}`;
+      item.append(levelCheck, toggle);
+      levelBar.append(item);
+    });
+    // Colonnes par limite, comme avant le lot v129 (Simon, 8 décembre 2026 : la limite dit quelle dimension
+    // harmonique s'ajoute au réseau), avec seulement les niveaux affichés, regroupés par niveau. 27/16 et 16/9 ont
+    // leur colonne 3 quand leur niveau est affiché.
+    const limits = [3, ...NETWORK_FUNCTION_LIMITS].filter((limit) => limit !== 3
+      || OPTIONAL_MODAL_FUNCTION_RATIOS.some((ratio) => modalFunctionLimit(ratio) === 3
+        && shown.has(MODAL_FUNCTION_LEVELS.get(ratio) ?? 4)));
+    const columns = document.createElement("div");
+    columns.className = "network-function-columns";
+    columns.dataset.columns = String(limits.length);
+    columns.setAttribute("role", "group");
+    columns.setAttribute("aria-label", `Fonctions modales de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
+    limits.forEach((limit) => {
+      const column = document.createElement("section");
+      column.className = "network-function-column";
+      column.dataset.limit = String(limit);
+      const ratios = shownFunctionsOfLimit(familyKey, familyConfiguration, limit)
+        .sort((first, second) => (MODAL_FUNCTION_LEVELS.get(first) ?? 4) - (MODAL_FUNCTION_LEVELS.get(second) ?? 4)
+          || ratioCents(first) - ratioCents(second));
+      const heading = document.createElement("label");
+      heading.className = "network-function-column-heading";
+      const limitCheck = document.createElement("input");
+      limitCheck.type = "checkbox";
+      limitCheck.dataset.networkFunctionLimit = String(limit);
+      limitCheck.dataset.networkFunctionFamily = familyKey;
+      limitCheck.disabled = !familyConfiguration.enabled || !ratios.length;
+      limitCheck.setAttribute("aria-label", `Fonctions de limite ${limit} des niveaux affichés`);
+      setNetworkCheckState(limitCheck,
+        ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
+      heading.append(limitCheck, document.createTextNode(String(limit)));
+      column.append(heading);
+      let previousLevel = null;
       ratios.forEach((ratio) => {
+        const level = MODAL_FUNCTION_LEVELS.get(ratio) ?? 4;
+        if (level !== previousLevel && shown.size > 1) {
+          const levelHeading = document.createElement("div");
+          levelHeading.className = "network-function-level";
+          levelHeading.textContent = `Niveau ${level}`;
+          column.append(levelHeading);
+        }
+        previousLevel = level;
         const label = document.createElement("label");
         label.className = "network-function-choice";
         const checkbox = document.createElement("input");
@@ -8797,12 +8866,11 @@ function renderNetworkFunctionConfiguration(configuration) {
         checkbox.dataset.networkFamilyFunction = familyKey;
         checkbox.dataset.networkFunctionRatio = ratio;
         label.append(checkbox, createColorizedRatio(ratio));
-        notes.append(label);
+        column.append(label);
       });
-      row.append(heading, notes);
-      levels.append(row);
+      columns.append(column);
     });
-    details.append(localActions, levels);
+    details.append(localActions, levelBar, columns);
     tree.append(details);
   });
   const bulk = networkBulkActions("functions");
@@ -19181,6 +19249,20 @@ elements.networkFunctionConfig.addEventListener("change", (event) => {
     previewNetworkDraft();
     return;
   }
+  // Case d'une colonne (limite) : les notes de cette limite parmi les niveaux affichés (Simon, 8 décembre 2026).
+  const limitCheck = event.target.dataset?.networkFunctionLimit
+    && event.target.dataset?.networkFunctionFamily ? event.target : null;
+  if (limitCheck) {
+    rememberNetworkDraftChange();
+    const familyKey = limitCheck.dataset.networkFunctionFamily;
+    const family = networkManager.draft.families[familyKey];
+    const ratios = shownFunctionsOfLimit(familyKey, family, Number(limitCheck.dataset.networkFunctionLimit));
+    family.functions = limitCheck.checked
+      ? OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => ratios.includes(ratio) || family.functions.includes(ratio))
+      : family.functions.filter((ratio) => !ratios.includes(ratio));
+    previewNetworkDraft();
+    return;
+  }
   const checkbox = event.target.closest("[data-network-family-function][data-network-function-ratio]");
   if (!checkbox) return;
   rememberNetworkDraftChange();
@@ -19195,6 +19277,15 @@ elements.networkFunctionConfig.addEventListener("change", (event) => {
 });
 
 elements.networkFunctionConfig.addEventListener("click", (event) => {
+  // « Niveau n » : montre ou cache les notes de ce niveau; ne change pas le réseau.
+  const levelToggle = event.target.closest("[data-network-function-level-toggle]");
+  if (levelToggle && networkManager.draft) {
+    const familyKey = levelToggle.dataset.networkFunctionFamily;
+    toggleShownFunctionLevel(familyKey, networkManager.draft.families[familyKey],
+      Number(levelToggle.dataset.networkFunctionLevelToggle));
+    renderNetworkFunctionConfiguration(networkManager.draft);
+    return;
+  }
   const button = event.target.closest("[data-network-function-local-bulk]");
   if (!button || !networkManager.draft) return;
   rememberNetworkDraftChange();
@@ -20297,7 +20388,11 @@ function schedulePanelPolyvalence(configuration) {
   clearTimeout(panelPolyvalenceTimer);
   document.querySelector("#network-config-polyvalence")?.remove();
   if (elements.networkConfigDrawer.hidden || !configuration) return;
-  if (networkConnectionStatsMemo.get(JSON.stringify(configuration))) return;
+  // Lenteur relevée par Simon (7 décembre 2026, 23 h 51) : ce calcul (jusqu'à 10 s sur un grand réseau) se lançait à
+  // chaque ouverture du panneau et à chaque case, alors qu'il ne sert qu'à marquer les orphelines d'une touche à
+  // cordes. Un réseau sans cordes n'en a pas : rien à calculer. La clé du résultat gardé est celle du calcul.
+  if (!touchOpenStringPitches(configuration)) return;
+  if (networkConnectionStatsMemo.has(`${modeFilterKey()}|${JSON.stringify(configuration)}`)) return;
   if (!modeConnectionApi) { panelPolyvalenceTimer = setTimeout(() => schedulePanelPolyvalence(configuration), 400); return; }
   panelPolyvalenceTimer = setTimeout(() => {
     if (elements.networkConfigDrawer.hidden) return;

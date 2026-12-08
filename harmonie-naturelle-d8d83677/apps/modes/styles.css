@@ -2807,16 +2807,8 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   padding: 0;
 }
 
-/* Fonctions par niveau (refonte du panneau Réseau, Simon, 7 décembre 2026) : une rangée par niveau, avec sa case;
-   les notes par hauteur, cinq par ligne. */
-.network-function-levels {
-  display: grid;
-  gap: 8px;
-  margin: 4px 10px 12px;
-  background: #fff;
-  font-size: var(--fs-2);
-}
-
+/* Fonctions modales (Simon, 8 décembre 2026) : ligne des niveaux (case : tout ou rien; nom : montrer ou cacher), puis
+   colonnes par limite comme avant le lot v129, avec les niveaux affichés. */
 #network-function-config .network-config-tree-section {
   width: min(100%, 425px);
   border: 1px solid var(--line);
@@ -2827,12 +2819,63 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   padding-left: 10px;
 }
 
-.network-function-level-row {
-  display: grid;
-  gap: 2px;
+.network-function-level-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 6px 10px 2px;
+  font-size: var(--fs-2);
 }
 
-.network-function-level-heading,
+.network-function-level-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.network-function-level-toggle {
+  min-height: 27px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.network-function-level-toggle[aria-pressed="true"] {
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+
+.network-function-columns {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  column-gap: 25px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin: 7px 10px 12px;
+  background: #fff;
+  font-size: var(--fs-2);
+}
+
+.network-function-columns[data-columns="5"] {
+  grid-template-columns: repeat(5, max-content);
+  column-gap: 12px;
+}
+
+.network-function-column {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 64px;
+  background: #fff;
+}
+
+.network-function-column-heading,
 .network-function-choice,
 .network-function-global-level {
   display: flex;
@@ -2844,17 +2887,23 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   cursor: pointer;
 }
 
-.network-function-level-heading {
+.network-function-column-heading {
+  margin-bottom: 3px;
   font-weight: 600;
-  justify-self: start;
 }
 
-.network-function-level-notes {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  column-gap: 6px;
-  padding-left: 22px;
+/* Petit titre « Niveau n » avant chaque groupe, quand plusieurs niveaux sont affichés. */
+.network-function-level {
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: var(--fs-1);
+  white-space: nowrap;
 }
+
+.network-function-column[data-limit="5"] .network-function-column-heading { color: rgb(196, 44, 44); }
+.network-function-column[data-limit="7"] .network-function-column-heading { color: rgb(80, 96, 248); }
+.network-function-column[data-limit="11"] .network-function-column-heading { color: rgb(220, 137, 56); }
+.network-function-column[data-limit="13"] .network-function-column-heading { color: rgb(153, 40, 153); }
 
 .network-function-global-levels {
   display: flex;
@@ -2870,7 +2919,8 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 /* Entre les cases, un clic passe à la bande (ouvrir ou fermer). */
 .network-function-global-levels { pointer-events: none; }
 
-.network-function-levels input,
+.network-function-columns input,
+.network-function-level-bar input,
 .network-function-global-levels input {
   flex: none;
   width: 16px;
@@ -2879,7 +2929,8 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   accent-color: var(--ink);
 }
 
-.network-function-levels input:indeterminate,
+.network-function-columns input:indeterminate,
+.network-function-level-bar input:indeterminate,
 .network-function-global-levels input:indeterminate {
   appearance: none;
   border: 1px solid var(--ink);
@@ -2887,7 +2938,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   background: #fff linear-gradient(var(--ink), var(--ink)) center / 8px 2px no-repeat;
 }
 
-.network-function-levels label:has(input:disabled),
+.network-function-columns label:has(input:disabled),
 .network-function-global-levels label:has(input:disabled) { cursor: default; }
 
 .network-function-choices {
