@@ -6063,6 +6063,15 @@ function octavePitchSet(ratios) {
   return new Set([...ratios].map((ratio) => multiplyAndReduce(ratio, "1/1")).filter(Boolean));
 }
 
+/** Lot v141 (Simon, 9 décembre 2026) : quand le dernier tétracorde finit avant l'octave (tétracordes conjoints, ex.
+ *  Dorien L7sm v10/9 + v16/9 : 1/1–4/3 puis 4/3–16/9), un trait pointillé marque aussi le tétracorde qui recommence à
+ *  l'octave (2/1, indice 7), pour ne pas laisser cinq notes de suite sans repère. */
+function withOctaveTetrachordRestart(starts) {
+  const list = [...starts];
+  if (list.length && Math.max(...list) + 3 < 7 && !list.includes(7)) list.push(7);
+  return list;
+}
+
 function modeTableTetrachordStarts(mode, tonicRatio = state.selectedTonic, selectedTetrachord = null) {
   const neutralDimension = networkDimensionKey(appliedNetworkConfiguration.generatorRatio);
   // L'appartenance h3 se mesure dans le réseau actif, modulo octaves et quintes.
@@ -6207,7 +6216,8 @@ function renderSelectedModeTable(mode, options = {}) {
 
   // Le bord gauche représente un départ à 1/1; seuls les autres départs
   // de la paire retenue selon h3 et la sélection demandent un pointillé.
-  modeTableTetrachordStarts(mode, tonicRatio, options.selectedTetrachord).filter((index) => index > 0).forEach((index) => {
+  withOctaveTetrachordRestart(modeTableTetrachordStarts(mode, tonicRatio, options.selectedTetrachord))
+    .filter((index) => index > 0 && index < mode.ratios.length).forEach((index) => {
     const degreeLabel = modeDegreeLabel(mode.ratios[index], index);
     appendGridBoundary(
       pitchBody,
@@ -10039,7 +10049,7 @@ function createSummaryPatternModel(pattern, occurrences, data) {
     const starts = known.length || !pattern.wordTetrachordStarts
       ? known
       : modeTetrachordApi.verifiedTetrachordDivision(pattern.ratios, pattern.wordTetrachordStarts);
-    starts
+    withOctaveTetrachordRestart(starts) // lot v141 : trait à l'octave quand le dernier tétracorde finit avant
       .filter((index) => index > 0 && tones[index])
       .forEach((index) => appendGridBoundary(
         pitchBody,
@@ -13316,7 +13326,10 @@ function renderModeVariationSelector(siblings = []) {
     // disparaissaient (« L7v16/9 », « v8/5+ v16/9 »).
     const name = document.createElement("span");
     name.className = "mode-variation-name";
-    appendColorizedModeName(name, mode, { abbreviated: true });
+    // Lot v141 (Simon, 9 décembre 2026) : sans le nom du mode, toujours le même dans cette liste (« L11m v11/10 +
+    // v33/20 »); le nom complet reste au survol.
+    appendColorizedModeSpecific(name, mode);
+    if (!button.title) button.title = formatModeLabel(mode.label);
     button.append(name);
     const level = document.createElement("span");
     level.className = "mode-variation-level";
@@ -21903,6 +21916,15 @@ function renderSelectionList() {
   if (newSelection) {
     const head = list.querySelector('.selection-list-group-head[aria-current="true"]');
     list.scrollTop = head ? head.offsetTop - list.firstElementChild.offsetTop : 0;
+    // Lot v141 (Simon, 9 décembre 2026 : après un clic sur une rotation, Phrygien restait hors de vue sous Éolien) :
+    // le mode choisi doit être visible; si la gamme est trop longue pour la hauteur de la Liste, on descend juste assez.
+    const chosen = list.querySelector('.selection-list-item[aria-selected="true"]');
+    if (chosen) {
+      const listRect = list.getBoundingClientRect();
+      const chosenRect = chosen.getBoundingClientRect();
+      if (chosenRect.bottom > listRect.bottom) list.scrollTop += chosenRect.bottom - listRect.bottom + 2;
+      if (chosenRect.top < listRect.top) list.scrollTop -= listRect.top - chosenRect.top + 2;
+    }
   }
 }
 
@@ -22705,6 +22727,8 @@ const SCORE_LAYOUT = {
 // où le plus de fenêtres sont ouvertes. L'écart reste petit.
 const SCORE_IDEAL_EXTRA = 60;
 
+const SCORE_SIDE_MARGIN = 6;
+
 function scoreExtraWidth() {
   const column = document.querySelector("#score-section")?.closest(".analysis-column");
   return column?.classList.contains("has-lissajous") ? 0 : SCORE_IDEAL_EXTRA;
@@ -22804,8 +22828,11 @@ function renderScore() {
       note.centsWidth = width;
     });
   }
-  const width = baseWidth;
-  if (scroll) scroll.style.minWidth = `${width + scoreExtraWidth()}px`;
+  // Lot v141 (Simon, 9 décembre 2026) : la portée s'étire dans la place libre de sa fenêtre (les 60 px de plus), moins
+  // 6 px de chaque côté, sans changer sa grosseur ni la taille de la fenêtre; la place gagnée va aux notes et aux cents.
+  // Elle ne dépend que de la fenêtre, jamais des notes affichées (« rien ne bouge »).
+  const width = baseWidth + Math.max(0, scoreExtraWidth() - SCORE_SIDE_MARGIN * 2);
+  if (scroll) scroll.style.minWidth = `${baseWidth + scoreExtraWidth()}px`;
   const centsLayer = [];
   svg.setAttribute("width", width);
   svg.setAttribute("height", height);
