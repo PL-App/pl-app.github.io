@@ -4891,6 +4891,8 @@ body.is-modulation-expanded .primary-selection {
 }
 
 .modulation-tonic-degree { margin-right: 0.35em; color: var(--ink); font-size: var(--fs-1); white-space: nowrap; }
+/* Lot v135 : le chiffre sur la ligne de base de la lettre de la note. */
+.modulation-tonic-line { display: inline-flex; align-items: baseline; min-width: 0; }
 .modulation-tonic-cell {
   display: flex;
   min-height: 30px;

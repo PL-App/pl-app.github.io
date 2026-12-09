@@ -6601,12 +6601,16 @@ function modeRotationSourceTonic(relation, tonic = state.selectedTonic) {
   return divideAndReduce(tonic, relation.degreeRatio);
 }
 
-/** Une rotation se clique (Simon, 7 décembre 2026) si son mode passe le filtre et que sa tonique est dans le réseau. */
-function modeRotationIsSelectable(relation, tonic = state.selectedTonic) {
-  if (!modeLevelIsActive(relation.sourceMode)) return false;
+/** Le mode d'origine d'une rotation existe-t-il sur sa tonique dans le réseau (filtre du panneau mis à part)? */
+function modeRotationExistsInNetwork(relation, tonic = state.selectedTonic) {
   const sourceTonic = modeRotationSourceTonic(relation, tonic);
   return Boolean(sourceTonic && TONIC_RATIO_SET.has(sourceTonic)
     && (typeof networkAdmitsModeAtTonic !== "function" || networkAdmitsModeAtTonic(sourceTonic, relation.sourceMode)));
+}
+
+/** Une rotation se clique (Simon, 7 décembre 2026) si son mode passe le filtre et que sa tonique est dans le réseau. */
+function modeRotationIsSelectable(relation, tonic = state.selectedTonic) {
+  return modeLevelIsActive(relation.sourceMode) && modeRotationExistsInNetwork(relation, tonic);
 }
 
 // Abréviations des modes de la Majeure, réservées aux rotations, seulement quand la ligne ne tient pas autrement
@@ -6631,7 +6635,10 @@ function renderModeRotationControl() {
   const selectedMode = visible ? selectedModeById() : null;
   // Ordre (Simon, 7 décembre 2026, 17 h 05) : les rotations permises par le filtre d'abord, puis par niveau, puis
   // par degré.
+  // Lot v135 (décision de Simon, 7 décembre 2026, 19 h 11) : rien d'impossible dans le réseau ne s'affiche. Une rotation
+  // dont le mode d'origine n'existe pas sur sa tonique dans le réseau est retirée; seul le filtre du panneau grise.
   const relations = exactModeRotationRelations(selectedMode)
+    .filter((relation) => modeRotationExistsInNetwork(relation))
     .sort((a, b) => Number(!modeLevelIsActive(a.sourceMode)) - Number(!modeLevelIsActive(b.sourceMode))
       || (a.sourceMode.level ?? 1) - (b.sourceMode.level ?? 1)
       || a.startIndex - b.startIndex);
@@ -6658,10 +6665,6 @@ function renderModeRotationControl() {
       entry.classList.add("is-filtered");
       entry.setAttribute("aria-disabled", "true");
       entry.title = "Bloqué par le filtre";
-    } else if (!modeRotationIsSelectable(relation)) {
-      entry.classList.add("is-unavailable");
-      entry.setAttribute("aria-disabled", "true");
-      entry.title = "Tonique hors du réseau";
     }
     // « III : Lyd. ♯5 L5 » (Simon, 7 décembre 2026), comme le chiffrage d'une modulation; sans niveau (17 h 14 : trop
     // de lignes coupées). Le nom complet, sinon l'abréviation, sinon (Majeure) l'abréviation réservée aux rotations.
@@ -8782,17 +8785,32 @@ function modalFunctionLimit(ratio) {
   return NETWORK_FUNCTION_LIMITS.findLast((prime) => primes.has(BigInt(prime))) ?? 3;
 }
 
-// Définition de chaque niveau, au survol (Traité 261205, « Lignes de force et niveaux »).
-const MODAL_FUNCTION_LEVEL_DEFINITIONS = new Map([
-  [1, "Niveau 1 : toutes les notes sont les notes attendues, concordantes avec la tonique et avec la quinte."],
-  [2, "Niveau 2 : une note concordante avec la quinte dans une seule position (16/15, 11/10, 13/10, 13/12, 11/6); "
-    + "une quinte altérée (7/5 ou 25/16); ou une note concordante, mais autre que la note attendue."],
-  [3, "Niveau 3 : une note toujours discordante avec la quinte (28/27, 10/9, 8/7, 11/9, 16/9, 40/21); "
-    + "ou aucune triade majeure, mineure ou sous-mineure sur la tonique."],
-  [4, "Niveau 4 : une note discordante avec la tonique, concordante avec la quinte dans au moins une position; "
-    + "une note discordante avec la tonique et aucune triade majeure, mineure ou sous-mineure sur la tonique; "
-    + "ou deux notes discordantes avec la tonique, concordantes avec la quinte dans les deux positions."],
+// Définition de chaque niveau, au survol (Traité 261205, « Lignes de force et niveaux », lot v135) : le résumé par le
+// bourdon, puis la définition du tableau des niveaux, mot pour mot. Les conditions de triade ne sont plus au Traité
+// (Simon, 8 décembre 2026, 18 h 30 : redondantes). Servent aussi à la fenêtre Filtres des modes (partie 49).
+const TRAITE_LEVEL_SUMMARIES = new Map([
+  [1, "Les notes attendues ; tout se joue sur un bourdon de tonique et de quinte."],
+  [2, "Tout se joue sur un bourdon de tonique et de quinte juste, avec attention au registre de la quinte ; un mode peut "
+    + "avoir une quinte diminuée ou augmentée, ses sept notes restent concordantes avec ce bourdon."],
+  [3, "Tout se joue sur un bourdon de tonique seule."],
+  [4, "La tonique seule ne suffit pas comme bourdon."],
 ]);
+const TRAITE_LEVEL_DEFINITIONS = new Map([
+  [1, "Toutes les notes sont les notes attendues, concordantes avec la tonique et avec la quinte."],
+  [2, "L’une de ces conditions :\n– une note concordante avec la quinte dans une seule position (16/15, 11/10, 13/10, "
+    + "13/12, 11/6) ;\n– une quinte altérée (7/5 ou 25/16) ;\n– une note concordante, mais autre que la note attendue."],
+  [3, "Une note toujours discordante avec la quinte (28/27, 10/9, 8/7, 11/9, 16/9, 40/21)."],
+  [4, "Une ou deux notes discordantes avec la tonique, concordantes avec la quinte dans au moins une position ; s’il y en "
+    + "a deux, dans les deux positions."],
+]);
+function traiteLevelDescription(level) {
+  const summary = TRAITE_LEVEL_SUMMARIES.get(level);
+  const definition = TRAITE_LEVEL_DEFINITIONS.get(level);
+  return summary && definition ? `${summary}\n\n${definition}` : "";
+}
+const MODAL_FUNCTION_LEVEL_DEFINITIONS = new Map([1, 2, 3, 4].map((level) => (
+  [level, `Niveau ${level} : ${traiteLevelDescription(level)}`]
+)));
 
 /** Fonctions d'un niveau, par hauteur. */
 function modalFunctionsOfLevel(level) {
@@ -16671,15 +16689,20 @@ function createModulationTonicRow(columns) {
     tonic.title = `${tonicName} — ${generatorLabel}.`;
     tonic.setAttribute("aria-label", `${tonicName}, ${generatorLabel}`);
     // Lot v133 (Simon, 8 décembre 2026) : le degré de cette tonique dans le mode courant, collé à la note (« VI : B »).
+    // Lot v135 (Simon, 8 décembre 2026, 18 h 21) : chiffre et note dans une même ligne, alignés sur la ligne de base de
+    // la lettre (comme le chiffrage des rotations), plutôt que centrés verticalement l'un sur l'autre.
     const degree = modulationColumnDegreeLabel(column.ratio);
+    const line = document.createElement("span");
+    line.className = "modulation-tonic-line";
     if (degree) {
       const label = document.createElement("span");
       label.className = "modulation-tonic-degree";
       label.textContent = `${degree} :`;
-      tonic.append(label);
+      line.append(label);
       tonic.setAttribute("aria-label", `${tonicName}, degré ${degree}, ${generatorLabel}`);
     }
-    tonic.append(createHejiPitch(column.ratio, false));
+    line.append(createHejiPitch(column.ratio, false));
+    tonic.append(line);
     row.append(tonic);
   });
   return row;
@@ -29043,12 +29066,8 @@ function addSubmenuScrollArrows(submenu) {
 // montre ses rapports, pour le reconnaître. Aucun nombre (Simon : inutile). Au survol d'un niveau, sa définition (Traité,
 // « Lignes de force et niveaux »). Le réseau reste le bassin de notes : un mode coché n'apparaît que si le réseau le permet.
 
-const MODE_LEVEL_DEFINITIONS = new Map([
-  [1, "Toutes les notes sont les notes attendues, concordantes avec la tonique et avec la quinte."],
-  [2, "L’une de ces conditions :\n– une note concordante avec la quinte dans une seule position (16/15, 11/10, 13/10, 13/12, 11/6) ;\n– une quinte altérée (7/5 ou 25/16) ;\n– une note concordante, mais autre que la note attendue."],
-  [3, "L’une de ces conditions :\n– une note toujours discordante avec la quinte (28/27, 10/9, 8/7, 11/9, 16/9, 40/21) ;\n– aucune triade majeure, mineure ou sous-mineure sur la tonique."],
-  [4, "L’une de ces conditions :\n– une note discordante avec la tonique, concordante avec la quinte dans au moins une position ;\n– une note discordante avec la tonique et aucune triade majeure, mineure ou sous-mineure sur la tonique ;\n– deux notes discordantes avec la tonique, concordantes avec la quinte dans les deux positions."],
-]);
+// Mêmes définitions que le panneau Réseau (partie 08, Traité 261205), sans « Niveau N : » devant.
+const MODE_LEVEL_DEFINITIONS = new Map([1, 2, 3, 4].map((level) => [level, traiteLevelDescription(level)]));
 
 const modeFilterOpenBranches = new Set();
 let modeFilterDialog = null;
