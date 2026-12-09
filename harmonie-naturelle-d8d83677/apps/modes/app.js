@@ -12601,9 +12601,22 @@ function allSelectionLabel(catalog = state.catalog) {
 }
 
 
+/** Mode proposé par défaut quand on change de gamme ou de mode (flèches du haut, menu, Liste) : le plus simple
+ *  (Simon, 8 décembre 2026, 20 h 34, lot v136), c'est-à-dire le niveau le plus bas, puis la limite la plus basse, puis
+ *  l'ordre de priorité habituel. Avant : la limite d'abord, ce qui menait parfois à un niveau 2 ou 3 en L5 quand un
+ *  niveau 1 existait en L7. Exception gardée : Napolitain mineur L7m, quand il est parmi les plus simples. Le passage
+ *  d'un tétracorde, d'un accord ou d'un intervalle vers Modes ne passe pas par ici (il garde l'élément choisi). */
+function compareModeSimplicity(first, second) {
+  return (first.level ?? 1) - (second.level ?? 1)
+    || modeLimitNumber(first) - modeLimitNumber(second)
+    || compareModePriority(first, second);
+}
+
 function lowestModeVariant(variants) {
-  return variants.find((mode) => DEFAULT_MODE_VARIANT_LABELS.has(mode.label))
-    ?? variants.slice().sort(compareModeVariants)[0];
+  const simplest = variants.slice().sort(compareModeSimplicity)[0];
+  if (!simplest) return simplest;
+  return variants.find((mode) => DEFAULT_MODE_VARIANT_LABELS.has(mode.label)
+    && (mode.level ?? 1) === (simplest.level ?? 1) && modeLimitNumber(mode) === modeLimitNumber(simplest)) ?? simplest;
 }
 
 function modeVariantFlavorPriority(mode) {
@@ -21925,17 +21938,30 @@ function longNameAbbreviation(name) {
 
 function fitLongNames(root) {
   if (!root) return;
-  root.querySelectorAll(LONG_NAME_TARGETS).forEach((target) => {
+  // Lot v136 (Simon, 8 décembre 2026, 20 h 34 : « Ion. ♯5 » alors que « Ionien ♯5 » tient) : d'abord tous les noms
+  // complets, puis on mesure le texte lui-même de chaque ligne, et non la largeur de la ligne. Avant, une seule ligne
+  // longue élargissait tout le contenu de la Liste : toutes les lignes paraissaient dépasser du panneau et gardaient
+  // leur abréviation.
+  const targets = [...root.querySelectorAll(LONG_NAME_TARGETS)];
+  targets.forEach((target) => {
+    if (target.dataset.fullName) target.textContent = target.dataset.fullName;
+  });
+  targets.forEach((target) => {
     const row = target.closest("button");
     if (!row || !row.clientWidth) return;
     const full = target.dataset.fullName ?? target.textContent.trim();
-    if (target.dataset.fullName) target.textContent = full; // remesurer avec le nom complet
     target.dataset.fullName = full;
-    // La ligne peut être plus large que la partie visible du panneau (contenu plus large que le panneau) : on mesure
-    // aussi contre le bord droit visible du panneau (Simon, 7 décembre 2026 : « Mineur harmonique (…) » débordait).
+    // Bord droit permis : celui de la ligne, et celui de la partie visible du panneau (Simon, 7 décembre 2026 :
+    // « Mineur harmonique (…) » débordait).
+    const rowRect = row.getBoundingClientRect();
+    const style = getComputedStyle(row);
+    let limit = rowRect.right - (parseFloat(style.paddingRight) || 0) - (parseFloat(style.borderRightWidth) || 0);
     const panel = row.closest("#primary-selection, .primary-selection");
-    const visible = panel ? panel.getBoundingClientRect().right - row.getBoundingClientRect().left - 4 : row.clientWidth;
-    if (row.scrollWidth <= Math.min(row.clientWidth, visible) + 1) {
+    if (panel) limit = Math.min(limit, panel.getBoundingClientRect().right - 4);
+    const range = document.createRange();
+    range.selectNodeContents(row);
+    const textRight = range.getBoundingClientRect().right;
+    if (textRight <= limit + 1 && row.scrollWidth <= row.clientWidth + 1) {
       if (row.dataset.longNameTitle) { row.removeAttribute("title"); delete row.dataset.longNameTitle; }
       return;
     }

@@ -50,7 +50,7 @@
   --fs-2: 0.875rem; /* commandes, listes */
   --fs-3: 1rem;     /* texte courant */
   --fs-4: 1.125rem; /* titres (onglets, sections) */
-  --ink: #111110;
+  --ink: #000; /* Lot v136 : noir franc (Simon, 8 décembre 2026 : le gras « ne paraît pas noir »). */
   --muted: #6f6d67;
   --paper: #f4f2ec;
   --surface: #fffefb;
@@ -917,7 +917,7 @@ body[data-page-tab="frettier"] .frettier-save-status:not(:empty) {
 
 .summary-section-scope {
   margin: 6px 0 10px;
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1);
 }
 
@@ -1091,13 +1091,13 @@ body[data-page-tab="frettier"] .frettier-save-status:not(:empty) {
 }
 
 .summary-tonic-family {
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   white-space: nowrap;
 }
 
 .summary-tonic-option .summary-tonic-ratio {
   margin-left: auto;
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1);
   white-space: nowrap;
 }
@@ -1647,7 +1647,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   margin: 7px 3px 2px;
   padding: 5px 6px 2px;
   border-top: 1px solid var(--line);
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1);
   font-weight: 400;
   line-height: 1.3;
@@ -2312,7 +2312,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 
 .network-pitch-equals {
   width: 10px;
-  color: var(--muted);
+  color: var(--ink) /* lot v136 */;
   text-align: center;
 }
 
@@ -2537,7 +2537,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   display: block;
   padding: 7px 7px 3px;
   background: #fff;
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1);
   font-weight: 600;
 }
@@ -2556,7 +2556,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 }
 
 .network-pitch-option-ratio {
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1);
 }
 
@@ -3408,7 +3408,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   flex-direction: row;
   gap: 4px;
   padding-top: 0;
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   text-align: center;
   font-size: var(--fs-1);
   line-height: 1.25;
@@ -3936,7 +3936,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 }
 
 .mode-menu-family-limits {
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1);
   white-space: nowrap;
 }
@@ -4778,7 +4778,7 @@ body.is-modulation-expanded .primary-selection {
   max-width: none;
   min-width: max-content;
   margin-inline: auto;
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1);
   line-height: 1.35;
 }
@@ -6204,7 +6204,7 @@ button.concordant-pitch-cell.sound-trigger.is-sounding .cents-label {
   position: absolute;
   left: 8px;
   top: 50%;
-  color: var(--muted);
+  color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: 0.64rem;
   transform: translateY(-50%);
 }
@@ -7143,6 +7143,7 @@ body[data-fret-template="true"] :is(#modes-page-panel, #network-analysis-panel, 
   text-underline-offset: 2px; cursor: pointer; }
 .touch-menu-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 0 6px; outline: none; }
 .touch-menu-limit, .touch-menu-rank, .touch-menu-empty { color: var(--muted); font-size: var(--fs-1); }
+.touch-menu-limit, .touch-menu-rank { color: var(--ink); } /* Lot v136 : information, pas en gris. */
 .touch-menu-limit { margin: 0; padding: 9px 12px 3px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 500; letter-spacing: .02em; }
 .touch-menu-list > .touch-menu-limit:first-child { border-top: 0; }
 .touch-menu-limit.is-head { color: var(--muted); font-weight: 400; }
@@ -7156,7 +7157,7 @@ body[data-fret-template="true"] :is(#modes-page-panel, #network-analysis-panel, 
 .touch-menu-option[aria-selected="true"] { background: var(--paper); box-shadow: inset 2px 0 0 var(--ink); }
 .touch-menu-option.is-current .touch-menu-name { font-weight: 600; }
 .touch-menu-width { flex: none; color: #ff2400; font-size: var(--fs-1); font-variant-numeric: tabular-nums; }
-.touch-menu-option .touch-menu-network { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--muted);
+.touch-menu-option .touch-menu-network { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--ink) /* lot v136 : information principale, jamais grise */;
   font-size: var(--fs-1); cursor: pointer; }
 .touch-menu-option .touch-menu-network input { margin: 0; width: 13px; height: 13px; accent-color: var(--ink); cursor: pointer; }
 body[data-page-tab="frettier"] .network-active-control { display: flex; align-items: center; }
@@ -7181,8 +7182,8 @@ body[data-page-tab="frettier"] .network-active-control .active-network-button { 
 .touch-compare-fiches { display: grid; min-height: 0; overflow: auto; grid-template-columns: repeat(var(--fiche-count, 1), minmax(260px, 1fr));
   gap: 18px; padding: 14px 18px; align-items: start; }
 .touch-fiche h3 { margin: 0 0 4px; font-size: var(--fs-3); font-weight: 500; overflow-wrap: anywhere; }
-.touch-fiche h4 { margin: 12px 0 4px; font-size: var(--fs-1); font-weight: 500; color: var(--muted); }
-.touch-fiche-scordatura { margin: 0 0 6px; color: var(--muted); font-size: var(--fs-2); }
+.touch-fiche h4 { margin: 12px 0 4px; font-size: var(--fs-1); font-weight: 500; color: var(--ink) /* lot v136 : information principale, jamais grise */; }
+.touch-fiche-scordatura { margin: 0 0 6px; color: var(--ink) /* lot v136 : information principale, jamais grise */; font-size: var(--fs-2); }
 .touch-fiche-source, .touch-fiche-note { margin: 0 0 6px; font-size: var(--fs-2); line-height: 1.4; }
 .touch-fiche-ratios { margin: 0 0 8px; line-height: 1.7; }
 .touch-fiche-strings { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; padding: 0; list-style: none; font-size: var(--fs-2); }
@@ -7319,7 +7320,7 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 .saved-touch-name[hidden] { display: none; }
 
 /* Dernière touche travaillée en tête des menus. */
-.active-network-heading.last-worked-touch-heading { padding: 6px 12px 2px; color: var(--muted); font-size: var(--fs-1); }
+.active-network-heading.last-worked-touch-heading { padding: 6px 12px 2px; color: var(--ink) /* lot v136 : information principale, jamais grise */; font-size: var(--fs-1); }
 
 /* Sections repliables du panneau de gauche, à la Dorico (Simon, 4 novembre 2026) : Type, Liste, Modulations. */
 .selection-browse[hidden], .panel-section-head[hidden], .panel-section-tools[hidden] { display: none; }
@@ -7421,7 +7422,7 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 .primary-selection .panel-section-toggle:hover { background: #ebe6db; }
 .primary-selection .kind-section-toggle { margin-top: 6px; padding: 7px 13px 7px 8px; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   border-radius: 0; background: #f3efe7; font-weight: 600; }
-.kind-section-current { margin-left: auto; color: var(--muted); font-weight: 400; }
+.kind-section-current { margin-left: auto; color: var(--ink) /* lot v136 : information principale, jamais grise */; font-weight: 400; }
 .primary-selection .panel-section-tools { right: 30px; }
 .primary-selection .selection-kind-switch { margin: 8px 0; }
 .primary-selection .mode-rotation-control { padding: 4px 3px 6px; }
@@ -7475,7 +7476,7 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 /* Diapason et tonique sous les outils, sur une ligne; les noms au survol. */
 .network-header-pitches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
 .network-header-pitches .network-pitch-group { display: flex; min-height: 0; align-items: center; gap: 6px; }
-.network-header-pitches .network-pitch-equals { width: auto; color: var(--muted); font-size: var(--fs-2); }
+.network-header-pitches .network-pitch-equals { width: auto; color: var(--ink) /* lot v136 */; font-size: var(--fs-2); }
 .network-header-pitches .network-fixed-note,
 .network-header-pitches .network-fixed-ratio { width: auto; height: var(--np-control); font-size: var(--fs-2); }
 .network-header-pitches .heji-pitch { min-height: 0; align-items: baseline; line-height: 1; transform: none; }
@@ -7502,7 +7503,7 @@ details.network-band + details.network-band > summary, details.network-band + .n
 details.network-band > summary::-webkit-details-marker, .network-config-main-section > details > summary::-webkit-details-marker { display: none; }
 details.network-band > summary::marker, .network-config-main-section > details > summary::marker { content: ""; }
 details.network-band > summary:hover, .network-config-main-section > details > summary:hover { background: #ebe6db; }
-.network-band-summary { margin-left: auto; overflow: hidden; color: var(--muted); font-size: var(--fs-2); font-weight: 300; text-overflow: ellipsis; white-space: nowrap; }
+.network-band-summary { margin-left: auto; overflow: hidden; color: var(--ink) /* lot v136 : information principale, jamais grise */; font-size: var(--fs-2); font-weight: 300; text-overflow: ellipsis; white-space: nowrap; }
 details[open] > summary > .network-band-summary { display: none; }
 .network-band-chevron { flex: none; width: 7px; height: 7px; margin: 0 3px 0 auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(135deg); transition: transform .12s; }
 .network-band-summary + .network-band-chevron { margin-left: 8px; }
@@ -8026,7 +8027,7 @@ body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .fullscreen-t
 
 /* Lot v110 (Simon, 14 novembre 2026, 14 h 19) : proportions du mode ou du tétracorde après le nom, séparées d'un trait;
    chaque nombre dans la couleur de sa limite, les deux-points en noir. */
-.mode-table-heading .table-title-separator { margin: 0 0.5em; color: var(--muted); font-weight: 300; }
+.mode-table-heading .table-title-separator { margin: 0 0.5em; color: var(--ink); font-weight: 300; }
 .mode-table-heading .table-title-proportions { white-space: nowrap; font-variant-numeric: lining-nums; }
 .mode-table-heading .table-title-colon { color: var(--ink); }
 .caption-sub-option:has(select:disabled) { opacity: 0.4; }
