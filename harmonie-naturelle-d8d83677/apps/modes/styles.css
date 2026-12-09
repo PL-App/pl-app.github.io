@@ -523,7 +523,7 @@ body[data-page-tab="frettier"] .frettier-save-status:not(:empty) {
 .summary-toc li[data-level="4"] > .summary-toc-row a,
 .summary-toc li[data-level="5"] > .summary-toc-row a,
 .summary-toc li[data-level="6"] > .summary-toc-row a {
-  color: var(--muted);
+  color: var(--ink); /* lot v137 : les entrées de la table des matières sont de l'information, pas en gris */
 }
 
 .summary-toc a:hover,
