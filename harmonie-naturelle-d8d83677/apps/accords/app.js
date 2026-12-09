@@ -104,7 +104,7 @@ const CHORD_MODE_MODELS = {
   add9: ["Ionien L5"],
   add11: ["Ionien L5"],
   "add#11": ["Lydien L5", "Lydien L7", "Lydien L11"],
-  addb6: ["Majeure harmonique L13"],
+  addb6: ["Majeur harmonique L13"],
   "Fr+6": ["Lydien dom. b6 L5"],
   "Gr+6": ["Mineur harmonique #4 L5"],
   m6: ["Dorien L7m"],
