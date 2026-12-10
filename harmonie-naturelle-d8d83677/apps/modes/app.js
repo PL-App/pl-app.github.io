@@ -22042,11 +22042,14 @@ function applyGraphZoom() {
 }
 
 /** Zoom par un facteur, en gardant immobile le point (px, py) du cadre (la souris, ou le centre). */
-const GRAPH_ZOOM_STEP = 1.2;
+// Lot v142 (Simon, 9 décembre 2026, 17 h 30 : « un petit peu plus soft ») : pas de × 1,15, transition plus longue, et
+// loupe gardée enfoncée : zoom continu (× 2,5 par seconde), sans à-coups.
+const GRAPH_ZOOM_STEP = 1.15;
+const GRAPH_ZOOM_HOLD_RATE = Math.log(2.5);
 
 function setGraphZoomSmooth(smooth) {
   const target = graphZoomTarget();
-  if (target) target.style.transition = smooth ? "transform .16s ease-out" : "";
+  if (target) target.style.transition = smooth ? "transform .26s ease-out" : "";
 }
 
 function zoomGraphAt(factor, px, py) {
@@ -22095,7 +22098,20 @@ function renderGraphZoomControls() {
     else if (action === "out") zoomGraphAt(1 / GRAPH_ZOOM_STEP, width, height);
     else resetGraphZoom();
   };
-  const stopHold = () => { clearTimeout(hold?.delay); clearInterval(hold?.repeat); hold = null; };
+  const stopHold = () => { clearTimeout(hold?.delay); cancelAnimationFrame(hold?.frame); hold = null; };
+  // Zoom continu au centre du cadre, image par image (vitesse constante, quelle que soit la cadence d'affichage).
+  const glide = (action) => {
+    let last = performance.now();
+    setGraphZoomSmooth(false);
+    const frame = (now) => {
+      if (!hold) return;
+      const sign = action === "in" ? 1 : -1;
+      zoomGraphAt(Math.exp(sign * GRAPH_ZOOM_HOLD_RATE * (now - last) / 1000), panel.clientWidth / 2, panel.clientHeight / 2);
+      last = now;
+      hold.frame = requestAnimationFrame(frame);
+    };
+    hold.frame = requestAnimationFrame(frame);
+  };
   controls.addEventListener("pointerdown", (event) => {
     const button = event.target.closest("[data-graph-zoom]");
     if (!button || button.disabled || event.button !== 0) return;
@@ -22104,7 +22120,7 @@ function renderGraphZoomControls() {
     const action = button.dataset.graphZoom;
     step(action);
     if (action === "reset") return;
-    hold = { delay: setTimeout(() => { hold.repeat = setInterval(() => step(action), 110); }, 380) };
+    hold = { delay: setTimeout(() => glide(action), 380) };
   });
   ["pointerup", "pointerleave", "pointercancel"].forEach((type) => controls.addEventListener(type, stopHold));
   controls.addEventListener("click", (event) => {
@@ -22727,7 +22743,17 @@ const SCORE_LAYOUT = {
 // où le plus de fenêtres sont ouvertes. L'écart reste petit.
 const SCORE_IDEAL_EXTRA = 60;
 
-const SCORE_SIDE_MARGIN = 6;
+// Lot v142 (Simon, 9 décembre 2026, 17 h 30) : portée un peu plus serrée qu'au lot v141 (15 px de marge de chaque côté
+// au lieu de 6), et les rondes un peu plus à droite (16 px de plus pour les altérations), pour que les altérations d'un
+// cluster n'empiètent plus sur les clés; les cents, eux, peuvent dépasser la portée.
+const SCORE_SIDE_MARGIN = 15;
+const SCORE_ACCIDENTAL_ROOM = 16;
+
+/** Place libre de la fenêtre donnée à la portée, et la part qui va aux altérations (rondes décalées vers la droite). */
+function scoreRoom() {
+  const room = Math.max(0, scoreExtraWidth() - SCORE_SIDE_MARGIN * 2);
+  return { room, shift: Math.min(SCORE_ACCIDENTAL_ROOM, room) };
+}
 
 function scoreExtraWidth() {
   const column = document.querySelector("#score-section")?.closest(".analysis-column");
@@ -22738,8 +22764,9 @@ function scoreGeometry() {
   const staves = scoreState.staves;
   const staffHeight = SCORE_GAP * 4;
   const staffTops = Array.from({ length: staves }, (_, index) => SCORE_LAYOUT.above + index * (staffHeight + SCORE_LAYOUT.between));
-  const headX = 8 + SCORE_LAYOUT.clefWidth + SCORE_LAYOUT.accidentals;
-  const width = headX + SCORE_LAYOUT.heads + SCORE_LAYOUT.cents;
+  const { room, shift } = scoreRoom();
+  const headX = 8 + SCORE_LAYOUT.clefWidth + SCORE_LAYOUT.accidentals + shift;
+  const width = headX + SCORE_LAYOUT.heads + SCORE_LAYOUT.cents + room - shift;
   const height = staffTops.at(-1) + staffHeight + SCORE_LAYOUT.below;
   return { staves, staffHeight, staffTops, headX, width, height, staffBottom: (index) => staffTops[index] + staffHeight };
 }
@@ -22831,8 +22858,9 @@ function renderScore() {
   // Lot v141 (Simon, 9 décembre 2026) : la portée s'étire dans la place libre de sa fenêtre (les 60 px de plus), moins
   // 6 px de chaque côté, sans changer sa grosseur ni la taille de la fenêtre; la place gagnée va aux notes et aux cents.
   // Elle ne dépend que de la fenêtre, jamais des notes affichées (« rien ne bouge »).
-  const width = baseWidth + Math.max(0, scoreExtraWidth() - SCORE_SIDE_MARGIN * 2);
-  if (scroll) scroll.style.minWidth = `${baseWidth + scoreExtraWidth()}px`;
+  // Lot v142 : la place libre est comptée dans scoreGeometry (marges de 15 px, rondes décalées de 16 px).
+  const width = baseWidth;
+  if (scroll) scroll.style.minWidth = `${baseWidth - scoreRoom().room + scoreExtraWidth()}px`;
   const centsLayer = [];
   svg.setAttribute("width", width);
   svg.setAttribute("height", height);
