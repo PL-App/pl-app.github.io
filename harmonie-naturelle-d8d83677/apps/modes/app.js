@@ -23376,7 +23376,10 @@ function soundingChordReadings(notes = scoreSoundingNotes()) {
           const third = shape.some((ratio) => ratio === "5/4" || ratio === "6/5" || ratio === "7/6");
           const seventh = cents.some((value) => value > 940 && value < 1150);
           const ninth = cents.some((value) => value > 150 && value < 240);
-          if (!third || !(seventh || ninth)) return;
+          // Lot v145 (Simon, 10 décembre 2026, 17 h 03–17 h 05) : la onzième aussi, juste ou augmentée (4/3, 11/8,
+          // 45/32, 10/7) : ré fa♯ sol = Dadd11; madd11, smadd11 et add♯11 de même.
+          const eleventh = cents.some((value) => value > 470 && value < 660);
+          if (!third || !(seventh || ninth || eleventh)) return;
         }
       }
       if (shape.length !== played.size) return;
@@ -23399,6 +23402,8 @@ function soundingChordReadings(notes = scoreSoundingNotes()) {
 const ADDED_NOTE_CHORDS = new Set(["6", "m6", "sm6", "add9", "add11", "add#11", "6add#11", "addb6", "madd9", "madd11",
   "smadd9", "smadd11", "maddb9", "smaddb9", "sus2", "sus4", "7no3", "9no3"]);
 
+const AUGMENTED_SIXTH_CHORDS = new Set(["Ger+6", "Fr+6"]);
+
 /** Une seule interprétation affichée (lot v84, Simon, 8 novembre 2026, 15 h 39–15 h 43), dans cet ordre :
  *  sus : sur la basse, sinon sus4 (sol do fa = do sus4, fa descend à mi); lecture sur le degré 1 du mode;
  *  superposition de tierces avant note ajoutée (Am7 avant C6); tonique à la basse; ordre du catalogue. */
@@ -23411,7 +23416,10 @@ function orderChordReadings(readings, bass) {
     if (keep.length) list = list.filter((reading) => !CHORDS_WITH_LOCKED_TONIC_FUNCTION.has(reading.name) || keep.includes(reading));
   }
   const degreeOne = typeof state !== "undefined" && state.selectedTonic ? multiplyAndReduce(String(state.selectedTonic), "1/1") : null;
-  const rank = (reading) => [reading.tonic === degreeOne ? 0 : 1, ADDED_NOTE_CHORDS.has(reading.name) ? 1 : 0, reading.tonic === bass ? 0 : 1];
+  // Lot v145 (Simon, 10 décembre 2026, 17 h 20) : les sixtes augmentées (Ger+6, Fr+6) passent après tout le reste.
+  // La réalisation L7 de Ger+6 (1/1 5/4 3/2 7/4) a les mêmes notes que 7 : mi sol♯ si ré = E7, jamais EGer+6.
+  const rank = (reading) => [reading.tonic === degreeOne ? 0 : 1,
+    AUGMENTED_SIXTH_CHORDS.has(reading.name) ? 2 : ADDED_NOTE_CHORDS.has(reading.name) ? 1 : 0, reading.tonic === bass ? 0 : 1];
   return list.map((reading, index) => ({ reading, index, rank: rank(reading) }))
     .sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.rank[2] - b.rank[2] || a.index - b.index)
     .map((item) => item.reading);
