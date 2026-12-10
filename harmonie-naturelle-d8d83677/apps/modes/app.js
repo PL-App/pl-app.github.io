@@ -1309,7 +1309,9 @@ const MODE_GROUP_DEFAULT_FAMILIES = new Map([
   ["Majeure", "Ionien"],
   ["Mineure mélodique", "Mineur mélodique"],
   ["Mineure harmonique", "Mineur harmonique"],
-  ["Majeure harmonique", "Majeure harmonique"],
+  // Lot v144 : le mode s'appelle « Majeur harmonique » depuis le lot v140; avec l'ancien nom, les flèches et la gamme
+  // ouvraient le premier mode (« Lydien ♭3 ») au lieu du mode de référence (Simon, 9 décembre 2026, 20 h 46).
+  ["Majeure harmonique", "Majeur harmonique"],
   ["Double harmonique majeure", "Double harmonique majeur"],
   ["Napolitaine mineure", "Napolitain mineur"],
   ["Napolitaine majeure", "Napolitain majeur"],
@@ -6747,8 +6749,22 @@ function modeFamilyAbbreviation(mode) {
   return modeFamilyAbbreviationFromName(mode.family);
 }
 
+// Lot v144 (Simon, 9 décembre 2026, 19 h 25) : le champ du menu écrit le nom au long (« Lydien ♭3 ») quand il tient à la
+// taille normale du texte, l'abréviation (« Lyd. ♭3 ») seulement faute de place, comme la Liste (lot v136).
+let modeTriggerMeasureContext = null;
+function modeTriggerLabelFits(label) {
+  const button = elements.modeMenuButton;
+  if (!button?.clientWidth || typeof getComputedStyle !== "function") return false;
+  modeTriggerMeasureContext ??= document.createElement("canvas").getContext("2d");
+  if (!modeTriggerMeasureContext) return false;
+  const style = getComputedStyle(button);
+  modeTriggerMeasureContext.font = `${style.fontWeight} 16px ${style.fontFamily}`;
+  return modeTriggerMeasureContext.measureText(label).width <= Math.max(48, button.clientWidth - 42);
+}
+
 function modeFamilyTriggerLabel(mode) {
-  return modeFamilyAbbreviation(mode);
+  const full = formatModeLabel(mode.family);
+  return modeTriggerLabelFits(full) ? full : modeFamilyAbbreviation(mode);
 }
 
 function availableModeFamilies(modes) {
@@ -12562,6 +12578,18 @@ function fitSelectionMenuTypography() {
 
 function scheduleSelectionMenuTypography() {
   requestAnimationFrame(fitSelectionMenuTypography);
+}
+
+// Lot v144 : la largeur du champ change (fenêtre, poignée du panneau) : nom au long ou abrégé, selon la place.
+if (typeof window !== "undefined" && typeof ResizeObserver === "function" && elements.modeMenuButton) {
+  let modeMenuButtonWidth = 0;
+  new ResizeObserver(() => {
+    const width = elements.modeMenuButton.clientWidth;
+    if (!width || width === modeMenuButtonWidth) return;
+    modeMenuButtonWidth = width;
+    if (state.catalog === "modes") updateModeMenuLabel();
+    fitSelectionMenuTypography();
+  }).observe(elements.modeMenuButton);
 }
 
 function updateModeControlWidth(modes = []) {
@@ -21844,7 +21872,9 @@ function fitLongNames(root) {
     const rowRect = row.getBoundingClientRect();
     const style = getComputedStyle(row);
     let limit = rowRect.right - (parseFloat(style.paddingRight) || 0) - (parseFloat(style.borderRightWidth) || 0);
-    const panel = row.closest("#primary-selection, .primary-selection");
+    // Lot v144 (Simon, 10 décembre 2026, 12 h 22) : le menu déroulant (et ses sous-menus) s'ouvre par-dessus le panneau
+    // et au-delà; seule sa propre bulle borne ses noms. Avant, le bord du panneau abrégeait tout (« Lyd. ♭3 », « D.H.M. »).
+    const panel = row.closest("#mode-menu-popover") ? null : row.closest("#primary-selection, .primary-selection");
     if (panel) limit = Math.min(limit, panel.getBoundingClientRect().right - 4);
     const range = document.createRange();
     range.selectNodeContents(row);

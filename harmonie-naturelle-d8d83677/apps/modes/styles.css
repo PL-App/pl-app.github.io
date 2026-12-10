@@ -3710,7 +3710,8 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 
 .mode-menu-popover {
   left: 0;
-  width: min(218px, calc(100vw - 28px));
+  /* Lot v144 : 240 px (218 avant), assez pour « Double harmonique majeure » au long (Simon, 10 décembre 2026). */
+  width: min(240px, calc(100vw - 28px));
   padding: 6px;
   overflow: visible;
   color: var(--ink);
