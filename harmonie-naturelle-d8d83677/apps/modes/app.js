@@ -9151,8 +9151,13 @@ function clearNewNetworkDraft(draft) {
 }
 
 let networkAnalysisCatalogCache = null;
+let networkAnalysisCatalogKey = "";
 function networkAnalysisCatalog() {
-  if (networkAnalysisCatalogCache) return networkAnalysisCatalogCache;
+  // Lot v146 (10 décembre 2026) : la liste suit le filtre des niveaux de Modes; avant, l'Analyse gardait celle du premier
+  // affichage (140 modes) même quand Modes en montrait 283.
+  const key = levelFilteredModePresets().map((mode) => mode.id).join(",");
+  if (networkAnalysisCatalogCache && key === networkAnalysisCatalogKey) return networkAnalysisCatalogCache;
+  networkAnalysisCatalogKey = key;
   const catalog = [];
   concordantIntervalCatalog().slice().sort((a,b) => a.cents-b.cents).forEach((entry) => {
     const group = INTERVAL_MENU_GROUPS.find(({ genericNumbers }) => genericNumbers.includes(entry.genericNumber));
