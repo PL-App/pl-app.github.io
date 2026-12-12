@@ -27,13 +27,14 @@ const TETRACHORD_RATIOS = Object.freeze({
   "Phryg3-12L13": ["1/1", "13/12", "5/4", "4/3"],
 });
 
-// Catalogue retenu du Traité, révision du 3 septembre 2026; Phryg-48L7 ajouté (20 tétracordes, 4 décembre 2026).
+// Catalogue retenu du Traité, révision du 3 septembre 2026; Phryg-48L7 ajouté (20 tétracordes, 4 décembre 2026), puis
+// retiré des structurels (Simon, 11 décembre 2026, 20 h 32 : il ne sert qu'aux modes à vocation mélodique) : 19.
 // Les tétracordes non retenus ne participent ni au menu ni aux pointillés.
 const RETAINED_TETRACHORD_GROUPS = Object.freeze([
   { label: "Majeur", codes: ["Maj-24L5", "Maj-36L5", "Maj-21L7", "Maj-9L11"] },
   { label: "Mineur", codes: ["Min-120L5", "Min-18L7", "Min-24L7", "Min-105L7", "Min-30L11"] },
   // Ordre du tableau synthèse du Traité 261205 : Phryg-48L7 après Phryg-15L5 (lot v131, 8 décembre 2026).
-  { label: "Phrygien", codes: ["Phryg-15L5", "Phryg-48L7", "Phryg-54L7", "Phryg-60L7sm", "Phryg-60L7m", "Phryg-12L13"] },
+  { label: "Phrygien", codes: ["Phryg-15L5", "Phryg-54L7", "Phryg-60L7sm", "Phryg-60L7m", "Phryg-12L13"] },
   { label: "Phrygien 3", codes: ["Phryg3-60L5", "Phryg3-60L7", "Phryg3-108L7", "Phryg3-27L11", "Phryg3-12L13"] },
 ]);
 

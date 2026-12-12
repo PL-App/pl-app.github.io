@@ -1306,9 +1306,21 @@ const MODAL_FUNCTION_RATIOS = [...new Set(MODE_PRESETS.flatMap((mode) => mode.ra
   (first, second) => ratioCents(first) - ratioCents(second),
 );
 const FIXED_MODAL_FUNCTION_RATIOS = ["9/8", "4/3", "3/2"];
-const OPTIONAL_MODAL_FUNCTION_RATIOS = MODAL_FUNCTION_RATIOS.filter(
-  (ratio) => !FIXED_MODAL_FUNCTION_RATIOS.includes(ratio),
-);
+// Modes à vocation mélodique (catégorie 2, Traité 261211) : 2025 modes calculés à partir du réservoir de 45 tétracordes,
+// avec leur ordre de présentation, les premiers choix, les modes à mêmes pas et les modes communs avec la catégorie 1
+// (lot v147). Pas encore affichés dans Modes.
+const MELODIC_MODE_CATALOG = globalThis.HN_MODE_TETRACHORDS.buildMelodicModeCatalog(MODE_PRESETS);
+// Lot v148 (étape 2, go de Simon, 11 décembre 2026, 20 h 35) : les 30 notes qui ne servent qu'aux modes à vocation
+// mélodique deviennent des fonctions du Réseau, rangées à part (onglet Mélodique, « niveau » 5), décochées dans un
+// réseau neuf. MODAL_FUNCTION_RATIOS reste celles de la catégorie 1 (le graphique s'en sert).
+const MELODIC_FUNCTION_LEVEL = 5;
+const MELODIC_ONLY_FUNCTION_RATIOS = [...new Set(MELODIC_MODE_CATALOG.modes.flatMap((mode) => mode.ratios.slice(1, 7)))]
+  .filter((ratio) => !MODAL_FUNCTION_RATIOS.includes(ratio))
+  .sort((first, second) => ratioCents(first) - ratioCents(second));
+MELODIC_ONLY_FUNCTION_RATIOS.forEach((ratio) => MODAL_FUNCTION_LEVELS.set(ratio, MELODIC_FUNCTION_LEVEL));
+const OPTIONAL_MODAL_FUNCTION_RATIOS = [...MODAL_FUNCTION_RATIOS, ...MELODIC_ONLY_FUNCTION_RATIOS]
+  .filter((ratio) => !FIXED_MODAL_FUNCTION_RATIOS.includes(ratio))
+  .sort((first, second) => ratioCents(first) - ratioCents(second));
 // Fonctions cochées d'office dans un réseau neuf : celles des 49 modes de l'ancien catalogue. Les notes apportées par
 // les 432 modes (16/15, 13/12, 7/5, 11/6, 27/14 et celles des niveaux 3 et 4) arrivent décochées : on les ouvre dans
 // le Réseau, famille par famille (Simon, 6 décembre 2026).
@@ -1542,10 +1554,6 @@ if (!networkModel) throw new Error("Le modèle du bassin harmonique n’est pas 
 const modeTetrachordApi = window.HN_MODE_TETRACHORDS;
 if (!modeTetrachordApi) throw new Error("Le modèle des tétracordes n’est pas chargé.");
 const TETRACHORD_CATALOG = modeTetrachordApi.buildTetrachordCatalog(MODE_PRESETS);
-// Modes à vocation mélodique (catégorie 2, Traité 261211) : 2025 modes calculés à partir du réservoir de 45 tétracordes,
-// avec leur ordre de présentation, les premiers choix, les modes à mêmes pas et les modes communs avec la catégorie 1.
-// Étape 1 du plan d'harmonisation (11 décembre 2026) : données seulement, rien ne s'affiche encore.
-const MELODIC_MODE_CATALOG = modeTetrachordApi.buildMelodicModeCatalog(MODE_PRESETS);
 const CHORD_LIMITS = ["L5", "L7", "L11", "L13"];
 const CHORDS_WITHOUT_VISIBLE_LIMIT = new Set(["sus2", "sus4"]);
 const CHORDS_WITH_LOCKED_TONIC_FUNCTION = new Set(["sus2", "sus4"]);
@@ -8634,8 +8642,8 @@ const TRAITE_LEVEL_DEFINITIONS = new Map([
   [2, "L’une de ces conditions :\n– une note concordante avec la quinte dans une seule position (16/15, 11/10, 13/10, "
     + "13/12, 11/6) ;\n– une quinte altérée (7/5 ou 25/16) ;\n– une note concordante, mais autre que la note attendue."],
   [3, "Une note toujours discordante avec la quinte (28/27, 10/9, 8/7, 11/9, 16/9, 40/21)."],
-  [4, "Une ou deux notes discordantes avec la tonique, concordantes avec la quinte dans au moins une position ; s’il y en "
-    + "a deux, dans les deux positions."],
+  // Traité 261211 (11 décembre 2026) : « chacune », et la fin « s’il y en a deux, dans les deux positions » retirée.
+  [4, "Une ou deux notes discordantes avec la tonique, chacune concordante avec la quinte dans au moins une position."],
 ]);
 function traiteLevelDescription(level) {
   const summary = TRAITE_LEVEL_SUMMARIES.get(level);
@@ -8645,6 +8653,13 @@ function traiteLevelDescription(level) {
 const MODAL_FUNCTION_LEVEL_DEFINITIONS = new Map([1, 2, 3, 4].map((level) => (
   [level, `Niveau ${level} : ${traiteLevelDescription(level)}`]
 )));
+// Onglet Mélodique (lot v148) : notes qui ne servent qu'aux modes à vocation mélodique. Définition du Traité 261211
+// (Catégories de modes), mot pour mot.
+MODAL_FUNCTION_LEVEL_DEFINITIONS.set(MELODIC_FUNCTION_LEVEL, "Mélodique : notes des modes à vocation mélodique seulement.\n\n"
+  + "Modes à vocation mélodique : deux tétracordes du réservoir, l’un sur la tonique, l’autre sur la quinte. Aucun critère "
+  + "des modes à vocation harmonique : ni niveau, ni variation, ni chiffrage d’accords.");
+const NETWORK_FUNCTION_TABS = [...MODE_LEVELS, MELODIC_FUNCTION_LEVEL];
+const networkFunctionTabName = (level) => (level === MELODIC_FUNCTION_LEVEL ? "Mélodique" : `Niveau ${level}`);
 
 /** Fonctions d'un niveau, par hauteur. */
 function modalFunctionsOfLevel(level) {
@@ -8673,7 +8688,7 @@ function renderNetworkFunctionGlobalLevels(configuration) {
   levels.setAttribute("role", "group");
   levels.setAttribute("aria-label", "Niveaux des fonctions, toutes les familles");
   const activeFamilies = NETWORK_FAMILY_ORDER.map((key) => configuration.families[key]).filter((family) => family.enabled);
-  MODE_LEVELS.forEach((level) => {
+  NETWORK_FUNCTION_TABS.forEach((level) => {
     const ratios = modalFunctionsOfLevel(level);
     const label = document.createElement("label");
     label.className = "network-function-global-level";
@@ -8681,13 +8696,13 @@ function renderNetworkFunctionGlobalLevels(configuration) {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.dataset.networkFunctionGlobalLevel = String(level);
-    checkbox.setAttribute("aria-label", `Niveau ${level}, toutes les familles`);
+    checkbox.setAttribute("aria-label", `${networkFunctionTabName(level)}, toutes les familles`);
     checkbox.disabled = !activeFamilies.length;
     const total = ratios.length * activeFamilies.length;
     const selected = activeFamilies.reduce((sum, family) => (
       sum + ratios.filter((ratio) => family.functions.includes(ratio)).length), 0);
     setNetworkCheckState(checkbox, selected, total);
-    label.append(checkbox, document.createTextNode(String(level)));
+    label.append(checkbox, document.createTextNode(level === MELODIC_FUNCTION_LEVEL ? "M" : String(level)));
     levels.append(label);
   });
   return levels;
@@ -8715,7 +8730,7 @@ function renderNetworkFunctionConfiguration(configuration) {
     levelBar.className = "network-function-level-tabs";
     levelBar.setAttribute("role", "tablist");
     levelBar.setAttribute("aria-label", `Niveaux de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
-    MODE_LEVELS.forEach((level) => {
+    NETWORK_FUNCTION_TABS.forEach((level) => {
       const tab = document.createElement("button");
       tab.type = "button";
       tab.className = "network-function-level-tab";
@@ -8723,19 +8738,19 @@ function renderNetworkFunctionConfiguration(configuration) {
       tab.setAttribute("aria-selected", String(level === networkFunctionActiveLevel));
       tab.dataset.networkFunctionLevelTab = String(level);
       tab.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
-      tab.textContent = `Niveau ${level}`;
+      tab.textContent = networkFunctionTabName(level);
       levelBar.append(tab);
     });
-    // Colonnes par limite, avec seulement les notes du niveau affiché (par hauteur). La colonne 3 (16/9, 27/16)
-    // n'apparaît qu'aux niveaux qui en ont.
+    // Colonnes par limite, avec seulement les notes du niveau affiché (par hauteur). Une colonne sans note n'apparaît
+    // pas (lot v148 : aux niveaux 3 et 4, plus de note de limite 11 ni 13 depuis le Traité 261211).
     const levelRatios = modalFunctionsOfLevel(networkFunctionActiveLevel);
-    const limits = [3, ...NETWORK_FUNCTION_LIMITS].filter((limit) => limit !== 3
-      || levelRatios.some((ratio) => modalFunctionLimit(ratio) === 3));
+    const limits = [3, ...NETWORK_FUNCTION_LIMITS].filter((limit) => (
+      levelRatios.some((ratio) => modalFunctionLimit(ratio) === limit)));
     const columns = document.createElement("div");
     columns.className = "network-function-columns";
     columns.dataset.columns = String(limits.length);
     columns.setAttribute("role", "tabpanel");
-    columns.setAttribute("aria-label", `Niveau ${networkFunctionActiveLevel}, famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
+    columns.setAttribute("aria-label", `${networkFunctionTabName(networkFunctionActiveLevel)}, famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
     limits.forEach((limit) => {
       const column = document.createElement("section");
       column.className = "network-function-column";
@@ -8748,7 +8763,7 @@ function renderNetworkFunctionConfiguration(configuration) {
       limitCheck.dataset.networkFunctionLimit = String(limit);
       limitCheck.dataset.networkFunctionFamily = familyKey;
       limitCheck.disabled = !familyConfiguration.enabled || !ratios.length;
-      limitCheck.setAttribute("aria-label", `Fonctions de limite ${limit}, niveau ${networkFunctionActiveLevel}`);
+      limitCheck.setAttribute("aria-label", `Fonctions de limite ${limit}, ${networkFunctionTabName(networkFunctionActiveLevel).toLowerCase()}`);
       setNetworkCheckState(limitCheck,
         ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
       heading.append(limitCheck, document.createTextNode(String(limit)));
