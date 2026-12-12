@@ -227,6 +227,177 @@ function buildTetrachordCatalog(modes) {
   })));
 }
 
+// Réservoir du Traité 261211 (11 décembre 2026) : 45 tétracordes, dans l'ordre du tableau synthèse. Les 20 structurels
+// (ci-dessus) construisent les modes à vocation harmonique (catégorie 1); les 45 construisent les modes à vocation
+// mélodique (catégorie 2). Pas de limite 3 (mise de côté le 11 décembre, soir).
+const TETRACHORD_RESERVOIR = Object.freeze([
+  { family: "Majeur", codes: {
+    "Maj-24L5": ["1/1", "9/8", "5/4", "4/3"], "Maj-36L5": ["1/1", "10/9", "5/4", "4/3"],
+    "Maj-21L7": ["1/1", "8/7", "9/7", "4/3"], "Maj-9L11": ["1/1", "10/9", "11/9", "4/3"],
+    "Maj-72L11": ["1/1", "9/8", "11/9", "4/3"], "Maj-81L11": ["1/1", "88/81", "11/9", "4/3"],
+    "Maj-39L13": ["1/1", "14/13", "16/13", "4/3"], "Maj-117L13": ["1/1", "128/117", "16/13", "4/3"],
+    "Maj-312L13": ["1/1", "9/8", "16/13", "4/3"] } },
+  { family: "Mineur", codes: {
+    "Min-27L5": ["1/1", "10/9", "32/27", "4/3"], "Min-120L5": ["1/1", "9/8", "6/5", "4/3"],
+    "Min-18L7": ["1/1", "10/9", "7/6", "4/3"], "Min-24L7": ["1/1", "9/8", "7/6", "4/3"],
+    "Min-105L7": ["1/1", "8/7", "6/5", "4/3"], "Min-30L11": ["1/1", "11/10", "6/5", "4/3"],
+    "Min-81L11": ["1/1", "88/81", "32/27", "4/3"], "Min-264L11": ["1/1", "9/8", "27/22", "4/3"],
+    "Min-21L13": ["1/1", "8/7", "26/21", "4/3"], "Min-78L13": ["1/1", "14/13", "7/6", "4/3"],
+    "Min-96L13": ["1/1", "9/8", "39/32", "4/3"], "Min-351L13": ["1/1", "128/117", "32/27", "4/3"] } },
+  { family: "Phrygien", codes: {
+    "Phryg-15L5": ["1/1", "16/15", "6/5", "4/3"], "Phryg-135L5": ["1/1", "16/15", "32/27", "4/3"],
+    "Phryg-48L7": ["1/1", "49/48", "7/6", "4/3"], "Phryg-54L7": ["1/1", "28/27", "7/6", "4/3"],
+    "Phryg-60L7sm": ["1/1", "21/20", "7/6", "4/3"], "Phryg-60L7m": ["1/1", "21/20", "6/5", "4/3"],
+    "Phryg-66L11": ["1/1", "12/11", "27/22", "4/3"], "Phryg-165L11": ["1/1", "12/11", "6/5", "4/3"],
+    "Phryg-297L11": ["1/1", "12/11", "32/27", "4/3"], "Phryg-12L13": ["1/1", "13/12", "7/6", "4/3"],
+    "Phryg-96L13": ["1/1", "13/12", "39/32", "4/3"], "Phryg-108L13": ["1/1", "13/12", "32/27", "4/3"] } },
+  { family: "Phrygien 3", codes: {
+    "Phryg3-60L5": ["1/1", "16/15", "5/4", "4/3"], "Phryg3-60L7": ["1/1", "21/20", "5/4", "4/3"],
+    "Phryg3-108L7": ["1/1", "28/27", "5/4", "4/3"], "Phryg3-189L7": ["1/1", "28/27", "9/7", "4/3"],
+    "Phryg3-27L11": ["1/1", "28/27", "11/9", "4/3"], "Phryg3-12L13": ["1/1", "13/12", "5/4", "4/3"],
+    "Phryg3-156L13": ["1/1", "13/12", "16/13", "4/3"] } },
+  { family: "Phrygien 3 enh.", codes: {
+    "Phryg3-enh-42L7": ["1/1", "15/14", "9/7", "4/3"], "Phryg3-enh-84L7": ["1/1", "15/14", "5/4", "4/3"],
+    "Phryg3-enh-21L11": ["1/1", "22/21", "9/7", "4/3"], "Phryg3-enh-33L11": ["1/1", "12/11", "14/11", "4/3"],
+    "Phryg3-enh-96L11": ["1/1", "33/32", "5/4", "4/3"] } },
+]);
+
+// Noms de base des modes à vocation mélodique (Traité 261211, tableau « Noms de base selon les familles des
+// tétracordes ») : famille du tétracorde sur la tonique × famille de celui sur la quinte; un Phrygien 3 enh. compte
+// comme un Phrygien 3.
+const MELODIC_BASE_NAMES = Object.freeze({
+  "Majeur": { "Majeur": "Ionien", "Mineur": "Mixolydien", "Phrygien": "Mixolydien ♭6", "Phrygien 3": "Majeur harmonique" },
+  "Mineur": { "Majeur": "Mineur mélodique", "Mineur": "Dorien", "Phrygien": "Éolien", "Phrygien 3": "Mineur harmonique" },
+  "Phrygien": { "Majeur": "Napolitain majeur", "Mineur": "Dorien ♭2", "Phrygien": "Phrygien", "Phrygien 3": "Napolitain mineur" },
+  "Phrygien 3": { "Majeur": "Ionien ♭2", "Mineur": "Mixolydien ♭2", "Phrygien": "Phrygien 3", "Phrygien 3": "Double harmonique majeur" },
+});
+const MELODIC_LIMITS = Object.freeze(["L5", "L7", "L11", "L13"]);
+
+function reducedTetrachordRatio(numerator, denominator) {
+  const divisor = tetrachordGreatestCommonDivisor(numerator, denominator);
+  return { numerator: numerator / divisor, denominator: denominator / divisor };
+}
+
+function multiplyTetrachordRatios(first, second) {
+  const a = tetrachordFraction(first);
+  const b = tetrachordFraction(second);
+  const product = reducedTetrachordRatio(a.numerator * b.numerator, a.denominator * b.denominator);
+  return `${product.numerator}/${product.denominator}`;
+}
+
+// Pas d'un tétracorde : rapports entre notes voisines (ex. Maj-24L5 : 9/8, 10/9, 16/15).
+function tetrachordSteps(ratios) {
+  return ratios.slice(1).map((ratio, index) => {
+    const high = tetrachordFraction(ratio);
+    const low = tetrachordFraction(ratios[index]);
+    const step = reducedTetrachordRatio(high.numerator * low.denominator, high.denominator * low.numerator);
+    return `${step.numerator}/${step.denominator}`;
+  });
+}
+
+const RESERVOIR_TETRACHORDS = Object.freeze(TETRACHORD_RESERVOIR.flatMap((group) => Object.entries(group.codes)
+  .map(([code, ratios]) => {
+    const [, number, limit] = code.match(/-(\d+)(L\d+)/);
+    return Object.freeze({
+      code,
+      family: group.family,
+      baseFamily: group.family === "Phrygien 3 enh." ? "Phrygien 3" : group.family,
+      enharmonic: group.family === "Phrygien 3 enh.",
+      shortCode: code.replace(/^(Maj|Min|Phryg3|Phryg)-/, ""),
+      ratios: Object.freeze([...ratios]),
+      steps: Object.freeze(tetrachordSteps(ratios)),
+      limit,
+      firstTerm: Number(number),
+      structural: RETAINED_TETRACHORD_GROUPS.some((retained) => retained.codes.includes(code)),
+    });
+  })));
+
+function commonTetrachordStepCount(first, second) {
+  const remaining = [...second.steps];
+  return first.steps.reduce((count, step) => {
+    const index = remaining.indexOf(step);
+    if (index < 0) return count;
+    remaining.splice(index, 1);
+    return count + 1;
+  }, 0);
+}
+
+// Premier terme de la proportion d'un mode : plus petit commun multiple des dénominateurs de ses rapports.
+function modeProportionFirstTerm(ratios) {
+  return ratios.reduce((multiple, ratio) => {
+    const denominator = tetrachordFraction(ratio).denominator;
+    return multiple * denominator / tetrachordGreatestCommonDivisor(multiple, denominator);
+  }, 1n);
+}
+
+function modeRatioKey(ratios) {
+  return ratios.map((ratio) => {
+    const fraction = tetrachordFraction(ratio);
+    return `${fraction.numerator}/${fraction.denominator}`;
+  }).join(" ");
+}
+
+// Modes à vocation mélodique (catégorie 2, Traité 261211) : n'importe quel tétracorde du réservoir sur la tonique et
+// n'importe lequel sur la quinte (45 × 45 = 2025 modes). Ordre de présentation dans un nom de base : le plus de pas
+// communs (trois, un, aucun), puis l'ordre du Traité (plus petit premier terme de la proportion du tétracorde sur la
+// tonique, puis de celui sur la quinte), puis sans tétracorde enh. d'abord.
+// Le premier choix d'un nom de base dans une limite est le premier mode de cette limite (limite du tétracorde le plus
+// élevé). harmonicModes (catégorie 1) sert à repérer les modes communs aux deux catégories (mêmes rapports).
+function buildMelodicModeCatalog(harmonicModes = []) {
+  const harmonicByRatios = new Map();
+  harmonicModes.forEach((mode) => {
+    const key = modeRatioKey(mode.ratios);
+    harmonicByRatios.set(key, [...(harmonicByRatios.get(key) ?? []), mode]);
+  });
+  const reservoirIndex = new Map(RESERVOIR_TETRACHORDS.map((entry, index) => [entry.code, index]));
+  const modes = RESERVOIR_TETRACHORDS.flatMap((lower) => RESERVOIR_TETRACHORDS.map((upper) => {
+    const ratios = [...lower.ratios, ...upper.ratios.slice(1).map((ratio) => multiplyTetrachordRatios("3/2", ratio))];
+    ratios.splice(4, 0, "3/2");
+    const baseName = MELODIC_BASE_NAMES[lower.baseFamily][upper.baseFamily];
+    const limit = MELODIC_LIMITS[Math.max(MELODIC_LIMITS.indexOf(lower.limit), MELODIC_LIMITS.indexOf(upper.limit))];
+    const harmonic = harmonicByRatios.get(modeRatioKey(ratios)) ?? [];
+    return {
+      id: `m:${lower.code}+${upper.code}`,
+      label: `${baseName} (${lower.shortCode} + ${upper.shortCode})`,
+      baseName,
+      limit,
+      ratios,
+      lower: lower.code,
+      upper: upper.code,
+      commonSteps: commonTetrachordStepCount(lower, upper),
+      proportionFirstTerm: Number(modeProportionFirstTerm(ratios.slice(0, 7))),
+      enharmonic: lower.enharmonic || upper.enharmonic,
+      harmonicModeIds: harmonic.map((mode) => mode.id),
+      firstTerms: [lower.firstTerm, upper.firstTerm],
+      reservoirOrder: [reservoirIndex.get(lower.code), reservoirIndex.get(upper.code)],
+    };
+  }));
+  const compare = (first, second) => (
+    second.commonSteps - first.commonSteps
+    || first.firstTerms[0] - second.firstTerms[0]
+    || first.firstTerms[1] - second.firstTerms[1]
+    || Number(first.enharmonic) - Number(second.enharmonic)
+    || first.reservoirOrder[0] - second.reservoirOrder[0]
+    || first.reservoirOrder[1] - second.reservoirOrder[1]
+  );
+  const baseNames = Object.values(MELODIC_BASE_NAMES).flatMap((row) => Object.values(row));
+  const byBaseName = new Map(baseNames.map((name) => [name, modes.filter((mode) => mode.baseName === name).sort(compare)]));
+  const firstChoices = baseNames.flatMap((name) => MELODIC_LIMITS.map((limit) => {
+    const mode = byBaseName.get(name).find((candidate) => candidate.limit === limit);
+    return mode ? { baseName: name, limit, mode } : null;
+  }).filter(Boolean));
+  const commonHarmonicIds = new Set(modes.flatMap((mode) => mode.harmonicModeIds));
+  return {
+    modes,
+    baseNames,
+    byBaseName,
+    firstChoices,
+    sameStepModes: modes.filter((mode) => mode.commonSteps === 3),
+    commonModes: modes.filter((mode) => mode.harmonicModeIds.length),
+    commonHarmonicModes: harmonicModes.filter((mode) => commonHarmonicIds.has(mode.id)),
+  };
+}
+
 globalThis.HN_MODE_TETRACHORDS = Object.freeze({
   primaryTetrachordStarts,
   documentedTetrachordPairs,
@@ -234,4 +405,7 @@ globalThis.HN_MODE_TETRACHORDS = Object.freeze({
   buildTetrachordCatalog,
   verifiedTetrachordDivision,
   groups: RETAINED_TETRACHORD_GROUPS,
+  reservoir: RESERVOIR_TETRACHORDS,
+  melodicBaseNames: MELODIC_BASE_NAMES,
+  buildMelodicModeCatalog,
 });
