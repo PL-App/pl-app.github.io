@@ -3697,6 +3697,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 #mode-menu-label .tetrachord-menu-label {
   display: flex;
   width: 100%;
+  justify-content: center; /* lot v153 : le code seul, centré comme les autres champs */
   min-width: 0;
   flex-wrap: nowrap;
   overflow: visible;
@@ -3745,7 +3746,10 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 .mode-menu-popover {
   left: 0;
   /* Lot v144 : 240 px (218 avant), assez pour « Double harmonique majeure » au long (Simon, 10 décembre 2026). */
-  width: min(240px, calc(100vw - 28px));
+  /* Lot v153 : selon le contenu, au moins la largeur du champ, au plus 240 px. */
+  width: max-content;
+  min-width: min(200px, calc(100vw - 28px));
+  max-width: min(240px, calc(100vw - 28px));
   padding: 6px;
   overflow: visible;
   color: var(--ink);
@@ -3922,7 +3926,10 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   z-index: 2;
   top: -7px;
   left: calc(100% + 5px);
-  width: min(var(--mode-submenu-width, 270px), calc(100vw - 28px));
+  /* Lot v153 : largeur selon le contenu (Simon, 13 décembre 2026 : le sous-menu des intervalles gardait la largeur
+     de celui des gammes); --mode-submenu-width reste la largeur maximale. */
+  width: max-content;
+  max-width: min(var(--mode-submenu-width, 270px), calc(100vw - 28px));
   max-height: min(68vh, 560px);
   padding: 6px;
   overflow-x: hidden;
@@ -6557,6 +6564,12 @@ button.network-node {
   letter-spacing: -0.02em;
 }
 
+/* Lot v153 : les signes empilés (13, 7 et ♯ de 13/7 ou 26/21) se touchaient (Simon, 13 décembre 2026); seulement
+   quand il y a plusieurs signes, pour ne pas élargir les autres notes. */
+.heji-accidental.is-stacked {
+  letter-spacing: 0.06em;
+}
+
 .heji-note {
   margin-left: 0.02em;
   color: #000;
@@ -8210,34 +8223,45 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .tonic-active-point { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; }
 .tonic-active-point.is-star { width: auto; height: auto; margin: 0; background: none; color: #fff; font-size: 10px; line-height: 1; transform: translate(-50%, -50%); }
 
-/* Lot v151 : interrupteur Harm. | Mél. sous les flèches, à droite des limites (idée de Simon), dans tous les types. */
+/* Lot v153 : interrupteur graphique H | M (Simon, 13 décembre 2026, 12 h 04) : rectangle encadré coupé en deux par
+   une ligne verticale, grosses lettres; le côté choisi est plein. Centré sous la croix des flèches et au milieu de la
+   rangée des limites. */
 .mode-control > .mode-category-switch {
   position: absolute;
   right: 0;
-  bottom: 9px;
-  display: flex;
+  bottom: var(--mode-category-switch-bottom, 14px);
+  display: grid;
   width: 66px;
-  height: 46px;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+  height: 32px;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--surface);
 }
 .mode-control > .mode-category-switch[hidden] { display: none; }
 .mode-category-switch button {
-  padding: 2px 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 0;
-  background: none;
+  background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: var(--fs-1);
-  font-weight: 400;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
 }
-.mode-category-switch button[aria-pressed="true"] { font-weight: 700; }
-.mode-category-separator {
-  align-self: center;
-  height: 14px;
+.mode-category-switch button + button {
   border-left: 1px solid var(--ink);
+}
+.mode-category-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.mode-category-switch button[aria-pressed="false"]:hover {
+  background: #eeeae1;
 }
 
 /* Lot v150 : section Tétracordes d'un mode à vocation mélodique (Sur I, Sur V). */
@@ -8347,18 +8371,27 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Lot v153 : un choix par ligne (Simon, 13 décembre 2026, 11 h 46). */
 .melodic-modulation-items {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
+  justify-items: start;
   padding-left: 12px;
 }
 .melodic-modulation-button {
   width: auto;
+  max-width: 100%;
   padding: 2px 3px 3px;
   text-align: left;
+  white-space: nowrap;
+}
+.modulation-control.is-expanded .melodic-modulations {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-items: start;
+  column-gap: 16px;
+}
+.modulation-control.is-expanded .melodic-modulation-section {
+  border-bottom: 0;
 }
 .melodic-modulation-degrees {
   margin-right: 0.45em;
@@ -8381,6 +8414,15 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
   min-width: 0;
   max-width: 100%;
 }
-.modulation-expand-button[hidden] {
+.modulation-control.is-expanded .melodic-modulations:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.modulation-control.is-expanded .melodic-modulation-section:only-child .melodic-modulation-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: start;
+  column-gap: 16px;
+}
+.selection-kind-switch > [data-harmonic-view][hidden] {
   display: none;
 }

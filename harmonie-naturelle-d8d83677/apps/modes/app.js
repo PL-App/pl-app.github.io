@@ -4949,6 +4949,7 @@ function createHejiPitch(ratio, includeCents, options = undefined) {
   accidental.className = "heji-accidental";
   accidental.setAttribute("aria-hidden", "true");
   accidental.textContent = notation.accidental;
+  if ([...notation.accidental].length > 1) accidental.classList.add("is-stacked"); // lot v153
   const note = document.createElement("span");
   note.className = "heji-note";
   note.setAttribute("aria-hidden", "true");
@@ -5747,9 +5748,9 @@ function createProportionRow(
       label.classList.add("is-function-context");
     }
     const secondIntervalCenter = (secondIndex, octaveShift = 0) => {
-      const lowerDegree = modeDegreeLabel(ratios[secondIndex], secondIndex);
+      const lowerDegree = tableDegreeLabel(ratios[secondIndex], secondIndex);
       const nextIndex = secondIndex + 1;
-      const upperDegree = modeDegreeLabel(ratios[nextIndex], nextIndex);
+      const upperDegree = tableDegreeLabel(ratios[nextIndex], nextIndex);
       const lowerCenter = modeSlotCenter(lowerDegree, gridWeights, slots) + octaveShift * 100;
       const upperCenter = modeSlotCenter(upperDegree, gridWeights, slots) + octaveShift * 100;
       return hierarchicalProportionCenter([lowerCenter, upperCenter]);
@@ -5764,7 +5765,7 @@ function createProportionRow(
       const lastSecond = secondIntervalCenter(index);
       const nextSecond = (
         modeSlotCenter("8", gridWeights, slots)
-        + modeSlotCenter(modeDegreeLabel(ratios[1], 1), gridWeights, slots)
+        + modeSlotCenter(tableDegreeLabel(ratios[1], 1), gridWeights, slots)
         + 100
       ) / 2;
       midpoint = Math.min(
@@ -6013,7 +6014,24 @@ function modeTableHasFifthRows() {
   return state.showTablePanel && modeTableFifthRows().length > 1;
 }
 
+// Lot v153 : dans le tableau d'un mode à vocation mélodique, la note HEJI et les proportions se placent selon les
+// degrés des fiches (mode.degreeLabels), comme les degrés et les rapports (26/21, 21/13, 24/13 décalés, Simon,
+// 13 décembre 2026). « var » : la page se dessine avant l'exécution complète des parties.
+var modeTableDegreeLabelOverride = null;
+function tableDegreeLabel(ratio, index) {
+  return modeTableDegreeLabelOverride?.[index] ?? modeDegreeLabel(ratio, index);
+}
+
 function renderSelectedModeTable(mode, options = {}) {
+  modeTableDegreeLabelOverride = mode.degreeLabels ?? null;
+  try {
+    renderSelectedModeTableBody(mode, options);
+  } finally {
+    modeTableDegreeLabelOverride = null;
+  }
+}
+
+function renderSelectedModeTableBody(mode, options = {}) {
   const tonicRatio = options.tonicRatio ?? state.selectedTonic;
   const highlightedPitches = options.highlightedPitches ? octavePitchSet(options.highlightedPitches) : null;
   const dimChordInformation = Boolean(options.dimChordInformation);
@@ -6104,7 +6122,7 @@ function renderSelectedModeTable(mode, options = {}) {
       hejiCell.type = "button";
       hejiCell.className = "mode-heji-cell";
       hejiCell.classList.toggle("is-function-context", isContextPitch);
-      placeOnModeGrid(hejiCell, modeDegreeLabel(ratio, index), slots);
+      placeOnModeGrid(hejiCell, tableDegreeLabel(ratio, index), slots);
       // Cents and HEJI belong to this exact row, independently of graph display.
       hejiCell.append(createHejiPitch(absolutePitch, state.showTableCents));
       const audioRatio = contextualModeAudioRatio(row.tonicRatio, ratio) ?? ratio;
@@ -6118,7 +6136,7 @@ function renderSelectedModeTable(mode, options = {}) {
   // de la paire retenue selon h3 et la sélection demandent un pointillé.
   withOctaveTetrachordRestart(modeTableTetrachordStarts(mode, tonicRatio, options.selectedTetrachord))
     .filter((index) => index > 0 && index < mode.ratios.length).forEach((index) => {
-    const degreeLabel = modeDegreeLabel(mode.ratios[index], index);
+    const degreeLabel = tableDegreeLabel(mode.ratios[index], index);
     appendGridBoundary(
       pitchBody,
       modeSlot(degreeLabel, slots)[0],
@@ -12738,7 +12756,8 @@ function selectionTriggerLabels() {
     return common.concat(availableIntervalEntries().map((entry) => `${entry.proportion} · ${entry.intervalName}`));
   }
   if (state.catalog === "tetracordes") {
-    return common.concat(availableTetrachordEntries().map((entry) => entry.ratios.join(" ")));
+    // Lot v153 : le champ montre le code (plus les quatre rapports, qui faisaient réduire la taille à 13 px).
+    return common.concat(availableTetrachordEntries().map((entry) => entry.code));
   }
   if (state.catalog === "accords") {
     return common.concat([...new Set(
@@ -12766,11 +12785,7 @@ function fitSelectionMenuTypography() {
   for (; fittedSize >= minimumSize; fittedSize -= 0.25) {
     context.font = `${style.fontWeight} ${fittedSize}px ${style.fontFamily}`;
     const everyLabelFits = labels.every((label) => {
-      const ratioCount = state.catalog === "tetracordes"
-        ? label.trim().split(/\s+/).filter(Boolean).length
-        : 1;
-      const renderedWidth = context.measureText(label).width
-        + (Math.max(0, ratioCount - 1) * 0.6 * fittedSize);
+      const renderedWidth = context.measureText(label).width;
       return renderedWidth <= usableWidth;
     });
     if (everyLabelFits) break;
@@ -14033,8 +14048,19 @@ function updateTetrachordMenuLabel() {
   const entry = tetrachordEntryForSelection();
   elements.modeMenuLabel.replaceChildren();
   if (catalogOverviewSelected("tetracordes")) elements.modeMenuLabel.textContent = allSelectionLabel("tetracordes");
-  else if (entry) elements.modeMenuLabel.append(createTetrachordMenuLabel(entry));
-  else elements.modeMenuLabel.textContent = "Tétracordes";
+  else if (entry) {
+    // Lot v153 : le code et les deux notes ne tiennent pas dans le champ (jusqu'à 196 px pour 157 px; Simon,
+    // 13 décembre 2026). Le champ garde le code, à la même taille que les autres champs (16 px); les deux notes sont
+    // au survol, dans le menu et dans le tableau.
+    const label = document.createElement("span");
+    label.className = "tetrachord-menu-label";
+    const code = document.createElement("span");
+    code.className = "tetrachord-menu-code";
+    appendColorizedTetrachordCode(code, entry.code);
+    label.append(code);
+    elements.modeMenuLabel.append(label);
+  } else elements.modeMenuLabel.textContent = "Tétracordes";
+  elements.modeMenuButton.title = entry && !catalogOverviewSelected("tetracordes") ? tetrachordMenuOptionLabel(entry) : "";
   elements.modeMenuButton.setAttribute("aria-label", catalogOverviewSelected("tetracordes")
     ? "Afficher toutes les hauteurs utilisées par les tétracordes"
     : entry ? `Tétracorde sélectionné : ${tetrachordMenuOptionLabel(entry)}` : "Choisir un tétracorde");
@@ -15882,8 +15908,11 @@ function render() {
   elements.audioInstrument.value = state.audioInstrument;
   // Partie 41 (absente des contrôles qui ne chargent qu'une partie du code).
   if (typeof refreshSoundMenuButton === "function") refreshSoundMenuButton();
+  if (state.catalog !== "tetracordes") elements.modeMenuButton.title = ""; // lot v153 : survol propre au type Tétracordes
   document.querySelectorAll("[data-harmonic-view]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.harmonicView === state.catalog));
+    // Lot v153 (Simon, 13 décembre 2026) : pas d'accords pour les modes à vocation mélodique.
+    button.hidden = button.dataset.harmonicView === "accords" && modeCategory() === "melodic";
   });
   refreshSoundingIndicators();
   persistLatestOptions();
@@ -16965,7 +16994,7 @@ function createModulationOriginRow(source, columns, entries) {
 }
 
 function modulationColumnRoot() {
-  return elements.modulationList.querySelector?.(".modulation-groups, .chord-function-view");
+  return elements.modulationList.querySelector?.(".modulation-groups, .chord-function-view, .melodic-modulations");
 }
 
 let tableMeasurementCanvas = null;
@@ -17017,6 +17046,13 @@ function moveModulationColumnWindow(direction) {
 }
 
 function fitModulationDataColumns(list = modulationColumnRoot()) {
+  // Lot v153 : la liste des modes à vocation mélodique s'agrandit aussi, sans fenêtre de colonnes.
+  if (list?.classList.contains("melodic-modulations")) {
+    if (elements.modulationColumnNavigation) elements.modulationColumnNavigation.hidden = true;
+    elements.modulationPanel?.classList.remove("is-column-windowed");
+    if (elements.modulationExpandButton) elements.modulationExpandButton.disabled = false;
+    return;
+  }
   if (!list || !elements.modulationPanel) {
     if (elements.modulationColumnNavigation) elements.modulationColumnNavigation.hidden = true;
     elements.modulationPanel?.classList.remove("is-column-windowed");
@@ -18012,11 +18048,10 @@ function renderModulationControls(modulationView, functionView = null, intervalF
   );
   renderModulationConfirmation();
   disableModulationColumnWindow();
-  // Pas de fenêtre agrandie en mélodique : la liste tient dans le panneau.
-  if (elements.modulationExpandButton) elements.modulationExpandButton.hidden = Boolean(melodicKind);
   if (melodicKind) {
     renderMelodicModulations(melodicKind);
     renderModulationConfirmation();
+    fitModulationDataColumns(); // lot v153 : bouton Agrandir, comme en harmonique
     return;
   }
   if (hasSelectedTetrachord) {
@@ -19006,6 +19041,8 @@ elements.modulationColumnPrevious.addEventListener("click", () => moveModulation
 elements.modulationColumnNext.addEventListener("click", () => moveModulationColumnWindow(1));
 elements.modulationExpandButton.addEventListener("click", () => {
   setModulationExpanded(!modulationColumnWindow.expanded);
+  // Lot v153 : la liste mélodique montre tout en grande fenêtre (et revient à trois choix par groupe).
+  if (modulationColumnRoot()?.classList.contains("melodic-modulations")) render();
 });
 elements.modeSelect.addEventListener("change", (event) => {
   stopAllSounds();
@@ -29708,6 +29745,17 @@ function setModeCategory(category) {
   }
   populateSelectionMenu();
   render();
+  // Lot v153 : en Mél., le type Accords n'existe pas; on passe au type Modes.
+  if (category === "melodic" && state.catalog === "accords") {
+    const melodicModeId = state.selectedModeId;
+    switchHarmonicView("modes");
+    // Le passage d'Accords à Modes reprend le mode de l'accord (harmonique) : on garde le mode mélodique choisi.
+    if (MELODIC_MODE_BY_ID.has(melodicModeId) && state.selectedModeId !== melodicModeId) {
+      state.selectedModeId = melodicModeId;
+      populateSelectionMenu();
+      render();
+    }
+  }
 }
 
 function renderModeCategorySwitch() {
@@ -29796,12 +29844,14 @@ function createMelodicModulationGroups(sectionKey, items) {
     const name = document.createElement("div");
     name.className = "melodic-modulation-group-name";
     // Un nom trop long prend son abréviation, nom complet au survol.
-    name.textContent = modeFamilyAbbreviationFromName(baseName);
+    name.textContent = modulationColumnWindow.expanded ? baseName : modeFamilyAbbreviationFromName(baseName);
     name.title = baseName;
     const list = document.createElement("div");
     list.className = "melodic-modulation-items";
     const currentIndex = groupItems.findIndex((item) => item.isCurrent);
-    const open = melodicModulationOpenGroups.has(groupKey) || currentIndex >= MELODIC_MODULATION_SHOWN;
+    // Lot v153 : la fenêtre agrandie montre tout.
+    const open = modulationColumnWindow.expanded || melodicModulationOpenGroups.has(groupKey)
+      || currentIndex >= MELODIC_MODULATION_SHOWN;
     const shown = open ? groupItems : groupItems.slice(0, MELODIC_MODULATION_SHOWN);
     shown.forEach((item) => {
       const button = document.createElement("button");
@@ -29816,9 +29866,13 @@ function createMelodicModulationGroups(sectionKey, items) {
         prefix.textContent = item.prefix;
         button.append(prefix);
       }
+      // Lot v153 (Simon, 13 décembre 2026, 11 h 58) : les tétracordes avec leur nom entier, comme dans la section
+      // Tétracordes (« Phryg3-60L5 + Phryg3-60L5 »); un choix par ligne.
       const specific = document.createElement("span");
       specific.className = "melodic-modulation-codes";
-      appendColorizedModeSpecific(specific, item.mode);
+      appendColorizedTetrachordCode(specific, item.mode.lower);
+      specific.append(document.createTextNode(" + "));
+      appendColorizedTetrachordCode(specific, item.mode.upper);
       button.append(specific);
       button.title = `${item.prefix ? `${item.prefix} : ` : ""}${formatModeLabel(item.mode.label)}`;
       button.addEventListener("click", item.onSelect);
