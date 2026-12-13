@@ -3684,9 +3684,9 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 }
 
 .tetrachord-menu-code {
-  /* En noir, comme le reste (Simon, 8 décembre 2026 : aucune raison pour le gris). */
+  /* En noir, comme le reste (Simon, 8 décembre 2026 : aucune raison pour le gris). Lot v151 : le code d'abord, même
+     taille que les rapports. */
   color: var(--ink);
-  font-size: 0.9em;
 }
 
 #mode-menu-label:has(.tetrachord-menu-label) {
@@ -8210,29 +8210,33 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .tonic-active-point { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; }
 .tonic-active-point.is-star { width: auto; height: auto; margin: 0; background: none; color: #fff; font-size: 10px; line-height: 1; transform: translate(-50%, -50%); }
 
-/* Lot v150 : interrupteur H | M au centre des flèches du menu des modes (idée de Simon, 12 décembre 2026, 19 h 39). */
-.selection-navigation { grid-template-columns: 20px auto 20px; }
-.selection-navigation .mode-category-switch {
-  grid-area: 2 / 2;
+/* Lot v151 : interrupteur Harm. | Mél. sous les flèches, à droite des limites (idée de Simon), dans tous les types. */
+.mode-control > .mode-category-switch {
+  position: absolute;
+  right: 0;
+  bottom: 9px;
   display: flex;
+  width: 66px;
+  height: 46px;
   align-items: center;
-  gap: 1px;
-  margin: 0 2px;
-  font-size: var(--fs-1);
+  justify-content: flex-end;
+  gap: 4px;
 }
-.selection-navigation .mode-category-switch[hidden] { display: none; }
-.selection-navigation .mode-category-switch button {
-  padding: 0 2px;
-  font-family: inherit;
-  font-size: var(--fs-2);
-  line-height: 18px;
+.mode-control > .mode-category-switch[hidden] { display: none; }
+.mode-category-switch button {
+  padding: 2px 0;
+  border: 0;
+  background: none;
   color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-1);
   font-weight: 400;
+  cursor: pointer;
 }
-.selection-navigation .mode-category-switch button[aria-pressed="true"] { font-weight: 700; }
+.mode-category-switch button[aria-pressed="true"] { font-weight: 700; }
 .mode-category-separator {
-  align-self: stretch;
-  margin: 3px 0;
+  align-self: center;
+  height: 14px;
   border-left: 1px solid var(--ink);
 }
 

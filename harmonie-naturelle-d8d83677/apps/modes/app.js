@@ -1360,6 +1360,20 @@ const MELODIC_MODE_PRESETS = (() => {
     }));
 })();
 const MELODIC_MODE_BY_ID = new Map(MELODIC_MODE_PRESETS.map((mode) => [mode.id, mode]));
+// Lot v151 : les 45 tétracordes du réservoir, pour le type Tétracordes en mélodique; chacun avec ses places dans les
+// modes mélodiques (sur la tonique, degré 1; sur la quinte, degré 5).
+const MELODIC_TETRACHORD_CATALOG = globalThis.HN_MODE_TETRACHORDS.reservoir.map((entry) => ({
+  code: entry.code,
+  family: entry.family,
+  ratios: entry.ratios,
+  occurrences: MELODIC_MODE_PRESETS.flatMap((mode, modeIndex) => [
+    ...(mode.lower === entry.code ? [{ mode, modeIndex, lowerIndex: 0, lowerRatio: "1/1" }] : []),
+    ...(mode.upper === entry.code ? [{ mode, modeIndex, lowerIndex: 4, lowerRatio: "3/2" }] : []),
+  ]),
+}));
+const MELODIC_TETRACHORD_GROUPS = ["Majeur", "Mineur", "Phrygien", "Phrygien 3", "Phrygien 3 enh."].map((label) => ({
+  label, codes: MELODIC_TETRACHORD_CATALOG.filter((entry) => entry.family === label).map((entry) => entry.code),
+}));
 // Mêmes gammes et même ordre que les modes à vocation harmonique; un nom de base par famille.
 const MELODIC_MODE_GROUPS = MODE_GROUPS.map((group) => ({
   label: group.label,
@@ -5218,15 +5232,20 @@ function exactIntervalName(ratio, lowerIndex, upperIndex) {
 }
 
 function concordantIntervalCatalog() {
-  if (concordantIntervalCatalogCache) return concordantIntervalCatalogCache;
+  // Lot v151 : en mélodique, les intervalles des modes à vocation mélodique (un catalogue par catégorie).
+  const category = modeCategory();
+  if (concordantIntervalCatalogCache?.category === category) return concordantIntervalCatalogCache.entries;
   const entries = new Map();
-  levelFilteredModePresets().forEach((mode) => {
+  const nameCache = new Map();
+  (category === "melodic" ? MELODIC_MODE_PRESETS : levelFilteredModePresets()).forEach((mode) => {
     const { groupIndex, familyIndex, presetIndex } = mode;
     mode.ratios.forEach((lowerRatio, lowerIndex) => {
       mode.ratios.slice(lowerIndex + 1).forEach((upperRatio, offset) => {
         const upperIndex = lowerIndex + offset + 1;
         const ratio = exactIntervalRatio(lowerRatio, upperRatio);
-        const intervalName = ratio ? exactIntervalName(ratio, lowerIndex, upperIndex) : "";
+        const nameKey = `${ratio}|${upperIndex - lowerIndex}`;
+        if (ratio && !nameCache.has(nameKey)) nameCache.set(nameKey, exactIntervalName(ratio, lowerIndex, upperIndex));
+        const intervalName = ratio ? nameCache.get(nameKey) : "";
         if (!ratio || ratio === "1/1" || !intervalName || !isAdmittedIntervalRatio(ratio)) return;
         const proportion = intervalProportion("1/1", ratio);
         const id = `${ratio}@${intervalName}`;
@@ -5256,12 +5275,13 @@ function concordantIntervalCatalog() {
       });
     });
   });
-  concordantIntervalCatalogCache = [...entries.values()].sort((first, second) => (
+  const sorted = [...entries.values()].sort((first, second) => (
     INTERVAL_NAME_ORDER.indexOf(first.intervalName) - INTERVAL_NAME_ORDER.indexOf(second.intervalName)
     || first.cents - second.cents
     || first.ratio.localeCompare(second.ratio)
   ));
-  return concordantIntervalCatalogCache;
+  concordantIntervalCatalogCache = { category, entries: sorted };
+  return sorted;
 }
 
 function concordantModeRatios() {
@@ -5345,13 +5365,15 @@ function intervalContextCandidates(
     return modeTonic
       && familyKey
       && TONIC_RATIO_SET.has(modeTonic)
-      && networkAdmitsModeAtTonic(modeTonic, occurrence.mode)
+      && (occurrence.mode.melodic
+        ? melodicModeIdsAvailableForTonic(modeTonic).has(occurrence.mode.id)
+        : networkAdmitsModeAtTonic(modeTonic, occurrence.mode))
       ? { ...occurrence, anchorTonic, entry, familyKey, modeTonic }
       : null;
   }).filter(Boolean);
   const simplestByContext = new Map();
   candidates.forEach((candidate) => {
-    const genericModeId = genericModeIdFromPresetId(candidate.mode.id);
+    const genericModeId = candidate.mode.melodic ? candidate.mode.id : genericModeIdFromPresetId(candidate.mode.id);
     const key = [
       genericModeId,
       candidate.modeTonic,
@@ -5410,7 +5432,7 @@ function intervalContextRelativeRatios(context) {
 }
 
 function tetrachordEntryForSelection(code = state.tetrachordSelection) {
-  return TETRACHORD_CATALOG.find((entry) => entry.code === code) ?? null;
+  return activeTetrachordCatalog().find((entry) => entry.code === code) ?? null;
 }
 
 function tetrachordContextCandidates(
@@ -5423,9 +5445,13 @@ function tetrachordContextCandidates(
   const candidates = entry.occurrences.map((occurrence) => {
     const modeTonic = divideAndReduce(anchorTonic, occurrence.lowerRatio);
     const familyKey = TONIC_FAMILY_BY_RATIO.get(modeTonic);
+    // Lot v151 : modes mélodiques, recherche rapide dans les modes possibles sur cette tonique.
+    const admitted = occurrence.mode.melodic && !options
+      ? TONIC_RATIO_SET.has(modeTonic) && melodicModeIdsAvailableForTonic(modeTonic).has(occurrence.mode.id)
+      : networkAdmitsModeAtTonic(modeTonic, occurrence.mode, appliedNetworkConfiguration, options);
     return modeLevelIsActive(occurrence.mode)
       && tonicIsAvailableInNetwork(modeTonic, appliedNetworkConfiguration, options)
-      && networkAdmitsModeAtTonic(modeTonic, occurrence.mode, appliedNetworkConfiguration, options)
+      && admitted
       ? { ...occurrence, entry, anchorTonic, modeTonic, familyKey }
       : null;
   }).filter(Boolean);
@@ -5434,8 +5460,13 @@ function tetrachordContextCandidates(
   // (ex. Maj-21L7 : Éolien L7 sur ♭III, plutôt que Dorien L7sm où il n'est qu'accessoire, sur ♭7).
   const documented = (candidate) => Number((globalThis.HN_MODE_TETRACHORDS?.documentedTetrachordPairs(candidate.mode) ?? [])
     .some((pair) => pair.members.some((member) => member.code === entry.code && member.startIndex === candidate.lowerIndex)));
+  // Lot v151 : en mélodique, d'abord le mode symétrique (le même tétracorde sur I et sur V), puis l'ordre du Traité.
+  const symmetric = (candidate) => Number(Boolean(candidate.mode.melodic && candidate.mode.lower === candidate.mode.upper));
   return candidates.sort((first, second) => (
     (first.mode.level ?? 1) - (second.mode.level ?? 1)
+    || symmetric(second) - symmetric(first)
+    || (first.mode.melodic && second.mode.melodic ? first.lowerIndex - second.lowerIndex
+      || first.mode.melodicOrder - second.mode.melodicOrder : 0)
     || documented(second) - documented(first)
     || positionRank(first.lowerIndex) - positionRank(second.lowerIndex)
     || modeLimitNumber(first.mode) - modeLimitNumber(second.mode)
@@ -5470,7 +5501,7 @@ function tetrachordContextForSelection(
 }
 
 function availableTetrachordEntries(anchorTonic = state.selectedTonic) {
-  return TETRACHORD_CATALOG.filter((entry) => tetrachordContextCandidates(entry.code, anchorTonic).length);
+  return activeTetrachordCatalog().filter((entry) => tetrachordContextCandidates(entry.code, anchorTonic).length);
 }
 
 function defaultTetrachordSelection(anchorTonic = state.selectedTonic) {
@@ -6343,7 +6374,7 @@ function renderModeTable() {
     prepareSimpleTableSection();
     renderTableTitle(
       (target) => {
-        appendColorizedLimitLabel(target, context.entry.code);
+        appendColorizedTetrachordCode(target, context.entry.code);
         target.append(document.createTextNode(" — "));
         appendColorizedModeName(target, context.mode);
       },
@@ -6419,6 +6450,26 @@ function modeCategory() {
   const id = state.selectedModeId;
   if (id && id !== ALL_SELECTION_ID) return String(id).startsWith("m:") ? "melodic" : "harmonic";
   return state.modeCategory === "melodic" ? "melodic" : "harmonic";
+}
+
+function activeTetrachordCatalog() {
+  return modeCategory() === "melodic" ? MELODIC_TETRACHORD_CATALOG : TETRACHORD_CATALOG;
+}
+
+function activeTetrachordGroups() {
+  return modeCategory() === "melodic" ? MELODIC_TETRACHORD_GROUPS : modeTetrachordApi.groups;
+}
+
+const melodicModeIdsAtTonicCache = new WeakMap();
+/** Identifiants des modes mélodiques possibles sur une tonique (recherche rapide). */
+function melodicModeIdsAvailableForTonic(tonic) {
+  let byTonic = melodicModeIdsAtTonicCache.get(appliedNetworkConfiguration);
+  if (!byTonic) {
+    byTonic = new Map();
+    melodicModeIdsAtTonicCache.set(appliedNetworkConfiguration, byTonic);
+  }
+  if (!byTonic.has(tonic)) byTonic.set(tonic, new Set(melodicModesAvailableForTonic(tonic).map((mode) => mode.id)));
+  return byTonic.get(tonic);
 }
 
 function activeModeGroups() {
@@ -12572,11 +12623,14 @@ function persistNetworkDraft() {
   return true;
 }
 
-function commitNetworkDraftAndContinue(afterSave = () => closeNetworkConfigurator()) {
+function commitNetworkDraftAndContinue(afterSave = () => closeNetworkConfigurator(), { confirmed = false } = {}) {
   if (!networkManager.draft || !previewNetworkDraft()) return;
   const continuation = networkCommitAfterSave ?? afterSave;
   const existing = networkManager.presets.find((preset) => preset.id === networkManager.draft.id);
-  if (existing && networkDraftIsDirty()) {
+  // Lot v151 (défaut relevé par Simon, 12 décembre 2026, 21 h 35) : depuis la fenêtre « Modifications non
+  // enregistrées », « Enregistrer (et quitter) » vaut confirmation; plus de seconde question, qui laissait le réseau
+  // non enregistré avec ses cases cochées.
+  if (existing && networkDraftIsDirty() && !confirmed) {
     networkCommitAfterSave = continuation;
     elements.networkUpdateTitle.textContent = `Modifier le réseau « ${existing.name} » ?`;
     elements.networkUpdateDialog.showModal();
@@ -13332,9 +13386,9 @@ function appendColorizedModeName(container, mode, { abbreviated = false } = {}) 
 function appendColorizedModeSpecific(container, mode) {
   if (mode.melodic) {
     container.append(document.createTextNode("("));
-    appendColorizedLimitLabel(container, MELODIC_RESERVOIR_BY_CODE.get(mode.lower)?.shortCode ?? mode.lower);
+    appendColorizedTetrachordCode(container, MELODIC_RESERVOIR_BY_CODE.get(mode.lower)?.shortCode ?? mode.lower);
     container.append(document.createTextNode(" + "));
-    appendColorizedLimitLabel(container, MELODIC_RESERVOIR_BY_CODE.get(mode.upper)?.shortCode ?? mode.upper);
+    appendColorizedTetrachordCode(container, MELODIC_RESERVOIR_BY_CODE.get(mode.upper)?.shortCode ?? mode.upper);
     container.append(document.createTextNode(")"));
     return;
   }
@@ -13492,7 +13546,7 @@ function availableChordVariantIndices(
 function modeMatchingModel(modelLabel, tonic) {
   if (!modelLabel || !tonic) return null;
   const canonicalModel = canonicalModeModelLabel(modelLabel);
-  return modesAvailableForTonic(tonic).find((mode) => (
+  return modesAvailableForTonic(tonic, "harmonic").find((mode) => ( // accords : modes harmoniques (lot v151)
     canonicalModeModelLabel(mode.label) === canonicalModel
   )) ?? null;
 }
@@ -13937,38 +13991,41 @@ function populateChordSelect() {
   updateChordMenuLabel();
 }
 
+// Lot v151 (décision de Simon, 12 décembre 2026, 21 h 41) : partout le code d'abord, puis les deux notes intérieures
+// (« Maj-24L5  9/8 5/4 »; 1/1 et 4/3 sont toujours là); le tableau garde ses quatre notes. Remplace l'écriture du
+// 8 décembre (rapports puis code).
 function tetrachordMenuOptionLabel(entry) {
-  return `${entry.ratios.join(" ")} (${entry.code})`;
+  return `${entry.code} ${entry.ratios.slice(1, 3).join(" ")}`;
 }
 
-function createTetrachordMenuLabel(entry, { includeCode = true } = {}) {
+/** Code d'un tétracorde au code de couleur : le nombre (premier terme) et la limite (« Min-30L11 », « enh-42L7 »). */
+function appendColorizedTetrachordCode(container, code) {
+  const match = String(code).match(/^(.*?)(\d+)(L(?:5|7|11|13))(.*)$/);
+  if (!match) {
+    container.append(document.createTextNode(code));
+    return;
+  }
+  container.append(document.createTextNode(match[1]));
+  const integer = document.createElement("span");
+  integer.textContent = match[2];
+  integer.style.color = colorForInteger(match[2]);
+  container.append(integer);
+  appendColorizedModeLimit(container, `${match[3]}${match[4]}`);
+}
+
+function createTetrachordMenuLabel(entry) {
   const label = document.createElement("span");
   label.className = "tetrachord-menu-label";
+  const code = document.createElement("span");
+  code.className = "tetrachord-menu-code";
+  appendColorizedTetrachordCode(code, entry.code);
   const ratios = document.createElement("span");
   ratios.className = "tetrachord-menu-ratios";
-  entry.ratios.forEach((ratio, index) => {
+  entry.ratios.slice(1, 3).forEach((ratio, index) => {
     if (index) ratios.append(document.createTextNode(" "));
     ratios.append(createColorizedRatio(ratio));
   });
-  label.append(ratios);
-  if (!includeCode) return label;
-  const code = document.createElement("span");
-  code.className = "tetrachord-menu-code";
-  // Le 3 de Phryg3 désigne un degré, pas une limite harmonique.
-  const match = entry.code.match(/^(.*-)(\d+)(L(?:5|7|11|13)(?:sm|m)?)$/);
-  code.append(document.createTextNode("("));
-  if (match) {
-    code.append(document.createTextNode(match[1]));
-    const integer = document.createElement("span");
-    integer.textContent = match[2];
-    integer.style.color = colorForInteger(match[2]);
-    code.append(integer);
-    appendColorizedModeLimit(code, match[3]);
-  } else {
-    code.append(document.createTextNode(entry.code));
-  }
-  code.append(document.createTextNode(")"));
-  label.append(document.createTextNode(" "), code);
+  label.append(code, document.createTextNode(" "), ratios);
   return label;
 }
 
@@ -13976,7 +14033,7 @@ function updateTetrachordMenuLabel() {
   const entry = tetrachordEntryForSelection();
   elements.modeMenuLabel.replaceChildren();
   if (catalogOverviewSelected("tetracordes")) elements.modeMenuLabel.textContent = allSelectionLabel("tetracordes");
-  else if (entry) elements.modeMenuLabel.append(createTetrachordMenuLabel(entry, { includeCode: false }));
+  else if (entry) elements.modeMenuLabel.append(createTetrachordMenuLabel(entry));
   else elements.modeMenuLabel.textContent = "Tétracordes";
   elements.modeMenuButton.setAttribute("aria-label", catalogOverviewSelected("tetracordes")
     ? "Afficher toutes les hauteurs utilisées par les tétracordes"
@@ -14003,13 +14060,13 @@ function populateTetrachordSelect() {
     state.tetrachordModeContext = null;
   }
   appendCatalogOverview(primaryMenu);
-  for (const { label, codes } of modeTetrachordApi.groups) {
+  for (const { label, codes } of activeTetrachordGroups()) {
     const nativeGroup = document.createElement("optgroup");
     nativeGroup.label = label;
     const { group, trigger, submenu } = createFanMenuGroup(label);
     trigger.dataset.defaultTetrachordCode = codes.find((code) => available.has(code)) ?? "";
     for (const code of codes) {
-      const entry = TETRACHORD_CATALOG.find((candidate) => candidate.code === code);
+      const entry = activeTetrachordCatalog().find((candidate) => candidate.code === code);
       const option = document.createElement("option");
       option.value = code;
       option.textContent = tetrachordMenuOptionLabel(entry);
@@ -15753,10 +15810,12 @@ function render() {
   const functionView = state.catalog === "accords" && currentChord()
     ? buildChordFunctionAnalysis()
     : null;
-  const intervalFunctionView = state.catalog === "intervalles" && intervalEntryForSelection()
+  // Lot v151 : en mélodique, pas encore de contextes modaux (modulations) pour les intervalles et les tétracordes.
+  const melodicCategory = modeCategory() === "melodic";
+  const intervalFunctionView = state.catalog === "intervalles" && intervalEntryForSelection() && !melodicCategory
     ? buildIntervalFunctionAnalysis()
     : null;
-  const tetrachordFunctionView = state.catalog === "tetracordes"
+  const tetrachordFunctionView = state.catalog === "tetracordes" && !melodicCategory
     ? buildTetrachordFunctionAnalysis()
     : null;
   recordNavigationState();
@@ -17923,13 +17982,14 @@ function renderTetrachordFunctionList(analysis) {
 }
 
 function renderModulationControls(modulationView, functionView = null, intervalFunctionView = null, tetrachordFunctionView = null) {
-  const hasSelectedInterval = state.catalog === "intervalles" && Boolean(intervalEntryForSelection());
+  const melodicCategory = modeCategory() === "melodic"; // lot v151
+  const hasSelectedInterval = state.catalog === "intervalles" && Boolean(intervalEntryForSelection()) && !melodicCategory;
   const hasSelectedMode = state.catalog === "modes"
     && Boolean(state.selectedModeId)
     && state.selectedModeId !== ALL_SELECTION_ID
     && !String(state.selectedModeId).startsWith("m:"); // lot v150 : pas encore de modulations en mélodique
   const hasSelectedChord = state.catalog === "accords" && Boolean(currentChord());
-  const hasSelectedTetrachord = state.catalog === "tetracordes" && Boolean(tetrachordEntryForSelection());
+  const hasSelectedTetrachord = state.catalog === "tetracordes" && Boolean(tetrachordEntryForSelection()) && !melodicCategory;
   const hasAnalysis = hasSelectedInterval || hasSelectedMode || hasSelectedChord || hasSelectedTetrachord;
   if (!hasAnalysis && modulationColumnWindow.expanded) {
     setModulationExpanded(false, { restoreFocus: false });
@@ -18046,7 +18106,7 @@ function enterTetrachordView() {
   const context = state.catalog === "accords" ? currentChordContextMode()
     : interval ? { mode: interval.mode, tonic: interval.modeTonic }
       : { mode: selectedModeById(), tonic: state.selectedTonic };
-  const existing = TETRACHORD_CATALOG.flatMap((entry) => tetrachordContextCandidates(entry.code))
+  const existing = activeTetrachordCatalog().flatMap((entry) => tetrachordContextCandidates(entry.code))
     .find((candidate) => candidate.mode.id === context?.mode?.id && candidate.modeTonic === context?.tonic);
   const code = existing?.entry.code ?? defaultTetrachordSelection();
   if (code) {
@@ -19141,7 +19201,7 @@ elements.networkUnsavedSave.addEventListener("click", () => {
   const action = networkPendingAction;
   networkPendingAction = null;
   elements.networkUnsavedDialog.close();
-  commitNetworkDraftAndContinue(action ?? (() => closeNetworkConfigurator()));
+  commitNetworkDraftAndContinue(action ?? (() => closeNetworkConfigurator()), { confirmed: true });
 });
 elements.networkUnsavedDialog.addEventListener("cancel", (event) => {
   event.preventDefault();
@@ -29456,7 +29516,7 @@ document.addEventListener("keydown", (event) => {
   closeModeFilterDialog();
 }, true);
 // ---------- Lot v150 (étapes 3 et 4, go de Simon, 12 décembre 2026, 19 h 39) : modes à vocation mélodique ----------
-// Interrupteur H | M au centre des flèches du menu des modes (idée de Simon, 19 h 39). En M, le menu, les limites et la
+// Interrupteur Harm. | Mél. (lot v151 : sous les flèches, à droite des limites, dans tous les types). En M, le menu, les limites et la
 // Liste montrent les 16 noms de base; une limite donne le premier mode de l'ordre de présentation du Traité qui existe
 // dans le réseau (le premier choix). La section Variations et rotations devient Tétracordes : « Sur I » et « Sur V » ne
 // proposent que les tétracordes qui gardent le même mode (même famille, donc même nom de base, même tonique : comme des
@@ -29511,18 +29571,9 @@ function melodicTetrachordCandidates(mode, side, tonic = state.selectedTonic) {
   ));
 }
 
-/** Code d'un tétracorde au code de couleur, suivi de ses deux notes intérieures (« Min-30L11  11/10 6/5 »). */
+/** Un tétracorde comme dans tous les menus : le code puis les deux notes intérieures (lot v151). */
 function appendMelodicTetrachordFace(target, entry) {
-  const code = document.createElement("span");
-  code.className = "melodic-tetrachord-code";
-  appendColorizedLimitLabel(code, entry.code);
-  const ratios = document.createElement("span");
-  ratios.className = "melodic-tetrachord-ratios";
-  entry.ratios.slice(1, 3).forEach((ratio, index) => {
-    if (index) ratios.append(document.createTextNode(" "));
-    ratios.append(createColorizedRatio(ratio));
-  });
-  target.append(code, ratios);
+  target.append(createTetrachordMenuLabel(entry));
 }
 
 function renderMelodicTetrachordSelector(mode) {
@@ -29631,14 +29682,29 @@ function setModeCategory(category) {
   discardModulationPreview();
   clearIntervalTransitionContexts();
   closeAllMenus();
-  populateModeSelect();
+  // Lot v151 : l'interrupteur vaut aussi pour Intervalles et Tétracordes (Accords : la même liste pour l'instant).
+  if (state.catalog === "tetracordes") {
+    state.tetrachordModeContext = null;
+    state.tetrachordFunctionPreview = null;
+    if (state.tetrachordSelection !== ALL_SELECTION_ID && !tetrachordContextCandidates(state.tetrachordSelection).length) {
+      state.tetrachordSelection = defaultTetrachordSelection();
+    }
+  }
+  if (state.catalog === "intervalles") {
+    state.intervalFunctionPreview = null;
+    if (state.intervalSelection !== ALL_SELECTION_ID && !intervalContextForSelection(state.intervalSelection)) {
+      state.intervalSelection = defaultIntervalSelection(state.selectedTonic);
+    }
+  }
+  populateSelectionMenu();
   render();
 }
 
 function renderModeCategorySwitch() {
   const control = document.querySelector("#mode-category-switch");
   if (!control?.querySelectorAll) return;
-  control.hidden = state.catalog !== "modes" || !state.selectedTonic;
+  // Lot v151 : dans tous les types (Simon, 21 h 43 : sinon il faut changer de type pour rebasculer).
+  control.hidden = !state.selectedTonic;
   const category = modeCategory();
   control.querySelectorAll("[data-mode-category]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.modeCategory === category));

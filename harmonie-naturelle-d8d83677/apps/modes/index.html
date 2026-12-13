@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=f2d1d978" />
+    <link rel="stylesheet" href="./styles.css?v=3818144a" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -446,12 +446,13 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                   <button type="button" data-selection-step="up" aria-label="Élément précédent" title="Élément précédent" disabled><span aria-hidden="true">▲</span></button>
                   <button type="button" data-selection-step="down" aria-label="Élément suivant" title="Élément suivant" disabled><span aria-hidden="true">▼</span></button>
                   <button type="button" data-selection-step="right" aria-label="Catégorie suivante" title="Catégorie suivante" disabled><span aria-hidden="true">▶</span></button>
-                  <div class="mode-category-switch" id="mode-category-switch" role="group" aria-label="Catégorie des modes" hidden>
-                    <button type="button" data-mode-category="harmonic" aria-pressed="true" title="Modes à vocation harmonique">H</button><span class="mode-category-separator" aria-hidden="true"></span><button type="button" data-mode-category="melodic" aria-pressed="false" title="Modes à vocation mélodique">M</button>
-                  </div>
                 </div>
               </div>
               <div class="mode-variant-selector" id="mode-variant-selector" role="group" aria-label="Limite harmonique"></div>
+              <!-- Lot v151 (Simon, 12 décembre 2026, 21 h 30 à 21 h 43) : sous les flèches, à droite des limites, dans tous les types. -->
+              <div class="mode-category-switch" id="mode-category-switch" role="group" aria-label="Vocation harmonique ou mélodique" hidden>
+                <button type="button" data-mode-category="harmonic" aria-pressed="true" title="Vocation harmonique">Harm.</button><span class="mode-category-separator" aria-hidden="true"></span><button type="button" data-mode-category="melodic" aria-pressed="false" title="Vocation mélodique">Mél.</button>
+              </div>
             </div>
 
             <!-- Variations et rotations (Simon, 7 décembre 2026, maquette) : section repliable sous les limites. -->
@@ -1371,6 +1372,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=f25bfa39" defer></script>
+    <script src="./app.js?v=3d46e3a4" defer></script>
   </body>
 </html>
