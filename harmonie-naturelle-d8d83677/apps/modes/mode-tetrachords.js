@@ -143,6 +143,11 @@ function matchingTetrachordStarts(ratios, tetrachordName) {
 }
 
 function documentedTetrachordPairs(mode) {
+  // Lot v150 : mode à vocation mélodique, ses deux tétracordes sur la tonique et sur la quinte.
+  if (mode?.melodic) {
+    return [{ sourceIndex: 0, starts: [0, 4],
+      members: [{ code: mode.lower, startIndex: 0 }, { code: mode.upper, startIndex: 4 }] }];
+  }
   // Table du Traité (260903) pour les 49 modes d'origine, sous leur ancien nom au besoin; sinon les constructions
   // du catalogue des 432 modes (refonte du 6 décembre 2026).
   const constructions = MODE_TETRACHORD_CONSTRUCTIONS[mode.label]

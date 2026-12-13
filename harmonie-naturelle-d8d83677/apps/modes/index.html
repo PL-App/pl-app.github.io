@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=a3238279" />
+    <link rel="stylesheet" href="./styles.css?v=f2d1d978" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -446,6 +446,9 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                   <button type="button" data-selection-step="up" aria-label="Élément précédent" title="Élément précédent" disabled><span aria-hidden="true">▲</span></button>
                   <button type="button" data-selection-step="down" aria-label="Élément suivant" title="Élément suivant" disabled><span aria-hidden="true">▼</span></button>
                   <button type="button" data-selection-step="right" aria-label="Catégorie suivante" title="Catégorie suivante" disabled><span aria-hidden="true">▶</span></button>
+                  <div class="mode-category-switch" id="mode-category-switch" role="group" aria-label="Catégorie des modes" hidden>
+                    <button type="button" data-mode-category="harmonic" aria-pressed="true" title="Modes à vocation harmonique">H</button><span class="mode-category-separator" aria-hidden="true"></span><button type="button" data-mode-category="melodic" aria-pressed="false" title="Modes à vocation mélodique">M</button>
+                  </div>
                 </div>
               </div>
               <div class="mode-variant-selector" id="mode-variant-selector" role="group" aria-label="Limite harmonique"></div>
@@ -458,6 +461,24 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
               </div>
               <div class="mode-details-body" id="mode-details-body">
                 <div class="mode-variation-selector" id="mode-variation-selector" role="group" aria-label="Variations du mode" hidden></div>
+                <!-- Lot v150 : mode à vocation mélodique, ses deux tétracordes (même famille : même nom de base). -->
+                <section class="melodic-tetrachord-control" id="melodic-tetrachord-control" hidden aria-label="Tétracordes du mode">
+                  <button type="button" class="melodic-harmonic-name" id="melodic-harmonic-name" hidden></button>
+                  <div class="melodic-tetrachord-row">
+                    <span class="melodic-tetrachord-place">Sur I</span>
+                    <div class="melodic-tetrachord-choice">
+                      <button type="button" class="melodic-tetrachord-button" id="melodic-lower-button" data-melodic-side="lower" aria-haspopup="listbox" aria-expanded="false" aria-controls="melodic-lower-menu"></button>
+                      <div class="melodic-tetrachord-menu" id="melodic-lower-menu" role="listbox" hidden></div>
+                    </div>
+                  </div>
+                  <div class="melodic-tetrachord-row">
+                    <span class="melodic-tetrachord-place">Sur V</span>
+                    <div class="melodic-tetrachord-choice">
+                      <button type="button" class="melodic-tetrachord-button" id="melodic-upper-button" data-melodic-side="upper" aria-haspopup="listbox" aria-expanded="false" aria-controls="melodic-upper-menu"></button>
+                      <div class="melodic-tetrachord-menu" id="melodic-upper-menu" role="listbox" hidden></div>
+                    </div>
+                  </div>
+                </section>
                 <section class="mode-rotation-control" id="mode-rotation-control" hidden aria-label="Rotations exactes">
                   <div class="mode-rotation-details" id="mode-rotation-details" aria-live="polite"></div>
                 </section>
@@ -1349,7 +1370,7 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="../accords/chords-data.js?v=8854e689" defer></script>
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
-    <script src="./mode-tetrachords.js?v=65c42fb2" defer></script>
-    <script src="./app.js?v=42e03b2f" defer></script>
+    <script src="./mode-tetrachords.js?v=240e698b" defer></script>
+    <script src="./app.js?v=f25bfa39" defer></script>
   </body>
 </html>

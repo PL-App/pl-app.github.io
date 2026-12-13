@@ -2863,6 +2863,13 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 /* Lot v149 : une seule grille par onglet; chaque section (Niveau 1 à 4, Tonique, Quinte) commence par un trait
    horizontal, son nom à gauche avec sa case; fins pointillés verticaux entre les colonnes de limites. */
 .network-function-columns { row-gap: 3px; }
+/* Lot v150 : colonnes de même largeur jusqu'à la marge droite; les bandes de section restent hors des colonnes. */
+.network-function-columns[data-tab] {
+  width: auto;
+  max-width: none;
+  column-gap: 12px;
+  margin-right: 10px;
+}
 .network-function-section {
   display: flex;
   align-items: center;
@@ -2877,12 +2884,11 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 }
 .network-function-column-rule {
   justify-self: start;
-  margin-left: -7px;
+  margin-left: -6px;
   width: 0;
   border-left: 1px dotted var(--line);
   pointer-events: none;
 }
-.network-function-columns[data-columns="5"] .network-function-column-rule { margin-left: -6px; }
 .network-function-global-separator {
   align-self: stretch;
   margin: 3px 0;
@@ -8203,3 +8209,108 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .tonic-active-box .tonic-active-label, .tonic-active-box .tonic-active-label * { color: #fff !important; fill: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
 .tonic-active-point { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; }
 .tonic-active-point.is-star { width: auto; height: auto; margin: 0; background: none; color: #fff; font-size: 10px; line-height: 1; transform: translate(-50%, -50%); }
+
+/* Lot v150 : interrupteur H | M au centre des flèches du menu des modes (idée de Simon, 12 décembre 2026, 19 h 39). */
+.selection-navigation { grid-template-columns: 20px auto 20px; }
+.selection-navigation .mode-category-switch {
+  grid-area: 2 / 2;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin: 0 2px;
+  font-size: var(--fs-1);
+}
+.selection-navigation .mode-category-switch[hidden] { display: none; }
+.selection-navigation .mode-category-switch button {
+  padding: 0 2px;
+  font-family: inherit;
+  font-size: var(--fs-2);
+  line-height: 18px;
+  color: var(--ink);
+  font-weight: 400;
+}
+.selection-navigation .mode-category-switch button[aria-pressed="true"] { font-weight: 700; }
+.mode-category-separator {
+  align-self: stretch;
+  margin: 3px 0;
+  border-left: 1px solid var(--ink);
+}
+
+/* Lot v150 : section Tétracordes d'un mode à vocation mélodique (Sur I, Sur V). */
+.melodic-tetrachord-control { display: grid; gap: 6px; padding: 4px 0 6px; }
+.melodic-tetrachord-control[hidden] { display: none; }
+.melodic-harmonic-name {
+  justify-self: start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-2);
+  cursor: pointer;
+}
+.melodic-harmonic-name[hidden] { display: none; }
+.melodic-tetrachord-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 6px; }
+.melodic-tetrachord-place { font-size: var(--fs-2); color: var(--ink); }
+.melodic-tetrachord-choice { position: relative; min-width: 0; }
+.melodic-tetrachord-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-2);
+  text-align: left;
+  cursor: pointer;
+}
+.melodic-tetrachord-button:disabled { cursor: default; }
+.melodic-tetrachord-button .menu-caret { margin-left: auto; }
+.melodic-tetrachord-button:disabled .menu-caret { visibility: hidden; }
+.melodic-tetrachord-code { white-space: nowrap; }
+.melodic-tetrachord-ratios { white-space: nowrap; }
+.melodic-tetrachord-menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 2px);
+  left: 0;
+  min-width: 100%;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+.melodic-tetrachord-menu[hidden] { display: none; }
+.melodic-tetrachord-menu-title {
+  margin-top: 4px;
+  padding: 4px 10px 2px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-1);
+  color: var(--ink);
+}
+.melodic-tetrachord-option {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 10px 4px 8px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-2);
+  text-align: left;
+  cursor: pointer;
+}
+.melodic-tetrachord-option:hover { background: var(--paper); }
+.melodic-tetrachord-option[aria-selected="true"] { border-left-color: var(--ink); font-weight: 600; }
+.mode-model.is-melodic .mode-chord-function-row,
+.mode-model.is-melodic .mode-chord-name-row { display: none; }
