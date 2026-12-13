@@ -1318,6 +1318,10 @@ const MELODIC_ONLY_FUNCTION_RATIOS = [...new Set(MELODIC_MODE_CATALOG.modes.flat
   .filter((ratio) => !MODAL_FUNCTION_RATIOS.includes(ratio))
   .sort((first, second) => ratioCents(first) - ratioCents(second));
 MELODIC_ONLY_FUNCTION_RATIOS.forEach((ratio) => MODAL_FUNCTION_LEVELS.set(ratio, MELODIC_FUNCTION_LEVEL));
+// Lot v149 : toutes les notes des modes à vocation mélodique (53), communes ou non avec la catégorie 1 (onglet Mélodique).
+const MELODIC_FUNCTION_RATIOS = [...new Set(MELODIC_MODE_CATALOG.modes.flatMap((mode) => mode.ratios.slice(1, 7)))]
+  .filter((ratio) => !FIXED_MODAL_FUNCTION_RATIOS.includes(ratio))
+  .sort((first, second) => ratioCents(first) - ratioCents(second));
 const OPTIONAL_MODAL_FUNCTION_RATIOS = [...MODAL_FUNCTION_RATIOS, ...MELODIC_ONLY_FUNCTION_RATIOS]
   .filter((ratio) => !FIXED_MODAL_FUNCTION_RATIOS.includes(ratio))
   .sort((first, second) => ratioCents(first) - ratioCents(second));
@@ -8653,18 +8657,36 @@ function traiteLevelDescription(level) {
 const MODAL_FUNCTION_LEVEL_DEFINITIONS = new Map([1, 2, 3, 4].map((level) => (
   [level, `Niveau ${level} : ${traiteLevelDescription(level)}`]
 )));
-// Onglet Mélodique (lot v148) : notes qui ne servent qu'aux modes à vocation mélodique. Définition du Traité 261211
-// (Catégories de modes), mot pour mot.
-MODAL_FUNCTION_LEVEL_DEFINITIONS.set(MELODIC_FUNCTION_LEVEL, "Mélodique : notes des modes à vocation mélodique seulement.\n\n"
+// Lot v149 (go de Simon, 12 décembre 2026, 18 h 16) : deux onglets par famille, Harmonique et Mélodique (les deux
+// catégories du Traité 261211, au même rang). Chaque onglet est une seule grille qui défile : colonnes par limite
+// (3, 5, 7, 11, 13), les mêmes du haut en bas; sections séparées par un trait (Harmonique : Niveau 1 à 4; Mélodique :
+// Tonique, sous 4/3, et Quinte, au-dessus de 3/2). Une note commune aux deux catégories est la même case aux deux
+// endroits (une seule liste de fonctions par famille). Les niveaux ne se mélangent pas (lot v130, 8 décembre).
+MODAL_FUNCTION_LEVEL_DEFINITIONS.set(MELODIC_FUNCTION_LEVEL, "Mélodique : notes des modes à vocation mélodique.\n\n"
   + "Modes à vocation mélodique : deux tétracordes du réservoir, l’un sur la tonique, l’autre sur la quinte. Aucun critère "
   + "des modes à vocation harmonique : ni niveau, ni variation, ni chiffrage d’accords.");
-const NETWORK_FUNCTION_TABS = [...MODE_LEVELS, MELODIC_FUNCTION_LEVEL];
-const networkFunctionTabName = (level) => (level === MELODIC_FUNCTION_LEVEL ? "Mélodique" : `Niveau ${level}`);
+const HARMONIC_FUNCTION_RATIOS = OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => MODAL_FUNCTION_RATIOS.includes(ratio));
+const NETWORK_FUNCTION_TABS = [
+  { id: "harmonic", label: "Harmonique", sections: MODE_LEVELS.map((level) => ({
+    id: String(level), label: `Niveau ${level}`, title: MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level),
+    ratios: HARMONIC_FUNCTION_RATIOS.filter((ratio) => MODAL_FUNCTION_LEVELS.get(ratio) === level),
+  })) },
+  { id: "melodic", label: "Mélodique", title: MODAL_FUNCTION_LEVEL_DEFINITIONS.get(MELODIC_FUNCTION_LEVEL), sections: [
+    { id: "tonic", label: "Tonique", title: "Notes du tétracorde sur la tonique (sous 4/3).",
+      ratios: MELODIC_FUNCTION_RATIOS.filter((ratio) => ratioCents(ratio) < ratioCents("4/3")) },
+    { id: "fifth", label: "Quinte", title: "Notes du tétracorde sur la quinte (au-dessus de 3/2).",
+      ratios: MELODIC_FUNCTION_RATIOS.filter((ratio) => ratioCents(ratio) > ratioCents("3/2")) },
+  ] },
+];
+const networkFunctionTab = (id) => NETWORK_FUNCTION_TABS.find((tab) => tab.id === id) ?? NETWORK_FUNCTION_TABS[0];
+const networkFunctionTabRatios = (id) => networkFunctionTab(id).sections.flatMap((section) => section.ratios);
 
-/** Fonctions d'un niveau, par hauteur. */
+/** Fonctions d'un niveau (1 à 4, catégorie 1), ou toutes celles des modes mélodiques (5), par hauteur. */
 function modalFunctionsOfLevel(level) {
-  return OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => (MODAL_FUNCTION_LEVELS.get(ratio) ?? 4) === level)
-    .sort((first, second) => ratioCents(first) - ratioCents(second));
+  const ratios = level === MELODIC_FUNCTION_LEVEL
+    ? MELODIC_FUNCTION_RATIOS
+    : HARMONIC_FUNCTION_RATIOS.filter((ratio) => MODAL_FUNCTION_LEVELS.get(ratio) === level);
+  return [...ratios].sort((first, second) => ratioCents(first) - ratioCents(second));
 }
 
 function setNetworkCheckState(checkbox, selectedCount, total) {
@@ -8672,47 +8694,74 @@ function setNetworkCheckState(checkbox, selectedCount, total) {
   checkbox.indeterminate = selectedCount > 0 && selectedCount < total;
 }
 
-// Un seul niveau affiché à la fois (Simon, 8 décembre 2026, 10 h 22 : « confusion totale » quand les niveaux se
-// mélangeaient). Le niveau choisi vaut pour toutes les familles et reste le même pendant la session.
-let networkFunctionActiveLevel = 1;
+// Onglet affiché : le même pour toutes les familles, pendant la session.
+let networkFunctionActiveTab = "harmonic";
 
-/** Fonctions d'une limite au niveau affiché (Tout / Rien de la famille et case de colonne ne touchent qu'elles). */
+/** Fonctions d'une limite dans l'onglet affiché (case de colonne). */
 function shownFunctionsOfLimit(limit) {
-  return modalFunctionsOfLevel(networkFunctionActiveLevel).filter((ratio) => modalFunctionLimit(ratio) === limit);
+  return networkFunctionTabRatios(networkFunctionActiveTab).filter((ratio) => modalFunctionLimit(ratio) === limit);
 }
 
-// Cases Niveau 1 à 4 de la bande Fonctions modales : elles valent pour toutes les familles actives.
+/** Fonctions d'une section de l'onglet affiché (case d'un niveau, de Tonique ou de Quinte). */
+function shownFunctionsOfSection(sectionId) {
+  return networkFunctionTab(networkFunctionActiveTab).sections.find((section) => section.id === sectionId)?.ratios ?? [];
+}
+
+// Cases de la bande Fonctions modales, pour toutes les familles actives : « 1 2 3 4 | Mél. » (Harmonique, niveaux 1 à 4,
+// puis Mélodique; « Harmonique » et « Mélodique » au long ne tiennent pas dans la bande : nom complet au survol).
 function renderNetworkFunctionGlobalLevels(configuration) {
   const levels = document.createElement("div");
   levels.className = "network-function-global-levels";
   levels.setAttribute("role", "group");
   levels.setAttribute("aria-label", "Niveaux des fonctions, toutes les familles");
   const activeFamilies = NETWORK_FAMILY_ORDER.map((key) => configuration.families[key]).filter((family) => family.enabled);
-  NETWORK_FUNCTION_TABS.forEach((level) => {
+  [...MODE_LEVELS, MELODIC_FUNCTION_LEVEL].forEach((level) => {
+    const melodic = level === MELODIC_FUNCTION_LEVEL;
+    if (melodic) {
+      const separator = document.createElement("span");
+      separator.className = "network-function-global-separator";
+      separator.setAttribute("aria-hidden", "true");
+      levels.append(separator);
+    }
     const ratios = modalFunctionsOfLevel(level);
     const label = document.createElement("label");
     label.className = "network-function-global-level";
-    label.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
+    label.title = melodic ? MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level)
+      : `Harmonique, ${MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level)}`;
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.dataset.networkFunctionGlobalLevel = String(level);
-    checkbox.setAttribute("aria-label", `${networkFunctionTabName(level)}, toutes les familles`);
+    checkbox.setAttribute("aria-label", `${melodic ? "Mélodique" : `Niveau ${level}`}, toutes les familles`);
     checkbox.disabled = !activeFamilies.length;
     const total = ratios.length * activeFamilies.length;
     const selected = activeFamilies.reduce((sum, family) => (
       sum + ratios.filter((ratio) => family.functions.includes(ratio)).length), 0);
     setNetworkCheckState(checkbox, selected, total);
-    label.append(checkbox, document.createTextNode(level === MELODIC_FUNCTION_LEVEL ? "M" : String(level)));
+    label.append(checkbox, document.createTextNode(melodic ? "Mél." : String(level)));
     levels.append(label);
   });
   return levels;
 }
 
+function networkFunctionCheckbox(familyConfiguration, ratios, dataset, ariaLabel) {
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.disabled = !familyConfiguration.enabled || !ratios.length;
+  Object.assign(checkbox.dataset, dataset);
+  checkbox.setAttribute("aria-label", ariaLabel);
+  setNetworkCheckState(checkbox, ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
+  return checkbox;
+}
+
 function renderNetworkFunctionConfiguration(configuration) {
   const tree = document.createElement("div");
   tree.className = "network-config-tree";
+  const tab = networkFunctionTab(networkFunctionActiveTab);
+  const tabRatios = networkFunctionTabRatios(tab.id);
+  const limits = [3, ...NETWORK_FUNCTION_LIMITS].filter((limit) => tabRatios.some((ratio) => modalFunctionLimit(ratio) === limit));
   NETWORK_FAMILY_ORDER.forEach((familyKey) => {
     const familyConfiguration = configuration.families[familyKey];
+    const familyName = FAMILY_DEFINITIONS[familyKey].shortLabel;
     const title = document.createElement("span");
     appendTonicFamilyLabel(title, familyKey);
     const details = networkDetails(`functions:${familyKey}`, title);
@@ -8725,64 +8774,87 @@ function renderNetworkFunctionConfiguration(configuration) {
       button.dataset.networkBulkAction = button.textContent === "Tout" ? "all" : "none";
       button.disabled = !familyConfiguration.enabled;
     });
-    // Onglets Niveau 1 à 4 : un seul actif, marqué comme les onglets du site; définition du Traité au survol.
-    const levelBar = document.createElement("div");
-    levelBar.className = "network-function-level-tabs";
-    levelBar.setAttribute("role", "tablist");
-    levelBar.setAttribute("aria-label", `Niveaux de la famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
-    NETWORK_FUNCTION_TABS.forEach((level) => {
-      const tab = document.createElement("button");
-      tab.type = "button";
-      tab.className = "network-function-level-tab";
-      tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-selected", String(level === networkFunctionActiveLevel));
-      tab.dataset.networkFunctionLevelTab = String(level);
-      tab.title = MODAL_FUNCTION_LEVEL_DEFINITIONS.get(level);
-      tab.textContent = networkFunctionTabName(level);
-      levelBar.append(tab);
+    const tabBar = document.createElement("div");
+    tabBar.className = "network-function-level-tabs";
+    tabBar.setAttribute("role", "tablist");
+    tabBar.setAttribute("aria-label", `Catégories de la famille ${familyName}`);
+    NETWORK_FUNCTION_TABS.forEach((candidate) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "network-function-level-tab";
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", String(candidate.id === tab.id));
+      button.dataset.networkFunctionTab = candidate.id;
+      if (candidate.title) button.title = candidate.title;
+      button.textContent = candidate.label;
+      tabBar.append(button);
     });
-    // Colonnes par limite, avec seulement les notes du niveau affiché (par hauteur). Une colonne sans note n'apparaît
-    // pas (lot v148 : aux niveaux 3 et 4, plus de note de limite 11 ni 13 depuis le Traité 261211).
-    const levelRatios = modalFunctionsOfLevel(networkFunctionActiveLevel);
-    const limits = [3, ...NETWORK_FUNCTION_LIMITS].filter((limit) => (
-      levelRatios.some((ratio) => modalFunctionLimit(ratio) === limit)));
-    const columns = document.createElement("div");
-    columns.className = "network-function-columns";
-    columns.dataset.columns = String(limits.length);
-    columns.setAttribute("role", "tabpanel");
-    columns.setAttribute("aria-label", `${networkFunctionTabName(networkFunctionActiveLevel)}, famille ${FAMILY_DEFINITIONS[familyKey].shortLabel}`);
-    limits.forEach((limit) => {
-      const column = document.createElement("section");
-      column.className = "network-function-column";
-      column.dataset.limit = String(limit);
-      const ratios = shownFunctionsOfLimit(limit);
+    // Une seule grille : en-têtes des limites, puis chaque section (trait, nom à gauche, case), puis ses rangées.
+    const grid = document.createElement("div");
+    grid.className = "network-function-columns";
+    grid.dataset.columns = String(limits.length);
+    grid.dataset.tab = tab.id;
+    grid.setAttribute("role", "tabpanel");
+    grid.setAttribute("aria-label", `${tab.label}, famille ${familyName}`);
+    grid.style.gridTemplateColumns = `repeat(${limits.length}, max-content)`;
+    let row = 1;
+    limits.forEach((limit, index) => {
       const heading = document.createElement("label");
       heading.className = "network-function-column-heading";
-      const limitCheck = document.createElement("input");
-      limitCheck.type = "checkbox";
-      limitCheck.dataset.networkFunctionLimit = String(limit);
-      limitCheck.dataset.networkFunctionFamily = familyKey;
-      limitCheck.disabled = !familyConfiguration.enabled || !ratios.length;
-      limitCheck.setAttribute("aria-label", `Fonctions de limite ${limit}, ${networkFunctionTabName(networkFunctionActiveLevel).toLowerCase()}`);
-      setNetworkCheckState(limitCheck,
-        ratios.filter((ratio) => familyConfiguration.functions.includes(ratio)).length, ratios.length);
-      heading.append(limitCheck, document.createTextNode(String(limit)));
-      column.append(heading);
-      ratios.forEach((ratio) => {
-        const label = document.createElement("label");
-        label.className = "network-function-choice";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = familyConfiguration.functions.includes(ratio);
-        checkbox.disabled = !familyConfiguration.enabled;
-        checkbox.dataset.networkFamilyFunction = familyKey;
-        checkbox.dataset.networkFunctionRatio = ratio;
-        label.append(checkbox, createColorizedRatio(ratio));
-        column.append(label);
-      });
-      columns.append(column);
+      heading.dataset.limit = String(limit);
+      heading.style.gridColumn = String(index + 1);
+      heading.style.gridRow = String(row);
+      heading.append(networkFunctionCheckbox(familyConfiguration, shownFunctionsOfLimit(limit), {
+        networkFunctionLimit: String(limit), networkFunctionFamily: familyKey,
+      }, `Fonctions de limite ${limit}, ${tab.label.toLowerCase()}`), document.createTextNode(String(limit)));
+      grid.append(heading);
     });
-    details.append(localActions, levelBar, columns);
+    row += 1;
+    const firstRow = row;
+    tab.sections.forEach((section) => {
+      const sectionLabel = document.createElement("label");
+      sectionLabel.className = "network-function-section";
+      sectionLabel.dataset.section = section.id;
+      sectionLabel.style.gridColumn = "1 / -1";
+      sectionLabel.style.gridRow = String(row);
+      sectionLabel.title = section.title ?? "";
+      sectionLabel.append(networkFunctionCheckbox(familyConfiguration, section.ratios, {
+        networkFunctionSection: section.id, networkFunctionFamily: familyKey,
+      }, `${section.label}, famille ${familyName}`), document.createTextNode(section.label));
+      grid.append(sectionLabel);
+      row += 1;
+      let height = 0;
+      limits.forEach((limit, index) => {
+        section.ratios.filter((ratio) => modalFunctionLimit(ratio) === limit).forEach((ratio, offset) => {
+          const label = document.createElement("label");
+          label.className = "network-function-choice";
+          label.dataset.limit = String(limit);
+          label.dataset.section = section.id;
+          label.style.gridColumn = String(index + 1);
+          label.style.gridRow = String(row + offset);
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = familyConfiguration.functions.includes(ratio);
+          checkbox.disabled = !familyConfiguration.enabled;
+          checkbox.dataset.networkFamilyFunction = familyKey;
+          checkbox.dataset.networkFunctionRatio = ratio;
+          label.append(checkbox, createColorizedRatio(ratio));
+          grid.append(label);
+          height = Math.max(height, offset + 1);
+        });
+      });
+      row += height;
+    });
+    // Fins pointillés verticaux entre les colonnes, sur toute la hauteur des sections.
+    limits.slice(1).forEach((limit, index) => {
+      const rule = document.createElement("span");
+      rule.className = "network-function-column-rule";
+      rule.setAttribute("aria-hidden", "true");
+      rule.style.gridColumn = String(index + 2);
+      rule.style.gridRow = `${firstRow} / ${row}`;
+      grid.append(rule);
+    });
+    details.append(localActions, tabBar, grid);
     tree.append(details);
   });
   const bulk = networkBulkActions("functions");
@@ -19267,6 +19339,12 @@ elements.networkFunctionBulk.addEventListener("click", (event) => {
   previewNetworkDraft();
 });
 
+function setFamilyFunctions(family, ratios, selected) {
+  family.functions = selected
+    ? OPTIONAL_MODAL_FUNCTION_RATIOS.filter((ratio) => ratios.includes(ratio) || family.functions.includes(ratio))
+    : family.functions.filter((ratio) => !ratios.includes(ratio));
+}
+
 function setFamilyLevelFunctions(family, level, selected) {
   const ratios = modalFunctionsOfLevel(level);
   family.functions = selected
@@ -19289,7 +19367,17 @@ elements.networkFunctionBulk.addEventListener("change", (event) => {
 
 elements.networkFunctionConfig.addEventListener("change", (event) => {
   if (!networkManager.draft) return;
-  // Case d'une colonne (limite) : les notes de cette limite au niveau affiché (Simon, 8 décembre 2026).
+  // Lot v149 : case d'une section (Niveau 1 à 4, Tonique, Quinte) de l'onglet affiché.
+  const sectionCheck = event.target.dataset?.networkFunctionSection
+    && event.target.dataset?.networkFunctionFamily ? event.target : null;
+  if (sectionCheck) {
+    rememberNetworkDraftChange();
+    setFamilyFunctions(networkManager.draft.families[sectionCheck.dataset.networkFunctionFamily],
+      shownFunctionsOfSection(sectionCheck.dataset.networkFunctionSection), sectionCheck.checked);
+    previewNetworkDraft();
+    return;
+  }
+  // Case d'une colonne (limite) : les notes de cette limite dans l'onglet affiché, toutes sections (lot v149).
   const limitCheck = event.target.dataset?.networkFunctionLimit
     && event.target.dataset?.networkFunctionFamily ? event.target : null;
   if (limitCheck) {
@@ -19317,21 +19405,21 @@ elements.networkFunctionConfig.addEventListener("change", (event) => {
 });
 
 elements.networkFunctionConfig.addEventListener("click", (event) => {
-  // Onglet « Niveau n » : affiche ce niveau dans toutes les familles; ne change pas le réseau.
-  const levelTab = event.target.closest("[data-network-function-level-tab]");
-  if (levelTab && networkManager.draft) {
-    networkFunctionActiveLevel = Number(levelTab.dataset.networkFunctionLevelTab);
+  // Onglet Harmonique ou Mélodique : vaut pour toutes les familles; ne change pas le réseau.
+  const tab = event.target.closest("[data-network-function-tab]");
+  if (tab && networkManager.draft) {
+    networkFunctionActiveTab = tab.dataset.networkFunctionTab;
     renderNetworkFunctionConfiguration(networkManager.draft);
     elements.networkFunctionConfig.querySelector(
-      `details[open] [data-network-function-level-tab="${networkFunctionActiveLevel}"]`)?.focus();
+      `details[open] [data-network-function-tab="${networkFunctionActiveTab}"]`)?.focus();
     return;
   }
   const button = event.target.closest("[data-network-function-local-bulk]");
   if (!button || !networkManager.draft) return;
   rememberNetworkDraftChange();
-  // Tout / Rien de la famille : le niveau affiché seulement (Simon, 8 décembre 2026).
-  setFamilyLevelFunctions(networkManager.draft.families[button.dataset.networkFunctionLocalBulk],
-    networkFunctionActiveLevel, button.dataset.networkBulkAction === "all");
+  // Tout / Rien de la famille : l'onglet affiché seulement (lot v149).
+  setFamilyFunctions(networkManager.draft.families[button.dataset.networkFunctionLocalBulk],
+    networkFunctionTabRatios(networkFunctionActiveTab), button.dataset.networkBulkAction === "all");
   previewNetworkDraft();
 });
 

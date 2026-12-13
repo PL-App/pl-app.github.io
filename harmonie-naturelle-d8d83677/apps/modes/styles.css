@@ -2860,6 +2860,35 @@ body[data-page-tab="frettier"] .frettier-view-controls {
   column-gap: 12px;
 }
 
+/* Lot v149 : une seule grille par onglet; chaque section (Niveau 1 à 4, Tonique, Quinte) commence par un trait
+   horizontal, son nom à gauche avec sa case; fins pointillés verticaux entre les colonnes de limites. */
+.network-function-columns { row-gap: 3px; }
+.network-function-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 27px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 1;
+}
+.network-function-column-rule {
+  justify-self: start;
+  margin-left: -7px;
+  width: 0;
+  border-left: 1px dotted var(--line);
+  pointer-events: none;
+}
+.network-function-columns[data-columns="5"] .network-function-column-rule { margin-left: -6px; }
+.network-function-global-separator {
+  align-self: stretch;
+  margin: 3px 0;
+  border-left: 1px solid var(--line);
+}
+
 .network-function-column {
   display: grid;
   align-content: start;
@@ -2881,19 +2910,18 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 }
 
 .network-function-column-heading {
-  margin-bottom: 3px;
   font-weight: 600;
 }
 
-.network-function-column[data-limit="5"] .network-function-column-heading { color: rgb(196, 44, 44); }
-.network-function-column[data-limit="7"] .network-function-column-heading { color: rgb(80, 96, 248); }
-.network-function-column[data-limit="11"] .network-function-column-heading { color: rgb(220, 137, 56); }
-.network-function-column[data-limit="13"] .network-function-column-heading { color: rgb(153, 40, 153); }
+.network-function-column-heading[data-limit="5"] { color: rgb(196, 44, 44); }
+.network-function-column-heading[data-limit="7"] { color: rgb(80, 96, 248); }
+.network-function-column-heading[data-limit="11"] { color: rgb(220, 137, 56); }
+.network-function-column-heading[data-limit="13"] { color: rgb(153, 40, 153); }
 
 .network-function-global-levels {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   margin-right: 6px;
   font-size: var(--fs-1);
   color: var(--ink);
