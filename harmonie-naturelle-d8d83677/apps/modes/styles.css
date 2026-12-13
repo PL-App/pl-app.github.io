@@ -199,6 +199,12 @@ main {
   background: var(--surface);
 }
 
+/* Lot v154 (Simon, 13 décembre 2026, 14 h 23) : au chargement, avant que le code ait choisi l'onglet, la page montrait
+   l'ancienne barre (listes « en coulisse », boutons des autres onglets). Rien n'est montré avant que l'onglet soit choisi. */
+body:not([data-page-tab]) main {
+  visibility: hidden;
+}
+
 body[data-page-tab="analysis"] .modes-view-controls,
 body[data-page-tab="analysis"] .frettier-view-controls,
 body[data-page-tab="analysis"] .tonic-instruction,
@@ -1445,7 +1451,8 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 .selection-kind-switch {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(4, minmax(28px, auto));
+  /* Lot v154 : autant de rangées que de types montrés (trois en Mél., sans Accords). */
+  grid-auto-rows: minmax(28px, auto);
   grid-auto-flow: row;
   width: 100%;
   align-items: stretch;
@@ -8278,8 +8285,30 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
   cursor: pointer;
 }
 .melodic-harmonic-name[hidden] { display: none; }
-.melodic-tetrachord-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 6px; }
-.melodic-tetrachord-place { font-size: var(--fs-2); color: var(--ink); }
+.melodic-tetrachord-rows { position: relative; display: grid; gap: 6px; }
+.melodic-tetrachord-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 4px; }
+.melodic-tetrachord-place { font-size: var(--fs-2); color: var(--ink); text-align: right; }
+/* Lot v154 : permutation des deux tétracordes, à gauche, entre « I : » et « V : ». */
+.melodic-swap-button {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: grid;
+  width: 16px;
+  height: 26px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.melodic-swap-button[hidden] { display: none; }
+.melodic-swap-button:hover:not(:disabled) { background: #eeeae1; }
+.melodic-swap-button:disabled { cursor: default; opacity: 0.35; }
+.melodic-swap-button svg { width: 12px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .melodic-tetrachord-choice { position: relative; min-width: 0; }
 .melodic-tetrachord-button {
   display: flex;
@@ -8425,4 +8454,56 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 }
 .selection-kind-switch > [data-harmonic-view][hidden] {
   display: none;
+}
+/* Lot v154 : colonne centrée (Simon, 13 décembre 2026, 14 h 27) : flèches, degré et note, puis le bloc des modes, sur
+   le même axe; les noms restent alignés à gauche dans le bloc. */
+.melodic-modulation-section[hidden] {
+  display: none;
+}
+.melodic-modulation-heading {
+  text-align: center;
+}
+.melodic-modulation-heading .modulation-tonic-degree {
+  margin-right: 0.3em;
+}
+.melodic-modulation-groups {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.melodic-modulation-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0 0;
+}
+.melodic-modulation-navigation[hidden] {
+  display: none;
+}
+.melodic-modulation-navigation button {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.melodic-modulation-navigation button:hover:not(:disabled),
+.melodic-modulation-navigation button:focus-visible:not(:disabled) {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.melodic-modulation-navigation button:disabled {
+  color: #c9c6bf;
+  cursor: default;
+}
+.melodic-tetrachord-button .tetrachord-menu-label.is-long-tetrachord {
+  font-size: 0.88em;
+}
+.melodic-modulation-navigation .history-arrow-glyph {
+  width: 18px;
+  height: 11px;
 }

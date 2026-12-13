@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=98166030" />
+    <link rel="stylesheet" href="./styles.css?v=06e3e552" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -465,19 +465,24 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                 <!-- Lot v150 : mode à vocation mélodique, ses deux tétracordes (même famille : même nom de base). -->
                 <section class="melodic-tetrachord-control" id="melodic-tetrachord-control" hidden aria-label="Tétracordes du mode">
                   <button type="button" class="melodic-harmonic-name" id="melodic-harmonic-name" hidden></button>
+                  <!-- Lot v154 (Simon, 13 décembre 2026, 14 h 44 et 14 h 51) : « I : » et « V : » (sans « Sur »); bouton
+                       pour permuter les deux tétracordes, entre les deux. -->
+                  <div class="melodic-tetrachord-rows">
+                  <button type="button" class="melodic-swap-button" id="melodic-swap-button" title="Permuter les tétracordes sur I et sur V" aria-label="Permuter les tétracordes sur I et sur V"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 2v15M1 13.5 4 17.5l3-4M10 20V5M7 8.5 10 4.5l3 4" /></svg></button>
                   <div class="melodic-tetrachord-row">
-                    <span class="melodic-tetrachord-place">Sur I</span>
+                    <span class="melodic-tetrachord-place">I :</span>
                     <div class="melodic-tetrachord-choice">
                       <button type="button" class="melodic-tetrachord-button" id="melodic-lower-button" data-melodic-side="lower" aria-haspopup="listbox" aria-expanded="false" aria-controls="melodic-lower-menu"></button>
                       <div class="melodic-tetrachord-menu" id="melodic-lower-menu" role="listbox" hidden></div>
                     </div>
                   </div>
                   <div class="melodic-tetrachord-row">
-                    <span class="melodic-tetrachord-place">Sur V</span>
+                    <span class="melodic-tetrachord-place">V :</span>
                     <div class="melodic-tetrachord-choice">
                       <button type="button" class="melodic-tetrachord-button" id="melodic-upper-button" data-melodic-side="upper" aria-haspopup="listbox" aria-expanded="false" aria-controls="melodic-upper-menu"></button>
                       <div class="melodic-tetrachord-menu" id="melodic-upper-menu" role="listbox" hidden></div>
                     </div>
+                  </div>
                   </div>
                 </section>
                 <section class="mode-rotation-control" id="mode-rotation-control" hidden aria-label="Rotations exactes">
@@ -1372,6 +1377,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=3085fc21" defer></script>
+    <script src="./app.js?v=da422050" defer></script>
   </body>
 </html>

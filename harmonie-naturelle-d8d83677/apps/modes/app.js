@@ -6637,13 +6637,20 @@ function renderModeRotationControl() {
   }
   const descriptions = [];
   relations.forEach((relation) => {
-    const { degree, sourceMode } = relation;
+    const { sourceMode } = relation;
+    // Lot v154 : même règle que les Modulations : degré que prend la tonique actuelle dans la tonalité d'arrivée,
+    // altération par rapport au majeur (« ♭VI : Phrygien 3 »); survol « ♮A devient IV de ♮E ».
+    const rotationTonic = modeRotationSourceTonic(relation);
+    const degree = rotationTonic && state.selectedTonic
+      ? romanDegreeOfNoteInTonic(state.selectedTonic, rotationTonic) || relation.degree
+      : relation.degree;
     const entry = document.createElement("button");
     entry.type = "button";
     entry.className = "mode-rotation-entry";
     entry.dataset.modeId = sourceMode.id;
     const sourceTonic = modeRotationSourceTonic(relation);
     if (sourceTonic) entry.dataset.tonic = sourceTonic;
+    if (rotationTonic && state.selectedTonic) entry.title = degreeMovementTitle(state.selectedTonic, rotationTonic, degree);
     if (!modeLevelIsActive(sourceMode)) {
       entry.classList.add("is-filtered");
       entry.setAttribute("aria-disabled", "true");
@@ -16691,6 +16698,9 @@ function confirmAnalysisPreview() {
 }
 
 function cancelAnalysisPreview() {
+  // Lot v154 (Simon, 13 décembre 2026, 14 h 19) : Annuler, c'est rester sur la sélection initiale; la grande fenêtre
+  // se referme aussi, comme avec Confirmer.
+  if (modulationColumnWindow.expanded) setModulationExpanded(false, { restoreFocus: false });
   stopAllSounds();
   if (state.catalog === "intervalles") {
     const anchor = state.intervalFunctionPreviewAnchor;
@@ -16871,7 +16881,6 @@ function createModulationTonicRow(columns) {
     const generatorLabel = column.fifthDistance === 0
       ? "tonique courante"
       : `${Math.abs(column.fifthDistance)} générateur${Math.abs(column.fifthDistance) > 1 ? "s" : ""} de quinte ${column.fifthDistance < 0 ? "descendant" : "ascendant"}${Math.abs(column.fifthDistance) > 1 ? "s" : ""}`;
-    tonic.title = `${tonicName} — ${generatorLabel}.`;
     tonic.setAttribute("aria-label", `${tonicName}, ${generatorLabel}`);
     // Lot v133 (Simon, 8 décembre 2026) : le degré de cette tonique dans le mode courant, collé à la note (« VI : B »).
     // Lot v135 (Simon, 8 décembre 2026, 18 h 21) : chiffre et note dans une même ligne, alignés sur la ligne de base de
@@ -16886,6 +16895,8 @@ function createModulationTonicRow(columns) {
       line.append(label);
       tonic.setAttribute("aria-label", `${tonicName}, degré ${degree}, ${generatorLabel}`);
     }
+    // Lot v154 : le survol dit le mouvement, et rien d'autre (Simon, 13 décembre 2026, 14 h 34).
+    tonic.title = degreeMovementTitle(state.modulationAnchor?.selectedTonic ?? state.selectedTonic, column.ratio, degree);
     line.append(createHejiPitch(column.ratio, false));
     tonic.append(line);
     row.append(tonic);
@@ -16893,22 +16904,40 @@ function createModulationTonicRow(columns) {
   return row;
 }
 
-/** Degré (chiffre romain) d'une tonique de colonne dans le mode courant : par le nom des notes; ♭ ou ♯ devant quand la
- *  note diffère de celle du mode sur ce degré (même lettre, autre altération). */
-function modulationColumnDegreeLabel(columnRatio) {
-  const mode = selectedModeById();
-  const tonic = ratioToHeji(state.selectedTonic);
-  const target = ratioToHeji(columnRatio);
-  if (!mode || !tonic || !target) return "";
+// Lot v154 : une seule règle pour les chiffres romains (Simon, 13 décembre 2026, 14 h 22 à 14 h 39). Dans tout ce
+// qui relie deux modes (Modulations, Rotations), « degré : destination » donne le degré qu'occupe la tonique actuelle
+// dans la tonalité d'arrivée (« IV : ♮E » depuis A : A devient IV de E), comme le chiffrage traditionnel. Le degré se
+// compte par le nom des notes, l'altération par rapport à la gamme majeure de la tonique d'arrivée (la même pour toute
+// une colonne). Survol : « ♮A devient IV de ♮E ».
+var MAJOR_SCALE_RATIOS = ["1/1", "9/8", "5/4", "4/3", "3/2", "5/3", "15/8"];
+
+/** Degré (chiffre romain) d'une note dans la tonalité d'une tonique : par le nom des notes, altération par rapport au
+ *  majeur de cette tonique. */
+function romanDegreeOfNoteInTonic(noteRatio, tonicRatio) {
+  const note = ratioToHeji(noteRatio);
+  const tonic = ratioToHeji(tonicRatio);
+  if (!note || !tonic) return "";
   const letters = ["C", "D", "E", "F", "G", "A", "B"];
-  const step = positiveModulo(letters.indexOf(target.note) - letters.indexOf(tonic.note), 7);
+  const step = positiveModulo(letters.indexOf(note.note) - letters.indexOf(tonic.note), 7);
   const roman = MODE_ROTATION_DEGREE_LABELS[step];
-  const modeDegree = mode.ratios[step] ? ratioToHeji(multiplyAndReduce(state.selectedTonic, mode.ratios[step])) : null;
-  if (!modeDegree || modeDegree.note !== target.note) return roman;
-  const difference = target.conventionalAccidental - modeDegree.conventionalAccidental;
+  const major = ratioToHeji(multiplyAndReduce(tonicRatio, MAJOR_SCALE_RATIOS[step]));
+  if (!major || major.note !== note.note) return roman;
+  const difference = note.conventionalAccidental - major.conventionalAccidental;
   if (difference > 0) return `${"♯".repeat(difference)}${roman}`;
   if (difference < 0) return `${"♭".repeat(-difference)}${roman}`;
   return roman;
+}
+
+/** Colonne d'une modulation : le degré que prend la tonique actuelle dans la tonalité de la colonne. */
+function modulationColumnDegreeLabel(columnRatio, sourceTonic = state.modulationAnchor?.selectedTonic ?? state.selectedTonic) {
+  return romanDegreeOfNoteInTonic(sourceTonic, columnRatio);
+}
+
+/** Survol commun aux Modulations et aux Rotations : « ♮A devient IV de ♮E » (« ♮A reste I »). */
+function degreeMovementTitle(sourceTonic, targetTonic, degree) {
+  const source = plainHejiNote(ratioToHeji(sourceTonic));
+  if (multiplyAndReduce(sourceTonic, "1/1") === multiplyAndReduce(targetTonic, "1/1")) return `${source} reste I`;
+  return `${source} devient ${degree} de ${plainHejiNote(ratioToHeji(targetTonic))}`;
 }
 
 function createModulationRow(rowDefinition, columns, entries) {
@@ -17034,8 +17063,30 @@ function updateModulationColumnNavigation(columnCount, selectedColumnIndex, expa
   );
 }
 
+/** Lot v154 (Simon, 13 décembre 2026, 14 h 27) : les flèches, le degré et la note, puis les modes, sur un même axe.
+ *  Les flèches se placent au centre mesuré de la colonne visible (la barre de défilement du panneau, sous Windows,
+ *  décalait la colonne par rapport au centre du panneau). */
+function alignModulationNavigationToColumn(list, columnIndex) {
+  const navigation = elements.modulationColumnNavigation;
+  if (!navigation || navigation.hidden || typeof navigation.getBoundingClientRect !== "function") return;
+  const row = navigation.parentElement;
+  const cell = [...list.querySelectorAll(`[data-modulation-column-index="${columnIndex}"]`)]
+    .find((candidate) => !candidate.hidden && candidate.getBoundingClientRect().width > 0);
+  if (!row || !cell) {
+    navigation.style.removeProperty("left");
+    return;
+  }
+  const cellRect = cell.getBoundingClientRect();
+  const rowRect = row.getBoundingClientRect();
+  navigation.style.left = `${((cellRect.left + cellRect.right) / 2) - rowRect.left}px`;
+}
+
 function moveModulationColumnWindow(direction) {
   const list = modulationColumnRoot();
+  if (list?.classList.contains("melodic-modulations")) {
+    if (!modulationColumnWindow.expanded) moveMelodicModulationColumn(direction);
+    return;
+  }
   const columnCount = Number(list?.dataset.columnCount);
   if (!list || modulationColumnWindow.expanded || !Number.isFinite(columnCount) || columnCount < 1) return;
   modulationColumnWindow.start = Math.max(
@@ -17048,9 +17099,9 @@ function moveModulationColumnWindow(direction) {
 function fitModulationDataColumns(list = modulationColumnRoot()) {
   // Lot v153 : la liste des modes à vocation mélodique s'agrandit aussi, sans fenêtre de colonnes.
   if (list?.classList.contains("melodic-modulations")) {
-    if (elements.modulationColumnNavigation) elements.modulationColumnNavigation.hidden = true;
     elements.modulationPanel?.classList.remove("is-column-windowed");
     if (elements.modulationExpandButton) elements.modulationExpandButton.disabled = false;
+    fitMelodicModulationColumns(list);
     return;
   }
   if (!list || !elements.modulationPanel) {
@@ -17157,6 +17208,7 @@ function fitModulationDataColumns(list = modulationColumnRoot()) {
   elements.modulationPanel.classList.add("is-column-windowed");
   if (!expanded) elements.modulationPanel.scrollLeft = 0;
   updateModulationColumnNavigation(columnCount, firstVisible, expanded);
+  alignModulationNavigationToColumn(list, firstVisible);
   elements.modulationColumnPosition.textContent = expanded
     ? `Toutes les colonnes, ${columnCount} au total`
     : `Colonne ${firstVisible + 1} sur ${columnCount}`;
@@ -29620,7 +29672,11 @@ function melodicTetrachordCandidates(mode, side, tonic = state.selectedTonic) {
 
 /** Un tétracorde comme dans tous les menus : le code puis les deux notes intérieures (lot v151). */
 function appendMelodicTetrachordFace(target, entry) {
-  target.append(createTetrachordMenuLabel(entry));
+  const label = createTetrachordMenuLabel(entry);
+  // Lot v154 (Simon, 13 décembre 2026, 14 h 44) : exception pour les Phrygien 3 enharmoniques, plus longs, écrits
+  // plus petit pour tenir sur une ligne.
+  if (entry.family === "Phrygien 3 enh.") label.classList.add("is-long-tetrachord");
+  target.append(label);
 }
 
 function renderMelodicTetrachordSelector(mode) {
@@ -29644,6 +29700,18 @@ function renderMelodicTetrachordSelector(mode) {
     harmonicName.title = "Mode à vocation harmonique";
   } else {
     delete harmonicName.dataset.modeId;
+  }
+  // Lot v154 : permuter les deux tétracordes (même tonique; caché pour un mode symétrique, inactif si le réseau
+  // n'admet pas le mode permuté).
+  const swap = document.querySelector("#melodic-swap-button");
+  if (swap) {
+    const swappedId = `m:${mode.upper}+${mode.lower}`;
+    swap.hidden = mode.lower === mode.upper;
+    const available = MELODIC_MODE_BY_ID.has(swappedId) && Boolean(state.selectedTonic)
+      && melodicModeIdsAvailableForTonic(state.selectedTonic).has(swappedId);
+    swap.disabled = !available;
+    if (available) swap.dataset.modeId = swappedId;
+    else delete swap.dataset.modeId;
   }
   ["lower", "upper"].forEach((side) => {
     const button = document.querySelector(`#melodic-${side}-button`);
@@ -29823,9 +29891,7 @@ function melodicTetrachordBaseFamily(code) {
   return MELODIC_RESERVOIR_BY_CODE.get(code)?.baseFamily ?? "";
 }
 
-function melodicModulationTonicLabel(degree, tonic) {
-  return `${degree} : ${plainHejiNote(ratioToHeji(tonic))}`;
-}
+
 
 /** Une liste groupée par nom de base; chaque élément : { mode, key, isCurrent, onSelect, prefix }. */
 function createMelodicModulationGroups(sectionKey, items) {
@@ -29903,7 +29969,16 @@ function createMelodicModulationSection(sectionKey, heading, items) {
   section.dataset.melodicModulationSection = sectionKey;
   const title = document.createElement("div");
   title.className = "melodic-modulation-heading";
-  title.textContent = heading;
+  if (heading && typeof heading === "object") {
+    // « IV : ♮E », comme les colonnes des Modulations Harm. (degré, puis la note en HEJI); survol : le mouvement.
+    const degree = document.createElement("span");
+    degree.className = "modulation-tonic-degree";
+    degree.textContent = `${heading.degree} :`;
+    title.append(degree, createHejiPitch(heading.tonic, false));
+    title.title = degreeMovementTitle(heading.sourceTonic, heading.tonic, heading.degree);
+  } else {
+    title.textContent = heading;
+  }
   section.append(title, createMelodicModulationGroups(sectionKey, items));
   return section;
 }
@@ -29918,9 +29993,9 @@ function melodicModeModulationSections() {
   const preview = state.modulationPreview;
   const lowerFamily = melodicTetrachordBaseFamily(mode.lower);
   const upperFamily = melodicTetrachordBaseFamily(mode.upper);
+  // Lot v154 : chiffrage commun (degré que prend la tonique actuelle dans la tonalité d'arrivée) : vers la quinte,
+  // « IV » (A devient IV de E); vers la quarte, « V » (A devient V de D). Colonnes dans l'ordre I, IV, V (Simon).
   const directions = [
-    { key: "IV", tonic: multiplyAndReduce(tonic, "4/3"), keeps: (candidate) => candidate.upper === mode.lower },
-    { key: "V", tonic: multiplyAndReduce(tonic, "3/2"), keeps: (candidate) => candidate.lower === mode.upper },
     {
       key: "I",
       tonic,
@@ -29929,6 +30004,8 @@ function melodicModeModulationSections() {
         || (candidate.upper === mode.upper && melodicTetrachordBaseFamily(candidate.lower) !== lowerFamily)
       ),
     },
+    { key: "IV", tonic: multiplyAndReduce(tonic, "3/2"), keeps: (candidate) => candidate.lower === mode.upper },
+    { key: "V", tonic: multiplyAndReduce(tonic, "4/3"), keeps: (candidate) => candidate.upper === mode.lower },
   ];
   return directions.map((direction) => {
     const items = MELODIC_MODE_PRESETS
@@ -29952,7 +30029,7 @@ function melodicModeModulationSections() {
         }),
       }));
     return items.length
-      ? createMelodicModulationSection(direction.key, melodicModulationTonicLabel(direction.key, direction.tonic), items)
+      ? createMelodicModulationSection(direction.key, { degree: direction.key, tonic: direction.tonic, sourceTonic: tonic }, items)
       : null;
   }).filter(Boolean);
 }
@@ -30016,6 +30093,61 @@ function renderMelodicModulations(kind) {
       : melodicIntervalModulationSections();
   const container = document.createElement("div");
   container.className = "melodic-modulations";
+  // Lot v154 : une colonne à la fois, parcourue avec les flèches (I d'abord); la grande fenêtre les montre toutes.
+  sections.forEach((section, index) => { section.dataset.modulationColumnIndex = String(index); });
+  container.dataset.columnCount = String(sections.length);
+  melodicModulationColumn ??= { index: 0, signature: "" };
+  const signature = `${kind}|${state.modulationAnchor?.selectedModeId ?? state.selectedModeId}|${state.modulationAnchor?.selectedTonic ?? state.selectedTonic}|${state.tetrachordSelection}|${state.intervalSelection}`;
+  if (melodicModulationColumn.signature !== signature) {
+    // Même tonique d'abord; pendant un aperçu, la colonne reste celle du choix.
+    if (!state.modulationAnchor) melodicModulationColumn.index = 0;
+    melodicModulationColumn.signature = signature;
+  }
+  melodicModulationColumn.index = Math.min(Math.max(0, melodicModulationColumn.index), Math.max(0, sections.length - 1));
+  // Les flèches au-dessus de la colonne, sur son axe (la barre du haut est occupée par Confirmer et Annuler).
+  if (sections.length > 1) {
+    const navigation = document.createElement("div");
+    navigation.className = "melodic-modulation-navigation";
+    navigation.setAttribute("role", "group");
+    navigation.setAttribute("aria-label", "Parcourir les colonnes");
+    [["-1", "Colonne précédente", "M7 2 2 6.5 7 11M2.5 6.5H20"], ["1", "Colonne suivante", "m15 2 5 4.5-5 4.5M2 6.5h17.5"]]
+      .forEach(([step, label, path]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.melodicModulationStep = step;
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        button.innerHTML = `<svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="${path}" /></svg>`;
+        button.addEventListener("click", () => moveMelodicModulationColumn(Number(step)));
+        navigation.append(button);
+      });
+    container.append(navigation);
+  }
   container.append(...sections);
   elements.modulationList.replaceChildren(container);
+}
+
+var melodicModulationColumn;
+
+/** Montre la colonne courante (ou toutes en grande fenêtre), règle les flèches et les centre sur la colonne. */
+function fitMelodicModulationColumns(list) {
+  const sections = [...list.querySelectorAll(":scope > .melodic-modulation-section")];
+  const expanded = modulationColumnWindow.expanded;
+  melodicModulationColumn ??= { index: 0, signature: "" };
+  const index = melodicModulationColumn.index;
+  sections.forEach((section, sectionIndex) => { section.hidden = !expanded && sectionIndex !== index; });
+  if (elements.modulationColumnNavigation) elements.modulationColumnNavigation.hidden = true;
+  const navigation = list.querySelector(":scope > .melodic-modulation-navigation");
+  if (navigation) {
+    navigation.hidden = expanded;
+    navigation.querySelector('[data-melodic-modulation-step="-1"]').disabled = index <= 0;
+    navigation.querySelector('[data-melodic-modulation-step="1"]').disabled = index >= sections.length - 1;
+  }
+}
+
+function moveMelodicModulationColumn(direction) {
+  const list = modulationColumnRoot();
+  const count = Number(list?.dataset.columnCount) || 0;
+  melodicModulationColumn.index = Math.max(0, Math.min(count - 1, melodicModulationColumn.index + direction));
+  fitMelodicModulationColumns(list);
 }
