@@ -15807,7 +15807,7 @@ function render() {
     ),
   ));
   document.body.dataset.catalog = state.catalog;
-  const functionView = state.catalog === "accords" && currentChord()
+  const functionView = state.catalog === "accords" && currentChord() && modeCategory() !== "melodic" // lot v152
     ? buildChordFunctionAnalysis()
     : null;
   // Lot v151 : en mélodique, pas encore de contextes modaux (modulations) pour les intervalles et les tétracordes.
@@ -17990,7 +17990,10 @@ function renderModulationControls(modulationView, functionView = null, intervalF
     && !String(state.selectedModeId).startsWith("m:"); // lot v150 : pas encore de modulations en mélodique
   const hasSelectedChord = state.catalog === "accords" && Boolean(currentChord());
   const hasSelectedTetrachord = state.catalog === "tetracordes" && Boolean(tetrachordEntryForSelection()) && !melodicCategory;
-  const hasAnalysis = hasSelectedInterval || hasSelectedMode || hasSelectedChord || hasSelectedTetrachord;
+  // Lot v152 : Modulations des modes à vocation mélodique (partie 51); rien pour les accords en mélodique.
+  const melodicKind = typeof melodicModulationKind === "function" ? melodicModulationKind() : null;
+  const hasAnalysis = hasSelectedInterval || hasSelectedMode || (hasSelectedChord && !melodicCategory)
+    || hasSelectedTetrachord || Boolean(melodicKind);
   if (!hasAnalysis && modulationColumnWindow.expanded) {
     setModulationExpanded(false, { restoreFocus: false });
   }
@@ -18009,6 +18012,13 @@ function renderModulationControls(modulationView, functionView = null, intervalF
   );
   renderModulationConfirmation();
   disableModulationColumnWindow();
+  // Pas de fenêtre agrandie en mélodique : la liste tient dans le panneau.
+  if (elements.modulationExpandButton) elements.modulationExpandButton.hidden = Boolean(melodicKind);
+  if (melodicKind) {
+    renderMelodicModulations(melodicKind);
+    renderModulationConfirmation();
+    return;
+  }
   if (hasSelectedTetrachord) {
     renderTetrachordFunctionList(tetrachordFunctionView ?? buildTetrachordFunctionAnalysis());
     renderModulationConfirmation();
@@ -18019,7 +18029,7 @@ function renderModulationControls(modulationView, functionView = null, intervalF
     renderModulationConfirmation();
     return;
   }
-  if (hasSelectedChord) {
+  if (hasSelectedChord && !melodicCategory) {
     renderChordFunctionList(functionView ?? buildChordFunctionAnalysis());
     renderModulationConfirmation();
     return;
@@ -29715,3 +29725,243 @@ document.querySelector("#mode-category-switch")?.addEventListener?.("click", (ev
   const button = event.target.closest("[data-mode-category]");
   if (button) setModeCategory(button.dataset.modeCategory);
 });
+// Lot v152 (go de Simon, 12 décembre 2026, 23 h 43) : section Modulations des modes à vocation mélodique.
+// Logique du maqâm (Simon, 23 h 26) : on module toujours en gardant un tétracorde. Un tétracorde posé sur le degré IV
+// est le mode bâti sur la quarte, ce tétracorde sur I et l'ancien tétracorde sur I passé sur V (Simon, 23 h 31; vérifié
+// sur les 2025 modes); la tonique devient la quarte (Simon, 23 h 36).
+// - Modes : vers la quarte (IV), vers la quinte (V), même tonique (I, l'autre tétracorde change de famille).
+// - Tétracordes : les modes où il est sur I, puis ceux où il est sur V.
+// - Intervalles : les modes qui contiennent l'intervalle, premiers choix du Traité d'abord.
+// - Accords : rien en mélodique (Simon, 23 h 21).
+// Dans chaque groupe (nom de base), trois choix, puis « + n » pour les autres. Un clic montre le mode; Confirmer le
+// garde, Annuler revient (comme en harmonique). Les variables sont déclarées avec « var » : la page se dessine une fois
+// avant l'exécution de cette partie.
+
+var melodicModulationOpenGroups = null;
+var melodicFirstChoiceIds = null;
+var MELODIC_MODULATION_SHOWN = 3;
+
+function melodicModulationKind() {
+  if (modeCategory() !== "melodic" || !state.selectedTonic) return null;
+  if (state.catalog === "modes") {
+    const source = state.modulationAnchor ?? currentSelectionSnapshot();
+    return MELODIC_MODE_BY_ID.has(source.selectedModeId) ? "modes" : null;
+  }
+  if (state.catalog === "tetracordes") return tetrachordEntryForSelection() ? "tetracordes" : null;
+  if (state.catalog === "intervalles") return intervalEntryForSelection() ? "intervalles" : null;
+  return null;
+}
+
+function melodicFirstChoiceIdSet() {
+  melodicFirstChoiceIds ??= new Set(MELODIC_MODE_CATALOG.firstChoices.map((choice) => choice.mode.id));
+  return melodicFirstChoiceIds;
+}
+
+function melodicModePitches(mode, tonic) {
+  return octavePitchSet(mode.ratios.map((ratio) => multiplyAndReduce(tonic, ratio)));
+}
+
+function melodicCommonPitchCount(first, second) {
+  let count = 0;
+  first.forEach((pitch) => { if (second.has(pitch)) count += 1; });
+  return count;
+}
+
+function melodicModeIsAvailableAt(mode, tonic) {
+  return Boolean(tonic) && TONIC_RATIO_SET.has(tonic) && melodicModeIdsAvailableForTonic(tonic).has(mode.id);
+}
+
+function melodicTetrachordBaseFamily(code) {
+  return MELODIC_RESERVOIR_BY_CODE.get(code)?.baseFamily ?? "";
+}
+
+function melodicModulationTonicLabel(degree, tonic) {
+  return `${degree} : ${plainHejiNote(ratioToHeji(tonic))}`;
+}
+
+/** Une liste groupée par nom de base; chaque élément : { mode, key, isCurrent, onSelect, prefix }. */
+function createMelodicModulationGroups(sectionKey, items) {
+  melodicModulationOpenGroups ??= new Set();
+  const container = document.createElement("div");
+  container.className = "melodic-modulation-groups";
+  const groups = new Map();
+  items.forEach((item) => {
+    if (!groups.has(item.mode.family)) groups.set(item.mode.family, []);
+    groups.get(item.mode.family).push(item);
+  });
+  groups.forEach((groupItems, baseName) => {
+    const groupKey = `${sectionKey}|${baseName}`;
+    const group = document.createElement("div");
+    group.className = "melodic-modulation-group";
+    const name = document.createElement("div");
+    name.className = "melodic-modulation-group-name";
+    // Un nom trop long prend son abréviation, nom complet au survol.
+    name.textContent = modeFamilyAbbreviationFromName(baseName);
+    name.title = baseName;
+    const list = document.createElement("div");
+    list.className = "melodic-modulation-items";
+    const currentIndex = groupItems.findIndex((item) => item.isCurrent);
+    const open = melodicModulationOpenGroups.has(groupKey) || currentIndex >= MELODIC_MODULATION_SHOWN;
+    const shown = open ? groupItems : groupItems.slice(0, MELODIC_MODULATION_SHOWN);
+    shown.forEach((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "modulation-target-button melodic-modulation-button";
+      button.dataset.melodicModulation = item.key;
+      button.classList.toggle("is-previewed", Boolean(item.isCurrent));
+      button.setAttribute("aria-pressed", String(Boolean(item.isCurrent)));
+      if (item.prefix) {
+        const prefix = document.createElement("span");
+        prefix.className = "melodic-modulation-degrees";
+        prefix.textContent = item.prefix;
+        button.append(prefix);
+      }
+      const specific = document.createElement("span");
+      specific.className = "melodic-modulation-codes";
+      appendColorizedModeSpecific(specific, item.mode);
+      button.append(specific);
+      button.title = `${item.prefix ? `${item.prefix} : ` : ""}${formatModeLabel(item.mode.label)}`;
+      button.addEventListener("click", item.onSelect);
+      list.append(button);
+    });
+    if (groupItems.length > shown.length) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "melodic-modulation-more";
+      more.dataset.melodicModulationMore = groupKey;
+      more.textContent = `+ ${groupItems.length - shown.length}`;
+      more.title = `Montrer les ${groupItems.length} modes`;
+      more.addEventListener("click", () => {
+        melodicModulationOpenGroups.add(groupKey);
+        render();
+      });
+      list.append(more);
+    }
+    group.append(name, list);
+    container.append(group);
+  });
+  return container;
+}
+
+function createMelodicModulationSection(sectionKey, heading, items) {
+  const section = document.createElement("section");
+  section.className = "melodic-modulation-section";
+  section.dataset.melodicModulationSection = sectionKey;
+  const title = document.createElement("div");
+  title.className = "melodic-modulation-heading";
+  title.textContent = heading;
+  section.append(title, createMelodicModulationGroups(sectionKey, items));
+  return section;
+}
+
+/** Modes : vers la quarte, vers la quinte, même tonique; toujours un tétracorde gardé. */
+function melodicModeModulationSections() {
+  const source = state.modulationAnchor ?? currentSelectionSnapshot();
+  const mode = MELODIC_MODE_BY_ID.get(source.selectedModeId);
+  const tonic = source.selectedTonic;
+  if (!mode || !tonic) return [];
+  const sourcePitches = melodicModePitches(mode, tonic);
+  const preview = state.modulationPreview;
+  const lowerFamily = melodicTetrachordBaseFamily(mode.lower);
+  const upperFamily = melodicTetrachordBaseFamily(mode.upper);
+  const directions = [
+    { key: "IV", tonic: multiplyAndReduce(tonic, "4/3"), keeps: (candidate) => candidate.upper === mode.lower },
+    { key: "V", tonic: multiplyAndReduce(tonic, "3/2"), keeps: (candidate) => candidate.lower === mode.upper },
+    {
+      key: "I",
+      tonic,
+      keeps: (candidate) => candidate.id !== mode.id && (
+        (candidate.lower === mode.lower && melodicTetrachordBaseFamily(candidate.upper) !== upperFamily)
+        || (candidate.upper === mode.upper && melodicTetrachordBaseFamily(candidate.lower) !== lowerFamily)
+      ),
+    },
+  ];
+  return directions.map((direction) => {
+    const items = MELODIC_MODE_PRESETS
+      .filter((candidate) => direction.keeps(candidate) && melodicModeIsAvailableAt(candidate, direction.tonic))
+      .map((candidate) => ({
+        mode: candidate,
+        common: melodicCommonPitchCount(melodicModePitches(candidate, direction.tonic), sourcePitches),
+      }))
+      .sort((first, second) => second.common - first.common || first.mode.melodicOrder - second.mode.melodicOrder)
+      .map(({ mode: candidate }) => ({
+        mode: candidate,
+        key: `${direction.key}|${candidate.id}`,
+        isCurrent: preview?.modeId === candidate.id && preview?.tonicRatio === direction.tonic,
+        onSelect: () => previewModulationTarget({
+          selection: {
+            selectedFamily: TONIC_FAMILY_BY_RATIO.get(direction.tonic),
+            selectedModeId: candidate.id,
+            selectedTonic: direction.tonic,
+          },
+          target: { modeId: candidate.id, modeName: candidate.label },
+        }),
+      }));
+    return items.length
+      ? createMelodicModulationSection(direction.key, melodicModulationTonicLabel(direction.key, direction.tonic), items)
+      : null;
+  }).filter(Boolean);
+}
+
+/** Tétracordes : les modes où le tétracorde est sur I, puis sur V. */
+function melodicTetrachordModulationSections() {
+  const current = tetrachordContextForSelection();
+  const currentPitches = current ? melodicModePitches(current.mode, current.modeTonic) : new Set();
+  const candidates = tetrachordContextCandidates();
+  return [[0, "Sur I"], [4, "Sur V"]].map(([lowerIndex, heading]) => {
+    const items = candidates
+      .filter((candidate) => candidate.mode.melodic && candidate.lowerIndex === lowerIndex)
+      .map((candidate) => ({
+        candidate,
+        common: melodicCommonPitchCount(melodicModePitches(candidate.mode, candidate.modeTonic), currentPitches),
+      }))
+      .sort((first, second) => second.common - first.common
+        || first.candidate.mode.melodicOrder - second.candidate.mode.melodicOrder)
+      .map(({ candidate }) => ({
+        mode: candidate.mode,
+        key: `${lowerIndex}|${candidate.mode.id}|${candidate.modeTonic}`,
+        isCurrent: Boolean(current) && current.mode.id === candidate.mode.id && current.modeTonic === candidate.modeTonic
+          && current.lowerIndex === candidate.lowerIndex,
+        onSelect: () => previewTetrachordFunctionMode(candidate),
+      }));
+    return items.length ? createMelodicModulationSection(lowerIndex ? "V" : "I", heading, items) : null;
+  }).filter(Boolean);
+}
+
+/** Intervalles : les modes qui contiennent l'intervalle, par nom de base, premiers choix du Traité d'abord. */
+function melodicIntervalModulationSections() {
+  const current = intervalContextForSelection();
+  const firstChoices = melodicFirstChoiceIdSet();
+  const baseOrder = new Map(MELODIC_MODE_CATALOG.baseNames.map((name, index) => [name, index]));
+  const items = intervalContextCandidates()
+    .filter((candidate) => candidate.mode.melodic)
+    .sort((first, second) => (
+      (baseOrder.get(first.mode.family) ?? 99) - (baseOrder.get(second.mode.family) ?? 99)
+      || Number(firstChoices.has(second.mode.id)) - Number(firstChoices.has(first.mode.id))
+      || first.mode.melodicOrder - second.mode.melodicOrder
+      || first.lowerIndex - second.lowerIndex
+    ))
+    .map((candidate) => ({
+      mode: candidate.mode,
+      key: `${candidate.mode.id}|${candidate.modeTonic}|${candidate.lowerIndex}|${candidate.upperIndex}`,
+      prefix: `${candidate.mode.degreeLabels[candidate.lowerIndex]}–${candidate.mode.degreeLabels[candidate.upperIndex]}`,
+      isCurrent: Boolean(current) && intervalFunctionPreviewMatchesContext(intervalFunctionPreviewFromContext(current), candidate),
+      onSelect: () => previewIntervalFunctionMode(
+        { key: `m:${candidate.lowerIndex}-${candidate.upperIndex}` },
+        candidate,
+      ),
+    }));
+  return items.length ? [createMelodicModulationSection("intervalle", "", items)] : [];
+}
+
+function renderMelodicModulations(kind) {
+  const sections = kind === "modes"
+    ? melodicModeModulationSections()
+    : kind === "tetracordes"
+      ? melodicTetrachordModulationSections()
+      : melodicIntervalModulationSections();
+  const container = document.createElement("div");
+  container.className = "melodic-modulations";
+  container.append(...sections);
+  elements.modulationList.replaceChildren(container);
+}

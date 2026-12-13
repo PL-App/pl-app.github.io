@@ -8318,3 +8318,69 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .melodic-tetrachord-option[aria-selected="true"] { border-left-color: var(--ink); font-weight: 600; }
 .mode-model.is-melodic .mode-chord-function-row,
 .mode-model.is-melodic .mode-chord-name-row { display: none; }
+
+/* Lot v152 : Modulations des modes à vocation mélodique (partie 51). */
+.melodic-modulations {
+  display: grid;
+  min-width: 0;
+}
+.melodic-modulation-section {
+  min-width: 0;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid #e6e2d9;
+}
+.melodic-modulation-heading {
+  padding: 2px 8px 2px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.melodic-modulation-heading:empty {
+  display: none;
+}
+.melodic-modulation-group {
+  min-width: 0;
+  padding: 2px 8px 0;
+}
+.melodic-modulation-group-name {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.melodic-modulation-items {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  padding-left: 12px;
+}
+.melodic-modulation-button {
+  width: auto;
+  padding: 2px 3px 3px;
+  text-align: left;
+}
+.melodic-modulation-degrees {
+  margin-right: 0.45em;
+}
+.melodic-modulation-more {
+  padding: 2px 3px 3px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-1);
+}
+.melodic-modulation-more:hover {
+  background: #eeeae1;
+}
+.modulation-list:has(> .melodic-modulations) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.modulation-expand-button[hidden] {
+  display: none;
+}
