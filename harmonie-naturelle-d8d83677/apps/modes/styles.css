@@ -8287,28 +8287,7 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .melodic-harmonic-name[hidden] { display: none; }
 .melodic-tetrachord-rows { position: relative; display: grid; gap: 6px; }
 .melodic-tetrachord-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 4px; }
-.melodic-tetrachord-place { font-size: var(--fs-2); color: var(--ink); text-align: right; }
-/* Lot v154 : permutation des deux tétracordes, à gauche, entre « I : » et « V : ». */
-.melodic-swap-button {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  display: grid;
-  width: 16px;
-  height: 26px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transform: translateY(-50%);
-}
-.melodic-swap-button[hidden] { display: none; }
-.melodic-swap-button:hover:not(:disabled) { background: #eeeae1; }
-.melodic-swap-button:disabled { cursor: default; opacity: 0.35; }
-.melodic-swap-button svg { width: 12px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.melodic-tetrachord-place { font-size: var(--fs-2); color: var(--ink); text-align: center; } /* lot v155 : centré */
 .melodic-tetrachord-choice { position: relative; min-width: 0; }
 .melodic-tetrachord-button {
   display: flex;
@@ -8506,4 +8485,132 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .melodic-modulation-navigation .history-arrow-glyph {
   width: 18px;
   height: 11px;
+}
+/* Lot v155 : flèches des colonnes sur leur propre ligne, au-dessus de la colonne (Simon, 13 décembre 2026, 18 h 23). */
+.modulation-heading-row > .modulation-expand-button {
+  grid-column: 3;
+}
+.modulation-column-navigation-row {
+  position: relative;
+  flex: 0 0 27px;
+  height: 27px;
+}
+.modulation-column-navigation-row:has(> .modulation-column-navigation[hidden]),
+.modulation-control.is-expanded .modulation-column-navigation-row {
+  display: none;
+}
+/* Lot v155 : Modulations en Mél. par gamme (Simon, 13 décembre 2026, 17 h 39 à 18 h 20). */
+.melodic-modulation-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+.melodic-modulation-toggle {
+  flex: 0 0 auto;
+  width: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-1);
+}
+.melodic-modulation-toggle:disabled {
+  cursor: default;
+}
+.melodic-modulation-group .melodic-modulation-group-name {
+  flex: 1 1 auto;
+  overflow: visible;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-overflow: clip;
+  white-space: normal;
+}
+.melodic-modulation-group .melodic-modulation-group-name:hover {
+  background: #eeeae1;
+}
+.melodic-modulation-group .melodic-modulation-group-name.is-previewed {
+  font-weight: 600;
+}
+.melodic-modulation-count {
+  flex: 0 0 auto;
+  margin-left: 8px;
+  color: var(--ink);
+}
+.melodic-modulation-group .melodic-modulation-items {
+  padding-left: 18px;
+}
+.melodic-modulation-place {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 6px;
+}
+.melodic-modulation-place-choices {
+  display: grid;
+  justify-items: start;
+}
+.melodic-modulation-button.is-long {
+  font-size: 0.9em;
+}
+/* Lot v155 : « degré : tonique » partout, le chiffre de la même taille que la note (Simon, 13 décembre 2026). */
+.modulation-tonic-degree {
+  font-size: calc(var(--fs-1) * 1.25);
+}
+.melodic-modulation-heading .heji-pitch {
+  min-height: 0;
+  font-size: var(--fs-1);
+  line-height: 1;
+}
+.melodic-modulation-heading .heji-accidental,
+.melodic-modulation-heading .heji-note {
+  font-size: 1.25em;
+}
+.chord-function-degree-button .heji-pitch {
+  display: inline-flex;
+  min-height: 0;
+  align-items: baseline;
+  font-size: inherit;
+  line-height: 1;
+}
+.chord-function-degree-button .heji-accidental,
+.chord-function-degree-button .heji-note {
+  font-size: 1em;
+}
+.chord-function-degree-button .heji-accidental {
+  top: 0.04em;
+}
+.chord-function-degree-button .chord-function-key-colon {
+  margin-left: 0;
+  font-family: inherit;
+  font-size: inherit;
+}
+.melodic-modulation-group .melodic-modulation-items {
+  padding-left: 14px;
+  font-size: 0.92em;
+}
+.melodic-modulation-group .melodic-modulation-items {
+  padding-left: 10px;
+  font-size: 0.88em;
+}
+.melodic-modulation-group .melodic-modulation-button {
+  padding: 2px 2px 3px;
+}
+/* Même taille que le titre des colonnes des Modes (« I : ♮A »), dans tous les types. */
+.chord-function-degree-button {
+  font-size: calc(var(--fs-1) * 1.25);
+}
+/* Place d'un intervalle sur sa propre ligne, ses choix en dessous (pour tenir dans le panneau). */
+.melodic-modulation-place {
+  display: block;
+}
+.melodic-modulation-place .melodic-modulation-place-choices {
+  padding-left: 10px;
 }

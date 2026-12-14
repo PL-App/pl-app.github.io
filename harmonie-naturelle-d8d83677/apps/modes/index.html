@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=06e3e552" />
+    <link rel="stylesheet" href="./styles.css?v=d559ddef" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -465,10 +465,9 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                 <!-- Lot v150 : mode à vocation mélodique, ses deux tétracordes (même famille : même nom de base). -->
                 <section class="melodic-tetrachord-control" id="melodic-tetrachord-control" hidden aria-label="Tétracordes du mode">
                   <button type="button" class="melodic-harmonic-name" id="melodic-harmonic-name" hidden></button>
-                  <!-- Lot v154 (Simon, 13 décembre 2026, 14 h 44 et 14 h 51) : « I : » et « V : » (sans « Sur »); bouton
-                       pour permuter les deux tétracordes, entre les deux. -->
+                  <!-- Lot v154 : « I : » et « V : » (sans « Sur »). Lot v155 : centrés dans leur colonne; plus de bouton de
+                       permutation (Simon, 13 décembre 2026, 17 h 46 : pas une façon courante de moduler). -->
                   <div class="melodic-tetrachord-rows">
-                  <button type="button" class="melodic-swap-button" id="melodic-swap-button" title="Permuter les tétracordes sur I et sur V" aria-label="Permuter les tétracordes sur I et sur V"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M4 2v15M1 13.5 4 17.5l3-4M10 20V5M7 8.5 10 4.5l3 4" /></svg></button>
                   <div class="melodic-tetrachord-row">
                     <span class="melodic-tetrachord-place">I :</span>
                     <div class="melodic-tetrachord-choice">
@@ -520,11 +519,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                   <button type="button" class="confirm-modulation" id="confirm-modulation" disabled>Confirmer</button>
                   <button type="button" class="cancel-modulation" id="cancel-modulation" disabled>Annuler</button>
                 </div>
-                <div class="modulation-column-navigation" id="modulation-column-navigation" role="group" aria-label="Parcourir les colonnes" hidden>
-                  <button type="button" id="modulation-column-previous" aria-label="Colonne précédente" title="Colonne précédente" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="M7 2 2 6.5 7 11M2.5 6.5H20" /></svg></button>
-                  <button type="button" id="modulation-column-next" aria-label="Colonne suivante" title="Colonne suivante" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="m15 2 5 4.5-5 4.5M2 6.5h17.5" /></svg></button>
-                  <output class="visually-hidden" id="modulation-column-position" aria-live="polite"></output>
-                </div>
                 <button
                   type="button"
                   class="modulation-expand-button"
@@ -538,6 +532,15 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                     <path d="M3.5 8V3.5H8M12 3.5h4.5V8M16.5 12v4.5H12M8 16.5H3.5V12"></path>
                   </svg>
                 </button>
+              </div>
+              <!-- Lot v155 (Simon, 13 décembre 2026, 18 h 23) : les flèches au-dessus de la colonne, plus sur la ligne de
+                   Confirmer, Annuler et Agrandir (elles concernent le tableau). -->
+              <div class="modulation-column-navigation-row">
+                  <div class="modulation-column-navigation" id="modulation-column-navigation" role="group" aria-label="Parcourir les colonnes" hidden>
+                  <button type="button" id="modulation-column-previous" aria-label="Colonne précédente" title="Colonne précédente" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="M7 2 2 6.5 7 11M2.5 6.5H20" /></svg></button>
+                  <button type="button" id="modulation-column-next" aria-label="Colonne suivante" title="Colonne suivante" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="m15 2 5 4.5-5 4.5M2 6.5h17.5" /></svg></button>
+                  <output class="visually-hidden" id="modulation-column-position" aria-live="polite"></output>
+                </div>
               </div>
               <div class="modulation-panel" id="modulation-panel">
                 <div class="modulation-list" id="modulation-list" aria-live="polite"></div>
@@ -1377,6 +1380,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=da422050" defer></script>
+    <script src="./app.js?v=9d750f81" defer></script>
   </body>
 </html>

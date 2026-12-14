@@ -6562,8 +6562,30 @@ function rotatedModeRatios(mode, startIndex) {
   return [...rotated, "2/1"];
 }
 
+// Lot v155 (Simon, 13 décembre 2026, 17 h 52 et 18 h 14) : rotations des modes à vocation mélodique, comme celles des
+// modes harmoniques : les mêmes notes lues depuis un autre degré forment un autre mode mélodique (quarte et quinte
+// justes, deux tétracordes du réservoir). Ex. Mixolydien (24L5 + 27L5) sur C : Ionien (24L5 + 24L5) sur F, Dorien
+// (27L5 + 27L5) sur G. Index calculé une fois sur les 2025 modes.
+var melodicRotationIndex = null;
+function melodicModeRotationRelations(targetMode) {
+  if (!melodicRotationIndex) {
+    melodicRotationIndex = new Map();
+    MELODIC_MODE_PRESETS.forEach((sourceMode) => {
+      MODE_ROTATION_DEGREE_LABELS.slice(1).forEach((degree, offset) => {
+        const startIndex = offset + 1;
+        const key = rotatedModeRatios(sourceMode, startIndex).join("|");
+        if (!melodicRotationIndex.has(key)) melodicRotationIndex.set(key, []);
+        melodicRotationIndex.get(key).push({ degree, degreeRatio: sourceMode.ratios[startIndex], sourceMode, startIndex });
+      });
+    });
+  }
+  return (melodicRotationIndex.get(targetMode.ratios.join("|")) ?? [])
+    .filter((relation) => relation.sourceMode.id !== targetMode.id);
+}
+
 function exactModeRotationRelations(targetMode) {
   if (!targetMode) return [];
+  if (targetMode.melodic) return melodicModeRotationRelations(targetMode);
   const targetKey = targetMode.ratios.join("|");
   // Seuls les modes des niveaux montrés servent de source (filtre par niveau, 6 décembre 2026).
   return MODE_PRESETS.flatMap((sourceMode) => {
@@ -6586,6 +6608,10 @@ function modeRotationSourceTonic(relation, tonic = state.selectedTonic) {
 /** Le mode d'origine d'une rotation existe-t-il sur sa tonique dans le réseau (filtre du panneau mis à part)? */
 function modeRotationExistsInNetwork(relation, tonic = state.selectedTonic) {
   const sourceTonic = modeRotationSourceTonic(relation, tonic);
+  if (relation.sourceMode.melodic) {
+    return Boolean(sourceTonic && TONIC_RATIO_SET.has(sourceTonic)
+      && melodicModeIdsAvailableForTonic(sourceTonic).has(relation.sourceMode.id));
+  }
   return Boolean(sourceTonic && TONIC_RATIO_SET.has(sourceTonic)
     && (typeof networkAdmitsModeAtTonic !== "function" || networkAdmitsModeAtTonic(sourceTonic, relation.sourceMode)));
 }
@@ -6614,8 +6640,8 @@ function appendModeRotationName(container, mode) {
 
 function renderModeRotationControl() {
   const visible = state.catalog === "modes" && Boolean(state.selectedTonic && state.selectedFamily);
-  // Lot v150 : pas de rotations pour un mode à vocation mélodique (section Tétracordes à la place).
-  const selectedMode = visible && !selectedModeById()?.melodic ? selectedModeById() : null;
+  // Lot v155 : les modes à vocation mélodique ont aussi leurs rotations (sous leurs tétracordes).
+  const selectedMode = visible ? selectedModeById() : null;
   // Ordre (Simon, 7 décembre 2026, 17 h 05) : les rotations permises par le filtre d'abord, puis par niveau, puis
   // par degré.
   // Lot v135 (décision de Simon, 7 décembre 2026, 19 h 11) : rien d'impossible dans le réseau ne s'affiche. Une rotation
@@ -17500,20 +17526,17 @@ function createChordFunctionDegreeSelector(degrees) {
   tonic.className = "chord-function-target-tonic";
   tonic.setAttribute("role", "rowheader");
   tonic.setAttribute("aria-label", selectedTonic ? `Tonique ${plainHejiNote(ratioToHeji(selectedTonic))}` : "Tonique");
-  if (selectedTonic) {
-    tonic.append(createHejiPitch(selectedTonic, false));
-    const colon = document.createElement("span");
-    colon.className = "chord-function-key-colon";
-    colon.textContent = ":";
-    tonic.append(colon);
-  }
   selector.append(tonic);
   degrees.forEach((degree) => {
     const label = chordFunctionDegreeLabel(degree.label);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chord-function-degree-button";
-    appendDegreeLabel(button, label);
+    const degreeTonic = degree === selectedDegree && selectedTonic ? selectedTonic : [...(degree.modeGroups ?? [])]
+      .sort((first, second) => Number(second.isCharacteristic) - Number(first.isCharacteristic))
+      .map((modeGroup) => preferredChordFunctionOccurrence(modeGroup))
+      .find(Boolean)?.modeTonic;
+    appendFunctionDegreeHeading(button, label, degree.isLocked ? "" : degreeTonic);
     button.disabled = degree.isLocked;
     button.classList.toggle("is-locked", degree.isLocked);
     const isCurrent = degree.key === state.functionSelectionKey;
@@ -17693,6 +17716,18 @@ function intervalFunctionMatrixRows(degrees) {
   return [...rowsByKey.values()].sort(compareFunctionMatrixRows);
 }
 
+/** Lot v155 (Simon, 13 décembre 2026, 18 h 23) : partout le chiffre romain d'abord, puis la tonique (« III : ♮C »),
+ *  comme les colonnes des Modulations. La cellule de tête (« ♮C : ») reste vide pour garder la grille. */
+function appendFunctionDegreeHeading(button, label, tonic) {
+  appendDegreeLabel(button, label);
+  if (!tonic) return;
+  const colon = document.createElement("span");
+  colon.className = "chord-function-key-colon";
+  colon.textContent = " :";
+  button.append(colon, document.createTextNode(" "), createHejiPitch(tonic, false));
+  button.title = `${label} de ${plainHejiNote(ratioToHeji(tonic))}`;
+}
+
 function createIntervalFunctionDegreeSelector(degrees) {
   const selector = document.createElement("div");
   selector.className = "chord-function-degree-selector";
@@ -17712,20 +17747,16 @@ function createIntervalFunctionDegreeSelector(degrees) {
     "aria-label",
     selectedContext ? `Tonique ${plainHejiNote(ratioToHeji(selectedContext.modeTonic))}` : "Tonique",
   );
-  if (selectedContext) {
-    tonic.append(createHejiPitch(selectedContext.modeTonic, false));
-    const colon = document.createElement("span");
-    colon.className = "chord-function-key-colon";
-    colon.textContent = ":";
-    tonic.append(colon);
-  }
   selector.append(tonic);
   degrees.forEach((degree) => {
     const label = intervalFunctionDegreeLabel(degree.label);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chord-function-degree-button";
-    appendDegreeLabel(button, label);
+    const degreeTonic = degree === selectedDegree && selectedContext
+      ? selectedContext.modeTonic
+      : preferredIntervalFunctionContext(degree)?.modeTonic;
+    appendFunctionDegreeHeading(button, label, degreeTonic);
     const isCurrent = degree.key === state.intervalFunctionSelectionKey;
     button.classList.toggle("is-current", isCurrent);
     button.setAttribute("aria-label", `Choisir le degré de départ ${label}`);
@@ -17953,28 +17984,21 @@ function createTetrachordFunctionDegreeSelector(analysis) {
   const tonic = document.createElement("span");
   tonic.className = "chord-function-target-tonic";
   tonic.setAttribute("role", "columnheader");
-  if (analysis.current) {
-    tonic.append(createHejiPitch(analysis.current.modeTonic, false));
-    const colon = document.createElement("span");
-    colon.className = "chord-function-key-colon";
-    colon.textContent = ":";
-    tonic.append(colon);
-    tonic.title = `Tonique du mode : ${plainHejiNote(ratioToHeji(analysis.current.modeTonic))}`;
-    tonic.setAttribute("aria-label", tonic.title);
-  }
   selector.append(tonic);
   analysis.degrees.forEach((degree) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chord-function-degree-button";
     button.dataset.tetrachordDegree = degree.key;
-    appendDegreeLabel(button, intervalFunctionDegreeLabel(degree.label));
     const selected = analysis.current && degree.contexts.some((context) => (
       tetrachordContextMatches(serializeTetrachordContext(analysis.current), context)
     ));
+    const degreeContext = selected ? analysis.current
+      : degree.contexts.find((item) => item.mode.id === analysis.current?.mode.id) ?? degree.contexts[0];
+    appendFunctionDegreeHeading(button, intervalFunctionDegreeLabel(degree.label), degreeContext?.modeTonic);
     button.classList.toggle("is-current", Boolean(selected));
     button.setAttribute("aria-pressed", String(Boolean(selected)));
-    button.setAttribute("aria-label", `Prévisualiser le tétracorde au degré ${button.textContent}`);
+    button.setAttribute("aria-label", `Prévisualiser le tétracorde au degré ${intervalFunctionDegreeLabel(degree.label)}`);
     button.addEventListener("click", () => {
       // Preserve the mode when exploring another placement of the same tetra.
       const context = degree.contexts.find((item) => item.mode.id === analysis.current?.mode.id)
@@ -29701,18 +29725,6 @@ function renderMelodicTetrachordSelector(mode) {
   } else {
     delete harmonicName.dataset.modeId;
   }
-  // Lot v154 : permuter les deux tétracordes (même tonique; caché pour un mode symétrique, inactif si le réseau
-  // n'admet pas le mode permuté).
-  const swap = document.querySelector("#melodic-swap-button");
-  if (swap) {
-    const swappedId = `m:${mode.upper}+${mode.lower}`;
-    swap.hidden = mode.lower === mode.upper;
-    const available = MELODIC_MODE_BY_ID.has(swappedId) && Boolean(state.selectedTonic)
-      && melodicModeIdsAvailableForTonic(state.selectedTonic).has(swappedId);
-    swap.disabled = !available;
-    if (available) swap.dataset.modeId = swappedId;
-    else delete swap.dataset.modeId;
-  }
   ["lower", "upper"].forEach((side) => {
     const button = document.querySelector(`#melodic-${side}-button`);
     const menu = document.querySelector(`#melodic-${side}-menu`);
@@ -29855,7 +29867,6 @@ document.querySelector("#mode-category-switch")?.addEventListener?.("click", (ev
 
 var melodicModulationOpenGroups = null;
 var melodicFirstChoiceIds = null;
-var MELODIC_MODULATION_SHOWN = 3;
 
 function melodicModulationKind() {
   if (modeCategory() !== "melodic" || !state.selectedTonic) return null;
@@ -29864,7 +29875,11 @@ function melodicModulationKind() {
     return MELODIC_MODE_BY_ID.has(source.selectedModeId) ? "modes" : null;
   }
   if (state.catalog === "tetracordes") return tetrachordEntryForSelection() ? "tetracordes" : null;
-  if (state.catalog === "intervalles") return intervalEntryForSelection() ? "intervalles" : null;
+  if (state.catalog === "intervalles") {
+    // Lot v155 : 4/3, 3/2, 9/8 et 16/9 sont dans les 2025 modes : aucune information à montrer (Simon, 18 h 18).
+    const entry = intervalEntryForSelection();
+    return entry && !["4/3", "3/2", "9/8", "16/9"].includes(entry.ratio) ? "intervalles" : null;
+  }
   return null;
 }
 
@@ -29893,7 +29908,48 @@ function melodicTetrachordBaseFamily(code) {
 
 
 
-/** Une liste groupée par nom de base; chaque élément : { mode, key, isCurrent, onSelect, prefix }. */
+/** « 12L13 (13/12 7/6) » : code court au code de couleur, puis les deux notes intérieures (lot v155, Simon). */
+function appendMelodicShortTetrachord(container, code) {
+  const entry = MELODIC_RESERVOIR_BY_CODE.get(code);
+  const piece = document.createElement("span");
+  piece.className = "melodic-modulation-tetrachord";
+  appendColorizedTetrachordCode(piece, entry?.shortCode ?? code);
+  if (entry) {
+    piece.append(document.createTextNode(" ("));
+    entry.ratios.slice(1, 3).forEach((ratio, index) => {
+      if (index) piece.append(document.createTextNode(" "));
+      piece.append(createColorizedRatio(ratio));
+    });
+    piece.append(document.createTextNode(")"));
+  }
+  container.append(piece);
+}
+
+function createMelodicModulationChoice(item) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "modulation-target-button melodic-modulation-button";
+  button.dataset.melodicModulation = item.key;
+  button.classList.toggle("is-previewed", Boolean(item.isCurrent));
+  button.setAttribute("aria-pressed", String(Boolean(item.isCurrent)));
+  const specific = document.createElement("span");
+  specific.className = "melodic-modulation-codes";
+  appendMelodicShortTetrachord(specific, item.mode.lower);
+  specific.append(document.createTextNode(" + "));
+  appendMelodicShortTetrachord(specific, item.mode.upper);
+  button.append(specific);
+  // Les lignes les plus longues (Phrygien 3 enh., limite 13 à grands nombres) un peu plus petit, pour tenir sur une
+  // ligne : même exception qu'ailleurs (lot v154), selon la longueur du texte.
+  button.classList.toggle("is-long", specific.textContent.length >= 42);
+  button.title = `${item.prefix ? `${item.prefix} : ` : ""}${formatModeLabel(item.mode.label)}`;
+  button.addEventListener("click", item.onSelect);
+  return button;
+}
+
+/** Lot v155 (Simon, 13 décembre 2026, 17 h 39 à 18 h 20) : une ligne par gamme (nom de base en entier, avec les deux
+ *  familles : « Ionien ♭2 (Phryg3 + Maj) »); un clic sur le nom montre le choix par défaut (le premier dans l'ordre);
+ *  le triangle ouvre ses combinaisons (codes courts et deux notes; pour un intervalle, une ligne par place, avec « + n »).
+ *  Groupe ouvert : celui du choix en aperçu; tout ouvert en grande fenêtre. */
 function createMelodicModulationGroups(sectionKey, items) {
   melodicModulationOpenGroups ??= new Set();
   const container = document.createElement("div");
@@ -29903,61 +29959,90 @@ function createMelodicModulationGroups(sectionKey, items) {
     if (!groups.has(item.mode.family)) groups.set(item.mode.family, []);
     groups.get(item.mode.family).push(item);
   });
+  const expanded = modulationColumnWindow.expanded;
   groups.forEach((groupItems, baseName) => {
     const groupKey = `${sectionKey}|${baseName}`;
+    const first = groupItems[0].mode;
+    const open = expanded || melodicModulationOpenGroups.has(groupKey) || groupItems.some((item) => item.isCurrent);
     const group = document.createElement("div");
     group.className = "melodic-modulation-group";
-    const name = document.createElement("div");
-    name.className = "melodic-modulation-group-name";
-    // Un nom trop long prend son abréviation, nom complet au survol.
-    name.textContent = modulationColumnWindow.expanded ? baseName : modeFamilyAbbreviationFromName(baseName);
-    name.title = baseName;
-    const list = document.createElement("div");
-    list.className = "melodic-modulation-items";
-    const currentIndex = groupItems.findIndex((item) => item.isCurrent);
-    // Lot v153 : la fenêtre agrandie montre tout.
-    const open = modulationColumnWindow.expanded || melodicModulationOpenGroups.has(groupKey)
-      || currentIndex >= MELODIC_MODULATION_SHOWN;
-    const shown = open ? groupItems : groupItems.slice(0, MELODIC_MODULATION_SHOWN);
-    shown.forEach((item) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "modulation-target-button melodic-modulation-button";
-      button.dataset.melodicModulation = item.key;
-      button.classList.toggle("is-previewed", Boolean(item.isCurrent));
-      button.setAttribute("aria-pressed", String(Boolean(item.isCurrent)));
-      if (item.prefix) {
-        const prefix = document.createElement("span");
-        prefix.className = "melodic-modulation-degrees";
-        prefix.textContent = item.prefix;
-        button.append(prefix);
-      }
-      // Lot v153 (Simon, 13 décembre 2026, 11 h 58) : les tétracordes avec leur nom entier, comme dans la section
-      // Tétracordes (« Phryg3-60L5 + Phryg3-60L5 »); un choix par ligne.
-      const specific = document.createElement("span");
-      specific.className = "melodic-modulation-codes";
-      appendColorizedTetrachordCode(specific, item.mode.lower);
-      specific.append(document.createTextNode(" + "));
-      appendColorizedTetrachordCode(specific, item.mode.upper);
-      button.append(specific);
-      button.title = `${item.prefix ? `${item.prefix} : ` : ""}${formatModeLabel(item.mode.label)}`;
-      button.addEventListener("click", item.onSelect);
-      list.append(button);
+    group.classList.toggle("is-open", open);
+    const head = document.createElement("div");
+    head.className = "melodic-modulation-group-head";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "melodic-modulation-toggle";
+    toggle.dataset.melodicModulationToggle = groupKey;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", `${open ? "Fermer" : "Ouvrir"} ${baseName}`);
+    toggle.textContent = open ? "▾" : "▸";
+    toggle.disabled = expanded;
+    toggle.addEventListener("click", () => {
+      if (open) melodicModulationOpenGroups.delete(groupKey);
+      else melodicModulationOpenGroups.add(groupKey);
+      render();
     });
-    if (groupItems.length > shown.length) {
-      const more = document.createElement("button");
-      more.type = "button";
-      more.className = "melodic-modulation-more";
-      more.dataset.melodicModulationMore = groupKey;
-      more.textContent = `+ ${groupItems.length - shown.length}`;
-      more.title = `Montrer les ${groupItems.length} modes`;
-      more.addEventListener("click", () => {
-        melodicModulationOpenGroups.add(groupKey);
-        render();
-      });
-      list.append(more);
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "melodic-modulation-group-name";
+    name.dataset.melodicModulationGroup = groupKey;
+    name.classList.toggle("is-previewed", groupItems.some((item) => item.isCurrent));
+    const short = { "Majeur": "Maj", "Mineur": "Min", "Phrygien": "Phryg", "Phrygien 3": "Phryg3" };
+    const families = `${short[melodicTetrachordBaseFamily(first.lower)] ?? ""} + ${short[melodicTetrachordBaseFamily(first.upper)] ?? ""}`;
+    name.textContent = `${baseName} (${families})`;
+    name.title = `${baseName} : choix par défaut (${groupItems.length} combinaison${groupItems.length > 1 ? "s" : ""})`;
+    name.addEventListener("click", groupItems[0].onSelect);
+    const count = document.createElement("span");
+    count.className = "melodic-modulation-count";
+    count.textContent = String(groupItems.length);
+    count.setAttribute("aria-label", `${groupItems.length} combinaisons`);
+    head.append(toggle, name, count);
+    group.append(head);
+    if (open) {
+      const list = document.createElement("div");
+      list.className = "melodic-modulation-items";
+      if (groupItems.some((item) => item.prefix)) {
+        // Intervalles : une ligne par place de l'intervalle (degrés), son choix par défaut, puis « + n ».
+        const places = new Map();
+        groupItems.forEach((item) => {
+          if (!places.has(item.prefix)) places.set(item.prefix, []);
+          places.get(item.prefix).push(item);
+        });
+        places.forEach((placeItems, place) => {
+          const placeKey = `${groupKey}|${place}`;
+          const placeOpen = expanded || melodicModulationOpenGroups.has(placeKey);
+          const row = document.createElement("div");
+          row.className = "melodic-modulation-place";
+          const label = document.createElement("span");
+          label.className = "melodic-modulation-degrees";
+          label.textContent = place;
+          const choices = document.createElement("div");
+          choices.className = "melodic-modulation-place-choices";
+          // Fermée : le choix par défaut, et le choix en aperçu s'il est ailleurs dans la liste.
+          const shown = placeOpen ? placeItems
+            : placeItems.filter((item, index) => index === 0 || item.isCurrent);
+          shown.forEach((item) => choices.append(createMelodicModulationChoice(item)));
+          if (!placeOpen && placeItems.length > shown.length) {
+            const more = document.createElement("button");
+            more.type = "button";
+            more.className = "melodic-modulation-more";
+            more.dataset.melodicModulationMore = placeKey;
+            more.textContent = `+ ${placeItems.length - shown.length}`;
+            more.title = `Montrer les ${placeItems.length} combinaisons`;
+            more.addEventListener("click", () => {
+              melodicModulationOpenGroups.add(placeKey);
+              render();
+            });
+            choices.append(more);
+          }
+          row.append(label, choices);
+          list.append(row);
+        });
+      } else {
+        groupItems.forEach((item) => list.append(createMelodicModulationChoice(item)));
+      }
+      group.append(list);
     }
-    group.append(name, list);
     container.append(group);
   });
   return container;
@@ -30076,7 +30161,8 @@ function melodicIntervalModulationSections() {
       mode: candidate.mode,
       key: `${candidate.mode.id}|${candidate.modeTonic}|${candidate.lowerIndex}|${candidate.upperIndex}`,
       prefix: `${candidate.mode.degreeLabels[candidate.lowerIndex]}–${candidate.mode.degreeLabels[candidate.upperIndex]}`,
-      isCurrent: Boolean(current) && intervalFunctionPreviewMatchesContext(intervalFunctionPreviewFromContext(current), candidate),
+      isCurrent: Boolean(current) && current.mode.id === candidate.mode.id && current.modeTonic === candidate.modeTonic
+        && current.lowerIndex === candidate.lowerIndex && current.upperIndex === candidate.upperIndex,
       onSelect: () => previewIntervalFunctionMode(
         { key: `m:${candidate.lowerIndex}-${candidate.upperIndex}` },
         candidate,
@@ -30104,25 +30190,6 @@ function renderMelodicModulations(kind) {
     melodicModulationColumn.signature = signature;
   }
   melodicModulationColumn.index = Math.min(Math.max(0, melodicModulationColumn.index), Math.max(0, sections.length - 1));
-  // Les flèches au-dessus de la colonne, sur son axe (la barre du haut est occupée par Confirmer et Annuler).
-  if (sections.length > 1) {
-    const navigation = document.createElement("div");
-    navigation.className = "melodic-modulation-navigation";
-    navigation.setAttribute("role", "group");
-    navigation.setAttribute("aria-label", "Parcourir les colonnes");
-    [["-1", "Colonne précédente", "M7 2 2 6.5 7 11M2.5 6.5H20"], ["1", "Colonne suivante", "m15 2 5 4.5-5 4.5M2 6.5h17.5"]]
-      .forEach(([step, label, path]) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.melodicModulationStep = step;
-        button.setAttribute("aria-label", label);
-        button.title = label;
-        button.innerHTML = `<svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="${path}" /></svg>`;
-        button.addEventListener("click", () => moveMelodicModulationColumn(Number(step)));
-        navigation.append(button);
-      });
-    container.append(navigation);
-  }
   container.append(...sections);
   elements.modulationList.replaceChildren(container);
 }
@@ -30136,13 +30203,9 @@ function fitMelodicModulationColumns(list) {
   melodicModulationColumn ??= { index: 0, signature: "" };
   const index = melodicModulationColumn.index;
   sections.forEach((section, sectionIndex) => { section.hidden = !expanded && sectionIndex !== index; });
-  if (elements.modulationColumnNavigation) elements.modulationColumnNavigation.hidden = true;
-  const navigation = list.querySelector(":scope > .melodic-modulation-navigation");
-  if (navigation) {
-    navigation.hidden = expanded;
-    navigation.querySelector('[data-melodic-modulation-step="-1"]').disabled = index <= 0;
-    navigation.querySelector('[data-melodic-modulation-step="1"]').disabled = index >= sections.length - 1;
-  }
+  // Lot v155 : les mêmes flèches qu'en Harm., sur leur ligne au-dessus de la colonne.
+  updateModulationColumnNavigation(sections.length > 1 ? sections.length : 0, index, expanded);
+  alignModulationNavigationToColumn(list, index);
 }
 
 function moveMelodicModulationColumn(direction) {
