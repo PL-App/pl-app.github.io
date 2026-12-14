@@ -8614,3 +8614,76 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .melodic-modulation-place .melodic-modulation-place-choices {
   padding-left: 10px;
 }
+/* Lot v156 (Simon, 14 décembre 2026, 0 h 47 à 1 h 06) : Modulations en Mél. Triangle plus gros, zone de clic plus
+   grande; une seule ligne (abréviation mesurée au besoin); plus de nombres; places des intervalles à ouvrir. */
+.melodic-modulation-group {
+  padding-left: 2px;
+}
+.melodic-modulation-group-head {
+  align-items: center;
+  gap: 0;
+}
+.melodic-modulation-toggle {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  font-size: calc(var(--fs-1) * 1.2);
+  line-height: 1;
+}
+.melodic-modulation-toggle:hover:not(:disabled) {
+  background: #eeeae1;
+}
+.melodic-modulation-group .melodic-modulation-group-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+.melodic-modulation-group .melodic-modulation-items {
+  padding-left: 22px;
+}
+.melodic-modulation-place-head .melodic-modulation-degrees {
+  margin-right: 0;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.melodic-modulation-place-head .melodic-modulation-degrees:hover {
+  background: #eeeae1;
+}
+.melodic-modulation-place-head .melodic-modulation-degrees.is-previewed {
+  font-weight: 600;
+}
+.melodic-modulation-place {
+  display: block;
+}
+.melodic-modulation-place-choices {
+  padding-left: 12px;
+}
+/* « IV : ♮A » : le chiffre romain en poids normal (le titre était en gras), la note un peu plus grosse, alignés sur
+   la même ligne de base. */
+.melodic-modulation-heading {
+  font-weight: 400;
+}
+.melodic-modulation-heading .heji-accidental,
+.melodic-modulation-heading .heji-note {
+  font-size: 1.4em;
+}
+/* En-tête noir de la grande fenêtre : la note en blanc, comme le chiffre. */
+.modulation-control.is-expanded .chord-function-degree-button.is-current :is(.heji-pitch, .heji-accidental, .heji-note, .degree-text, .chord-function-key-colon) {
+  color: #fff !important;
+}
+/* Intervalles : les places un peu moins en retrait, pour que leurs combinaisons tiennent dans le panneau. */
+.melodic-modulation-group .melodic-modulation-items:has(> .melodic-modulation-place) {
+  padding-left: 12px;
+}
+.melodic-modulation-button.is-long.is-longer {
+  font-size: 0.82em;
+}

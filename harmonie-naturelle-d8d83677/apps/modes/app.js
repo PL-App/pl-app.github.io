@@ -16922,7 +16922,11 @@ function createModulationTonicRow(columns) {
       tonic.setAttribute("aria-label", `${tonicName}, degré ${degree}, ${generatorLabel}`);
     }
     // Lot v154 : le survol dit le mouvement, et rien d'autre (Simon, 13 décembre 2026, 14 h 34).
-    tonic.title = degreeMovementTitle(state.modulationAnchor?.selectedTonic ?? state.selectedTonic, column.ratio, degree);
+    // Lot v156 : rien sur la colonne de la tonique actuelle.
+    const sourceTonic = state.modulationAnchor?.selectedTonic ?? state.selectedTonic;
+    if (multiplyAndReduce(sourceTonic, "1/1") !== multiplyAndReduce(column.ratio, "1/1")) {
+      tonic.title = degreeMovementTitle(sourceTonic, column.ratio, degree);
+    }
     line.append(createHejiPitch(column.ratio, false));
     tonic.append(line);
     row.append(tonic);
@@ -17725,7 +17729,13 @@ function appendFunctionDegreeHeading(button, label, tonic) {
   colon.className = "chord-function-key-colon";
   colon.textContent = " :";
   button.append(colon, document.createTextNode(" "), createHejiPitch(tonic, false));
-  button.title = `${label} de ${plainHejiNote(ratioToHeji(tonic))}`;
+  // Lot v156 (Simon, 14 décembre 2026, 0 h 56) : le survol nomme la note de départ (« ♮E devient ii° de ♮D »);
+  // rien sur la colonne de la tonique elle-même.
+  const source = state.selectedTonic;
+  if (source && multiplyAndReduce(source, "1/1") === multiplyAndReduce(tonic, "1/1")) return;
+  button.title = source
+    ? `${plainHejiNote(ratioToHeji(source))} devient ${label} de ${plainHejiNote(ratioToHeji(tonic))}`
+    : `${label} de ${plainHejiNote(ratioToHeji(tonic))}`;
 }
 
 function createIntervalFunctionDegreeSelector(degrees) {
@@ -29861,7 +29871,7 @@ document.querySelector("#mode-category-switch")?.addEventListener?.("click", (ev
 // - Tétracordes : les modes où il est sur I, puis ceux où il est sur V.
 // - Intervalles : les modes qui contiennent l'intervalle, premiers choix du Traité d'abord.
 // - Accords : rien en mélodique (Simon, 23 h 21).
-// Dans chaque groupe (nom de base), trois choix, puis « + n » pour les autres. Un clic montre le mode; Confirmer le
+// Dans chaque groupe (nom de base), les combinaisons, à ouvrir par le triangle (lots v155 et v156). Un clic montre le mode; Confirmer le
 // garde, Annuler revient (comme en harmonique). Les variables sont déclarées avec « var » : la page se dessine une fois
 // avant l'exécution de cette partie.
 
@@ -29896,6 +29906,57 @@ function melodicCommonPitchCount(first, second) {
   let count = 0;
   first.forEach((pitch) => { if (second.has(pitch)) count += 1; });
   return count;
+}
+
+/** Lot v156 (Simon, 14 décembre 2026, 0 h 49) : ordre des modes vers lesquels on module. D'abord le nombre de notes
+ *  altérées (par le nom des notes, par rapport au mode de départ), puis l'éloignement de l'altération dans la suite des
+ *  quintes : depuis Ionien, ♭7, ♭3, ♭6, ♭2, ♭5 (pour deux altérations, la plus éloignée compte d'abord). À égalité, le
+ *  plus brillant d'abord (côté dièses), puis le plus de hauteurs exactes communes, puis l'ordre du Traité. */
+function melodicModeNamePositions(mode, tonic) {
+  // Par les degrés nommés selon les tétracordes (♭2, ♭3, ♯5…), pas par l'écriture HEJI des notes : en limite 11 et 13,
+  // la lettre HEJI ne dit pas la fonction (13/12, ♭2, s'écrit sur la lettre de la seconde haussée).
+  const tonicPosition = tonicFifthsPosition(tonic) ?? 0;
+  return (mode.degreeLabels ?? []).slice(0, 7)
+    .map((label) => tonicPosition + degreeFifthGeneratorDistance(String(label)));
+}
+
+function melodicAlterationProfile(candidate, candidateTonic, sourceMode, sourceTonic) {
+  const source = new Set(melodicModeNamePositions(sourceMode, sourceTonic));
+  const low = Math.min(...source);
+  const high = Math.max(...source);
+  const altered = [...new Set(melodicModeNamePositions(candidate, candidateTonic))]
+    .filter((position) => !source.has(position));
+  const distances = altered.map((position) => (position < low ? low - position : position > high ? position - high : 0));
+  return {
+    count: altered.length,
+    farthest: distances.length ? Math.max(...distances) : 0,
+    total: distances.reduce((sum, distance) => sum + distance, 0),
+    // Plus brillant d'abord : la somme des positions (côté dièses = plus grand).
+    brightness: altered.reduce((sum, position) => sum + position, 0),
+  };
+}
+
+function compareMelodicAlterations(first, second) {
+  return first.profile.count - second.profile.count
+    || first.profile.farthest - second.profile.farthest
+    || first.profile.total - second.profile.total
+    || second.profile.brightness - first.profile.brightness
+    || second.common - first.common
+    || first.mode.melodicOrder - second.mode.melodicOrder;
+}
+
+/** Les gammes se classent par leur choix par défaut (premier dans l'ordre du Traité : sans enh. d'abord), pour qu'une
+ *  écriture enharmonique (♯1 pour ♭2) ne déplace pas la gamme; dans une gamme, chaque combinaison par la même règle. */
+function sortMelodicByAlterations(list) {
+  const reference = new Map();
+  list.forEach((item) => {
+    const known = reference.get(item.mode.family);
+    if (!known || item.mode.melodicOrder < known.mode.melodicOrder) reference.set(item.mode.family, item);
+  });
+  return [...list].sort((first, second) => (
+    compareMelodicAlterations(reference.get(first.mode.family), reference.get(second.mode.family))
+    || compareMelodicAlterations(first, second)
+  ));
 }
 
 function melodicModeIsAvailableAt(mode, tonic) {
@@ -29948,8 +30009,27 @@ function createMelodicModulationChoice(item) {
 
 /** Lot v155 (Simon, 13 décembre 2026, 17 h 39 à 18 h 20) : une ligne par gamme (nom de base en entier, avec les deux
  *  familles : « Ionien ♭2 (Phryg3 + Maj) »); un clic sur le nom montre le choix par défaut (le premier dans l'ordre);
- *  le triangle ouvre ses combinaisons (codes courts et deux notes; pour un intervalle, une ligne par place, avec « + n »).
- *  Groupe ouvert : celui du choix en aperçu; tout ouvert en grande fenêtre. */
+ *  le triangle ouvre ses combinaisons.
+ *  Lot v156 (Simon, 14 décembre 2026, 0 h 49 à 1 h 06) : tout fermé au départ (on ne voit que les gammes), même le
+ *  groupe du choix en cours (son triangle le referme); aucun nombre; pour un intervalle, trois niveaux : la gamme, ses
+ *  places (« 5–7 »), puis la liste complète d'une place. Tout ouvert en grande fenêtre. */
+function createMelodicModulationToggle(key, open, label) {
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "melodic-modulation-toggle";
+  toggle.dataset.melodicModulationToggle = key;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-label", `${open ? "Fermer" : "Ouvrir"} ${label}`);
+  toggle.textContent = open ? "▾" : "▸";
+  toggle.disabled = modulationColumnWindow.expanded;
+  toggle.addEventListener("click", () => {
+    if (open) melodicModulationOpenGroups.delete(key);
+    else melodicModulationOpenGroups.add(key);
+    render();
+  });
+  return toggle;
+}
+
 function createMelodicModulationGroups(sectionKey, items) {
   melodicModulationOpenGroups ??= new Set();
   const container = document.createElement("div");
@@ -29963,46 +30043,31 @@ function createMelodicModulationGroups(sectionKey, items) {
   groups.forEach((groupItems, baseName) => {
     const groupKey = `${sectionKey}|${baseName}`;
     const first = groupItems[0].mode;
-    const open = expanded || melodicModulationOpenGroups.has(groupKey) || groupItems.some((item) => item.isCurrent);
+    const open = expanded || melodicModulationOpenGroups.has(groupKey);
     const group = document.createElement("div");
     group.className = "melodic-modulation-group";
     group.classList.toggle("is-open", open);
     const head = document.createElement("div");
     head.className = "melodic-modulation-group-head";
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "melodic-modulation-toggle";
-    toggle.dataset.melodicModulationToggle = groupKey;
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", `${open ? "Fermer" : "Ouvrir"} ${baseName}`);
-    toggle.textContent = open ? "▾" : "▸";
-    toggle.disabled = expanded;
-    toggle.addEventListener("click", () => {
-      if (open) melodicModulationOpenGroups.delete(groupKey);
-      else melodicModulationOpenGroups.add(groupKey);
-      render();
-    });
     const name = document.createElement("button");
     name.type = "button";
     name.className = "melodic-modulation-group-name";
     name.dataset.melodicModulationGroup = groupKey;
     name.classList.toggle("is-previewed", groupItems.some((item) => item.isCurrent));
     const short = { "Majeur": "Maj", "Mineur": "Min", "Phrygien": "Phryg", "Phrygien 3": "Phryg3" };
-    const families = `${short[melodicTetrachordBaseFamily(first.lower)] ?? ""} + ${short[melodicTetrachordBaseFamily(first.upper)] ?? ""}`;
-    name.textContent = `${baseName} (${families})`;
-    name.title = `${baseName} : choix par défaut (${groupItems.length} combinaison${groupItems.length > 1 ? "s" : ""})`;
+    const families = `(${short[melodicTetrachordBaseFamily(first.lower)] ?? ""} + ${short[melodicTetrachordBaseFamily(first.upper)] ?? ""})`;
+    // Une seule ligne, toujours : l'abréviation seulement si le nom entier ne tient pas (mesuré à l'affichage).
+    name.textContent = `${baseName} ${families}`;
+    name.dataset.fullLabel = name.textContent;
+    name.dataset.shortLabel = `${modeFamilyAbbreviationFromName(baseName)} ${families}`;
     name.addEventListener("click", groupItems[0].onSelect);
-    const count = document.createElement("span");
-    count.className = "melodic-modulation-count";
-    count.textContent = String(groupItems.length);
-    count.setAttribute("aria-label", `${groupItems.length} combinaisons`);
-    head.append(toggle, name, count);
+    head.append(createMelodicModulationToggle(groupKey, open, baseName), name);
     group.append(head);
     if (open) {
       const list = document.createElement("div");
       list.className = "melodic-modulation-items";
       if (groupItems.some((item) => item.prefix)) {
-        // Intervalles : une ligne par place de l'intervalle (degrés), son choix par défaut, puis « + n ».
+        // Intervalles : une ligne par place de l'intervalle (degrés), à ouvrir pour sa liste complète.
         const places = new Map();
         groupItems.forEach((item) => {
           if (!places.has(item.prefix)) places.set(item.prefix, []);
@@ -30011,32 +30076,26 @@ function createMelodicModulationGroups(sectionKey, items) {
         places.forEach((placeItems, place) => {
           const placeKey = `${groupKey}|${place}`;
           const placeOpen = expanded || melodicModulationOpenGroups.has(placeKey);
-          const row = document.createElement("div");
-          row.className = "melodic-modulation-place";
-          const label = document.createElement("span");
+          const placeGroup = document.createElement("div");
+          placeGroup.className = "melodic-modulation-place";
+          placeGroup.classList.toggle("is-open", placeOpen);
+          const placeHead = document.createElement("div");
+          placeHead.className = "melodic-modulation-group-head melodic-modulation-place-head";
+          const label = document.createElement("button");
+          label.type = "button";
           label.className = "melodic-modulation-degrees";
+          label.classList.toggle("is-previewed", placeItems.some((item) => item.isCurrent));
           label.textContent = place;
-          const choices = document.createElement("div");
-          choices.className = "melodic-modulation-place-choices";
-          // Fermée : le choix par défaut, et le choix en aperçu s'il est ailleurs dans la liste.
-          const shown = placeOpen ? placeItems
-            : placeItems.filter((item, index) => index === 0 || item.isCurrent);
-          shown.forEach((item) => choices.append(createMelodicModulationChoice(item)));
-          if (!placeOpen && placeItems.length > shown.length) {
-            const more = document.createElement("button");
-            more.type = "button";
-            more.className = "melodic-modulation-more";
-            more.dataset.melodicModulationMore = placeKey;
-            more.textContent = `+ ${placeItems.length - shown.length}`;
-            more.title = `Montrer les ${placeItems.length} combinaisons`;
-            more.addEventListener("click", () => {
-              melodicModulationOpenGroups.add(placeKey);
-              render();
-            });
-            choices.append(more);
+          label.addEventListener("click", placeItems[0].onSelect);
+          placeHead.append(createMelodicModulationToggle(placeKey, placeOpen, place), label);
+          placeGroup.append(placeHead);
+          if (placeOpen) {
+            const choices = document.createElement("div");
+            choices.className = "melodic-modulation-place-choices";
+            placeItems.forEach((item) => choices.append(createMelodicModulationChoice(item)));
+            placeGroup.append(choices);
           }
-          row.append(label, choices);
-          list.append(row);
+          list.append(placeGroup);
         });
       } else {
         groupItems.forEach((item) => list.append(createMelodicModulationChoice(item)));
@@ -30046,6 +30105,28 @@ function createMelodicModulationGroups(sectionKey, items) {
     container.append(group);
   });
   return container;
+}
+
+/** Lot v156 : un nom de gamme qui ne tient pas sur une ligne prend son abréviation (nom entier au survol); une
+ *  combinaison qui dépasse le panneau s'écrit un peu plus petit (même exception que le lot v155), mesuré à l'écran. */
+function fitMelodicModulationGroupNames(root) {
+  const limit = root.getBoundingClientRect().right;
+  root.querySelectorAll(".melodic-modulation-section:not([hidden]) .melodic-modulation-button").forEach((button) => {
+    if (!button.getBoundingClientRect().width) return;
+    button.classList.remove("is-longer");
+    if (button.getBoundingClientRect().right <= limit + 0.5) return;
+    button.classList.add("is-long");
+    if (button.getBoundingClientRect().right > limit + 0.5) button.classList.add("is-longer");
+  });
+  root.querySelectorAll(".melodic-modulation-section:not([hidden]) .melodic-modulation-group-name").forEach((name) => {
+    if (!name.dataset.fullLabel) return;
+    name.textContent = name.dataset.fullLabel;
+    name.removeAttribute("title");
+    if (name.clientWidth && name.scrollWidth > name.clientWidth + 1 && name.dataset.shortLabel !== name.dataset.fullLabel) {
+      name.textContent = name.dataset.shortLabel;
+      name.title = name.dataset.fullLabel;
+    }
+  });
 }
 
 function createMelodicModulationSection(sectionKey, heading, items) {
@@ -30060,7 +30141,10 @@ function createMelodicModulationSection(sectionKey, heading, items) {
     degree.className = "modulation-tonic-degree";
     degree.textContent = `${heading.degree} :`;
     title.append(degree, createHejiPitch(heading.tonic, false));
-    title.title = degreeMovementTitle(heading.sourceTonic, heading.tonic, heading.degree);
+    // Lot v156 : pas de survol sur la tonique actuelle (« ♮A reste I » n'apprend rien).
+    if (multiplyAndReduce(heading.sourceTonic, "1/1") !== multiplyAndReduce(heading.tonic, "1/1")) {
+      title.title = degreeMovementTitle(heading.sourceTonic, heading.tonic, heading.degree);
+    }
   } else {
     title.textContent = heading;
   }
@@ -30093,13 +30177,14 @@ function melodicModeModulationSections() {
     { key: "V", tonic: multiplyAndReduce(tonic, "4/3"), keeps: (candidate) => candidate.upper === mode.lower },
   ];
   return directions.map((direction) => {
-    const items = MELODIC_MODE_PRESETS
+    const ranked = MELODIC_MODE_PRESETS
       .filter((candidate) => direction.keeps(candidate) && melodicModeIsAvailableAt(candidate, direction.tonic))
       .map((candidate) => ({
         mode: candidate,
         common: melodicCommonPitchCount(melodicModePitches(candidate, direction.tonic), sourcePitches),
-      }))
-      .sort((first, second) => second.common - first.common || first.mode.melodicOrder - second.mode.melodicOrder)
+        profile: melodicAlterationProfile(candidate, direction.tonic, mode, tonic),
+      }));
+    const items = sortMelodicByAlterations(ranked)
       .map(({ mode: candidate }) => ({
         mode: candidate,
         key: `${direction.key}|${candidate.id}`,
@@ -30125,14 +30210,17 @@ function melodicTetrachordModulationSections() {
   const currentPitches = current ? melodicModePitches(current.mode, current.modeTonic) : new Set();
   const candidates = tetrachordContextCandidates();
   return [[0, "Sur I"], [4, "Sur V"]].map(([lowerIndex, heading]) => {
-    const items = candidates
+    const ranked = candidates
       .filter((candidate) => candidate.mode.melodic && candidate.lowerIndex === lowerIndex)
       .map((candidate) => ({
         candidate,
+        mode: candidate.mode,
         common: melodicCommonPitchCount(melodicModePitches(candidate.mode, candidate.modeTonic), currentPitches),
-      }))
-      .sort((first, second) => second.common - first.common
-        || first.candidate.mode.melodicOrder - second.candidate.mode.melodicOrder)
+        profile: current
+          ? melodicAlterationProfile(candidate.mode, candidate.modeTonic, current.mode, current.modeTonic)
+          : { count: 0, farthest: 0, total: 0, brightness: 0 },
+      }));
+    const items = sortMelodicByAlterations(ranked)
       .map(({ candidate }) => ({
         mode: candidate.mode,
         key: `${lowerIndex}|${candidate.mode.id}|${candidate.modeTonic}`,
@@ -30206,6 +30294,7 @@ function fitMelodicModulationColumns(list) {
   // Lot v155 : les mêmes flèches qu'en Harm., sur leur ligne au-dessus de la colonne.
   updateModulationColumnNavigation(sections.length > 1 ? sections.length : 0, index, expanded);
   alignModulationNavigationToColumn(list, index);
+  fitMelodicModulationGroupNames(list);
 }
 
 function moveMelodicModulationColumn(direction) {
