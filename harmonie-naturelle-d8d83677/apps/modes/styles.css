@@ -8687,3 +8687,46 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .melodic-modulation-button.is-long.is-longer {
   font-size: 0.82em;
 }
+/* Lot v157 (Simon, 14 décembre 2026, 10 h 48) : fenêtre Filtres à la largeur de son contenu; sections Niveaux, Limites,
+   Tétracordes (Harm.), Gammes et Tétracordes (Mél.); « Retirer les filtres » dans la bande Type quand un filtre est
+   actif; bouton Filtres en gras quand un filtre est actif. */
+.mode-filter-dialog { width: fit-content; min-width: min(380px, 100%); max-width: 100%; }
+.mode-filter-section-title { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; }
+.mode-filter-section-title:first-child { margin-top: 4px; }
+.mode-filter-section-title h3 { flex: 1 1 auto; margin: 0; font-size: var(--fs-1); font-weight: 600; }
+.mode-filter-text-button, .mode-filter-actions .mode-filter-reset-all { min-height: 26px; padding: 2px 10px; border: 1px solid var(--line);
+  border-radius: 5px; background: transparent; color: var(--ink); cursor: pointer; font: inherit; font-size: var(--fs-1); }
+.mode-filter-text-button:hover, .mode-filter-actions .mode-filter-reset-all:hover:not(:disabled) { background: #eeeae1; }
+.mode-filter-actions .mode-filter-reset-all:disabled { cursor: default; opacity: 0.45; }
+.mode-filter-inline { gap: 18px; padding-left: 26px; }
+.mode-filter-inline label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.mode-filter-family label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.mode-filter-family .mode-filter-name { font-weight: 600; }
+.mode-filter-row.mode-filter-sub.mode-filter-tetrachord, .mode-filter-row.mode-filter-sub.mode-filter-base { display: flex; align-items: center; gap: 8px; cursor: pointer; padding-left: 52px; }
+.mode-filter-row.mode-filter-sub.mode-filter-base { padding-left: 26px; }
+.primary-selection .selection-kind-switch .mode-filter-button.is-active { font-weight: 600; }
+.mode-filter-band-reset { position: absolute; z-index: 2; padding: 1px 8px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+  color: var(--ink); cursor: pointer; font: inherit; font-size: calc(var(--fs-1) * 0.9); white-space: nowrap; }
+.mode-filter-band-reset:hover { background: #eeeae1; }
+.mode-filter-band-reset[hidden] { display: none; }
+/* Lot v157 : tétracorde gardé en tête, l'autre moitié en escalier (Simon, 14 décembre 2026, 10 h 41). */
+.melodic-modulation-group .melodic-modulation-items.is-staircase {
+  grid-template-columns: max-content max-content;
+  column-gap: 0;
+  justify-items: start;
+}
+.melodic-modulation-items.is-staircase .melodic-modulation-kept {
+  padding: 2px 3px 3px;
+  white-space: nowrap;
+}
+.melodic-modulation-items.keeps-lower .melodic-modulation-kept { grid-column: 1; }
+.melodic-modulation-items.keeps-lower .melodic-modulation-button { grid-column: 2; }
+.melodic-modulation-items.keeps-upper .melodic-modulation-kept { grid-column: 2; grid-row: 1; }
+.melodic-modulation-items.keeps-upper .melodic-modulation-button { grid-column: 1; }
+/* Lot v157 (Simon, 10 h 38) : la colonne ne bouge plus quand on ouvre ou ferme une gamme : bloc aligné à gauche, même
+   marge partout (titre et flèches restent centrés). */
+.melodic-modulation-groups {
+  width: auto;
+  margin-inline: 0;
+}
+.melodic-modulation-items.is-staircase .melodic-modulation-kept { font-size: var(--modulation-result-font-size, var(--fs-1)); line-height: 1.35; }

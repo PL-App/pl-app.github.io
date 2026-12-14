@@ -5238,7 +5238,7 @@ function concordantIntervalCatalog() {
   if (concordantIntervalCatalogCache?.category === category) return concordantIntervalCatalogCache.entries;
   const entries = new Map();
   const nameCache = new Map();
-  (category === "melodic" ? MELODIC_MODE_PRESETS : levelFilteredModePresets()).forEach((mode) => {
+  (category === "melodic" ? MELODIC_MODE_PRESETS.filter(modeLevelIsActive) : levelFilteredModePresets()).forEach((mode) => {
     const { groupIndex, familyIndex, presetIndex } = mode;
     mode.ratios.forEach((lowerRatio, lowerIndex) => {
       mode.ratios.slice(lowerIndex + 1).forEach((upperRatio, offset) => {
@@ -6456,10 +6456,86 @@ function storedActiveModeIds() {
 
 let activeModeIds = storedActiveModeIds();
 
-/** Le mode fait-il partie des modes choisis dans la fenêtre Filtres ? Les modes à vocation mélodique n'ont pas de
- *  filtre (pas de niveaux). */
+// Lot v157 (Simon, 14 décembre 2026, 10 h 48 à 10 h 50) : trois filtres de plus, dans la même fenêtre. Limites (modes à
+// vocation harmonique : L5, L7, L11, L13), tétracordes (retirer un tétracorde retire tous les modes qui l'utilisent,
+// dans les deux catégories) et gammes des modes à vocation mélodique (les 16 noms de base, en bloc). Ce qui est filtré
+// n'est plus proposé nulle part (menus, Liste, Modulations, Rotations). Gardés dans le navigateur.
+const MODE_EXTRA_FILTER_STORAGE_KEY = "hn-mode-filters-v2";
+var modeFilterVersion = 0;
+
+function storedModeExtraFilters() {
+  const empty = { limits: new Set(), tetrachords: new Set(), melodicBases: new Set() };
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(MODE_EXTRA_FILTER_STORAGE_KEY) ?? "null");
+    if (stored && typeof stored === "object") {
+      return {
+        limits: new Set(Array.isArray(stored.limits) ? stored.limits : []),
+        tetrachords: new Set(Array.isArray(stored.tetrachords) ? stored.tetrachords : []),
+        melodicBases: new Set(Array.isArray(stored.melodicBases) ? stored.melodicBases : []),
+      };
+    }
+  } catch { /* réglage facultatif */ }
+  return empty;
+}
+
+let modeExtraFilters = storedModeExtraFilters();
+
+function saveModeExtraFilters() {
+  try {
+    window.localStorage.setItem(MODE_EXTRA_FILTER_STORAGE_KEY, JSON.stringify({
+      limits: [...modeExtraFilters.limits],
+      tetrachords: [...modeExtraFilters.tetrachords],
+      melodicBases: [...modeExtraFilters.melodicBases],
+    }));
+  } catch { /* réglage facultatif */ }
+}
+
+/** « L7sm » → « L7 » : la limite seule, pour le filtre. */
+function modeFilterLimit(mode) {
+  return String(mode?.limit ?? "").match(/^L\d+/)?.[0] ?? "";
+}
+
+/** Un mode passe le filtre des tétracordes si une de ses constructions n'utilise que des tétracordes gardés. */
+function tetrachordFilterAllows(mode) {
+  if (!modeExtraFilters.tetrachords.size) return true;
+  const constructions = mode?.tetrachords ?? [];
+  if (!constructions.length) return true;
+  return constructions.some((pair) => pair.every((code) => !modeExtraFilters.tetrachords.has(code)));
+}
+
+/** Le mode fait-il partie des modes gardés par la fenêtre Filtres ? Modes à vocation harmonique : niveaux (mode par
+ *  mode), limites, tétracordes; à vocation mélodique : gammes et tétracordes (pas de niveaux). */
 function modeLevelIsActive(mode) {
-  return Boolean(mode) && (Boolean(mode.melodic) || activeModeIds.has(mode.id));
+  if (!mode) return false;
+  if (mode.melodic) return !modeExtraFilters.melodicBases.has(mode.family) && tetrachordFilterAllows(mode);
+  return activeModeIds.has(mode.id) && !modeExtraFilters.limits.has(modeFilterLimit(mode)) && tetrachordFilterAllows(mode);
+}
+
+function modeFiltersAreDefault() {
+  const defaults = defaultActiveModeIds();
+  return !modeExtraFilters.limits.size && !modeExtraFilters.tetrachords.size && !modeExtraFilters.melodicBases.size
+    && defaults.size === activeModeIds.size && [...defaults].every((id) => activeModeIds.has(id));
+}
+
+function modeFiltersChanged() {
+  modeFilterVersion += 1;
+  concordantIntervalCatalogCache = null;
+  networkConnectionStatsCache = { key: "", value: null };
+  networkConnectionStatsMemo.clear();
+}
+
+function setModeExtraFilter(kind, values, excluded) {
+  values.forEach((value) => (excluded ? modeExtraFilters[kind].add(value) : modeExtraFilters[kind].delete(value)));
+  saveModeExtraFilters();
+  modeFiltersChanged();
+}
+
+/** « Retirer tous les filtres » : niveaux 1 et 2 (le défaut), aucune limite, aucun tétracorde, aucune gamme retirés. */
+function resetAllModeFilters() {
+  modeExtraFilters = { limits: new Set(), tetrachords: new Set(), melodicBases: new Set() };
+  saveModeExtraFilters();
+  setModesActive(MODE_PRESETS, false);
+  setModesActive(MODE_PRESETS.filter((mode) => DEFAULT_MODE_LEVELS.includes(mode.level ?? 1)), true);
 }
 
 // Lot v150 : catégorie des modes montrés dans Modes, « harmonic » ou « melodic » (interrupteur H | M). Elle suit le
@@ -6471,11 +6547,17 @@ function modeCategory() {
 }
 
 function activeTetrachordCatalog() {
-  return modeCategory() === "melodic" ? MELODIC_TETRACHORD_CATALOG : TETRACHORD_CATALOG;
+  const catalog = modeCategory() === "melodic" ? MELODIC_TETRACHORD_CATALOG : TETRACHORD_CATALOG;
+  // Lot v157 : un tétracorde retiré par le filtre n'est plus proposé.
+  return modeExtraFilters.tetrachords.size
+    ? catalog.filter((entry) => !modeExtraFilters.tetrachords.has(entry.code)) : catalog;
 }
 
 function activeTetrachordGroups() {
-  return modeCategory() === "melodic" ? MELODIC_TETRACHORD_GROUPS : modeTetrachordApi.groups;
+  const groups = modeCategory() === "melodic" ? MELODIC_TETRACHORD_GROUPS : modeTetrachordApi.groups;
+  if (!modeExtraFilters.tetrachords.size) return groups;
+  return groups.map((group) => ({ ...group, codes: group.codes.filter((code) => !modeExtraFilters.tetrachords.has(code)) }))
+    .filter((group) => group.codes.length);
 }
 
 const melodicModeIdsAtTonicCache = new WeakMap();
@@ -6486,8 +6568,9 @@ function melodicModeIdsAvailableForTonic(tonic) {
     byTonic = new Map();
     melodicModeIdsAtTonicCache.set(appliedNetworkConfiguration, byTonic);
   }
-  if (!byTonic.has(tonic)) byTonic.set(tonic, new Set(melodicModesAvailableForTonic(tonic).map((mode) => mode.id)));
-  return byTonic.get(tonic);
+  const key = `${tonic}|${modeFilterVersion}`;
+  if (!byTonic.has(key)) byTonic.set(key, new Set(melodicModesAvailableForTonic(tonic).map((mode) => mode.id)));
+  return byTonic.get(key);
 }
 
 function activeModeGroups() {
@@ -6504,7 +6587,7 @@ function melodicModesAvailableForTonic(tonic) {
   if (!byTonic.has(tonic)) {
     byTonic.set(tonic, MELODIC_MODE_PRESETS.filter((mode) => networkAdmitsModeAtTonic(tonic, mode)));
   }
-  return [...byTonic.get(tonic)];
+  return byTonic.get(tonic).filter(modeLevelIsActive);
 }
 
 function levelFilteredModePresets() {
@@ -6512,7 +6595,8 @@ function levelFilteredModePresets() {
 }
 
 function modeFilterKey() {
-  return MODE_PRESETS.map((mode) => (activeModeIds.has(mode.id) ? "1" : "0")).join("");
+  return MODE_PRESETS.map((mode) => (modeLevelIsActive(mode) ? "1" : "0")).join("")
+    + `|${[...modeExtraFilters.tetrachords].sort().join(",")}|${[...modeExtraFilters.melodicBases].sort().join(",")}`;
 }
 
 function setModesActive(modes, active) {
@@ -6522,9 +6606,7 @@ function setModesActive(modes, active) {
   try {
     window.localStorage.setItem(MODE_FILTER_STORAGE_KEY, JSON.stringify([...next]));
   } catch { /* réglage facultatif */ }
-  concordantIntervalCatalogCache = null;
-  networkConnectionStatsCache = { key: "", value: null };
-  networkConnectionStatsMemo.clear();
+  modeFiltersChanged();
 }
 
 function modesAvailableForTonic(tonic, category = modeCategory()) {
@@ -6580,7 +6662,7 @@ function melodicModeRotationRelations(targetMode) {
     });
   }
   return (melodicRotationIndex.get(targetMode.ratios.join("|")) ?? [])
-    .filter((relation) => relation.sourceMode.id !== targetMode.id);
+    .filter((relation) => relation.sourceMode.id !== targetMode.id && modeLevelIsActive(relation.sourceMode));
 }
 
 function exactModeRotationRelations(targetMode) {
@@ -6940,6 +7022,19 @@ function modeLimitNumber(mode) {
 function fitModeRotationNames() {
   const details = elements.modeRotationDetails;
   if (!details?.querySelectorAll) return;
+  // Lot v157 (Simon, 14 décembre 2026, 10 h 33) : en Mél., les rotations commencent au même endroit que le texte des
+  // menus « I : » et « V : » (information secondaire, alignée sur quelque chose de visible).
+  const measurable = typeof details.getBoundingClientRect === "function" && typeof getComputedStyle === "function";
+  const menu = measurable
+    ? [...document.querySelectorAll(".melodic-tetrachord-button")].find((button) => button.getBoundingClientRect?.().width)
+    : null;
+  const detailsBox = measurable ? details.getBoundingClientRect() : { width: 0, left: 0 };
+  const indent = menu && detailsBox.width
+    ? menu.getBoundingClientRect().left + parseFloat(getComputedStyle(menu).paddingLeft) + parseFloat(getComputedStyle(menu).borderLeftWidth) - detailsBox.left
+    : null;
+  details.querySelectorAll(".mode-rotation-entry").forEach((entry) => {
+    if (entry.style) entry.style.paddingLeft = indent === null ? "" : `${Math.max(0, indent)}px`;
+  });
   details.querySelectorAll(".mode-rotation-entry").forEach((entry) => {
     const names = [".is-full", ".is-short", ".is-tight"].map((name) => entry.querySelector(`.mode-rotation-name${name}`));
     if (names.some((name) => !name)) return;
@@ -13652,6 +13747,20 @@ function ensureCurrentModeSelection() {
   if (state.catalog !== "modes") return;
   if (state.selectedModeId === ALL_SELECTION_ID) return;
   const requestedMode = selectedModeById();
+  // Lot v157 : un mode à vocation mélodique retiré par le filtre (gamme ou tétracorde) laisse la place au premier mode
+  // gardé, dans l'ordre des gammes du Traité (Ionien, Mixolydien…), plutôt qu'à un mode pris au hasard.
+  if (requestedMode?.melodic && !modeLevelIsActive(requestedMode)) {
+    const order = new Map(MELODIC_MODE_CATALOG.baseNames.map((name, index) => [name, index]));
+    const next = selectableModesAvailableForTonic(state.selectedTonic)
+      .sort((first, second) => (order.get(first.family) ?? 99) - (order.get(second.family) ?? 99)
+        || Number(second.limit === requestedMode.limit) - Number(first.limit === requestedMode.limit)
+        || modeLimitNumber(first) - modeLimitNumber(second)
+        || first.melodicOrder - second.melodicOrder)[0];
+    if (next) {
+      state.selectedModeId = next.id;
+      return;
+    }
+  }
   const selectedMode = resolvedModeSelection(
     state.selectedModeId || DEFAULT_MODE_ID,
     requestedMode?.label || MODE_PRESETS.find((mode) => mode.id === DEFAULT_MODE_ID)?.label,
@@ -29443,7 +29552,8 @@ function addSubmenuScrollArrows(submenu) {
   submenu.addEventListener("scroll", update, { passive: true });
   update();
 }
-// Partie 49 — Fenêtre Filtres des modes (Simon, 7 décembre 2026, maquette approuvée).
+// Partie 49 — Fenêtre Filtres (Simon, 7 décembre 2026, maquette approuvée; lot v157 : limites, tétracordes et gammes des
+// modes à vocation mélodique, « Retirer tous les filtres »).
 // Ouverte par le bouton Filtres de la section Type (Modes). Arborescence niveau, gamme, mode, comme le choix des fonctions
 // du panneau Réseau : une case à chaque étage (tout, rien ou en partie), « Tous les modes » et « Aucun ». Chaque mode
 // montre ses rapports, pour le reconnaître. Aucun nombre (Simon : inutile). Au survol d'un niveau, sa définition (Traité,
@@ -29453,7 +29563,7 @@ function addSubmenuScrollArrows(submenu) {
 const MODE_LEVEL_DEFINITIONS = new Map([1, 2, 3, 4].map((level) => [level, traiteLevelDescription(level)]));
 
 const modeFilterOpenBranches = new Set();
-let modeFilterDialog = null;
+var modeFilterDialog = null;
 
 function modeFilterBranchCheckbox(modes) {
   const checkbox = document.createElement("input");
@@ -29496,11 +29606,126 @@ function appendModeFilterRatios(container, mode) {
   });
 }
 
+function createModeFilterSectionTitle(text, actions = []) {
+  const title = document.createElement("div");
+  title.className = "mode-filter-section-title";
+  const name = document.createElement("h3");
+  name.textContent = text;
+  title.append(name, ...actions);
+  return title;
+}
+
+function createModeFilterTextButton(text, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mode-filter-text-button";
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function createModeFilterCheckbox(checked, indeterminate, onChange) {
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = checked;
+  checkbox.indeterminate = indeterminate;
+  checkbox.setAttribute("aria-checked", indeterminate ? "mixed" : String(checked));
+  checkbox.addEventListener("change", onChange);
+  return checkbox;
+}
+
+/** Lot v157 : limites des modes à vocation harmonique, sur une ligne (cochée = gardée). */
+function renderModeFilterLimits(tree) {
+  tree.append(createModeFilterSectionTitle("Limites"));
+  const row = document.createElement("div");
+  row.className = "mode-filter-row mode-filter-inline";
+  ["L5", "L7", "L11", "L13"].forEach((limit) => {
+    const label = document.createElement("label");
+    label.dataset.filterLimit = limit;
+    const name = document.createElement("span");
+    name.className = "mode-filter-name";
+    appendColorizedModeLimit(name, limit);
+    label.append(createModeFilterCheckbox(!modeExtraFilters.limits.has(limit), false, () => (
+      applyModeExtraFilterChange("limits", [limit], !modeExtraFilters.limits.has(limit))
+    )), name);
+    row.append(label);
+  });
+  tree.append(row);
+}
+
+/** Lot v157 : tétracordes par famille (Harm. : les 19 structurels; Mél. : les 45 du réservoir), à ouvrir. Retirer un
+ *  tétracorde retire tous les modes qui l'utilisent, dans les deux catégories. */
+function renderModeFilterTetrachords(tree, melodic) {
+  tree.append(createModeFilterSectionTitle("Tétracordes"));
+  const groups = melodic ? MELODIC_TETRACHORD_GROUPS : modeTetrachordApi.groups;
+  const catalog = melodic ? MELODIC_TETRACHORD_CATALOG : TETRACHORD_CATALOG;
+  groups.forEach(({ label, codes }) => {
+    const key = `tetracordes|${melodic ? "m" : "h"}|${label}`;
+    const kept = codes.filter((code) => !modeExtraFilters.tetrachords.has(code)).length;
+    const row = document.createElement("div");
+    row.className = "mode-filter-row mode-filter-family";
+    row.setAttribute("role", "treeitem");
+    row.setAttribute("aria-expanded", String(modeFilterOpenBranches.has(key)));
+    const familyLabel = document.createElement("label");
+    const name = document.createElement("span");
+    name.className = "mode-filter-name";
+    name.textContent = label;
+    familyLabel.append(createModeFilterCheckbox(kept === codes.length, kept > 0 && kept < codes.length, () => (
+      applyModeExtraFilterChange("tetrachords", codes, kept === codes.length)
+    )), name);
+    row.append(modeFilterCaret(key, label), familyLabel);
+    tree.append(row);
+    if (!modeFilterOpenBranches.has(key)) return;
+    codes.forEach((code) => {
+      const entry = catalog.find((candidate) => candidate.code === code);
+      const codeRow = document.createElement("label");
+      codeRow.className = "mode-filter-row mode-filter-sub mode-filter-tetrachord";
+      codeRow.dataset.filterTetrachord = code;
+      const codeName = document.createElement("span");
+      codeName.className = "mode-filter-name";
+      if (entry && typeof createTetrachordMenuLabel === "function") codeName.append(createTetrachordMenuLabel(entry));
+      else codeName.textContent = code;
+      codeRow.append(createModeFilterCheckbox(!modeExtraFilters.tetrachords.has(code), false, () => (
+        applyModeExtraFilterChange("tetrachords", [code], !modeExtraFilters.tetrachords.has(code))
+      )), codeName);
+      tree.append(codeRow);
+    });
+  });
+}
+
+/** Lot v157 : les 16 gammes des modes à vocation mélodique, en bloc (cochée = gardée). */
+function renderModeFilterMelodicBases(tree) {
+  tree.append(createModeFilterSectionTitle("Gammes"));
+  MELODIC_MODE_CATALOG.baseNames.forEach((baseName) => {
+    const row = document.createElement("label");
+    row.className = "mode-filter-row mode-filter-sub mode-filter-base";
+    row.dataset.filterMelodicBase = baseName;
+    const name = document.createElement("span");
+    name.className = "mode-filter-name";
+    name.textContent = baseName;
+    row.append(createModeFilterCheckbox(!modeExtraFilters.melodicBases.has(baseName), false, () => (
+      applyModeExtraFilterChange("melodicBases", [baseName], !modeExtraFilters.melodicBases.has(baseName))
+    )), name);
+    tree.append(row);
+  });
+}
+
 function renderModeFilterTree() {
   const tree = modeFilterDialog?.querySelector(".mode-filter-tree");
   if (!tree) return;
   const scroll = tree.scrollTop;
   tree.replaceChildren();
+  syncModeFilterResetButtons();
+  if (modeCategory() === "melodic") {
+    renderModeFilterMelodicBases(tree);
+    renderModeFilterTetrachords(tree, true);
+    tree.scrollTop = scroll;
+    return;
+  }
+  tree.append(createModeFilterSectionTitle("Niveaux", [
+    createModeFilterTextButton("Tous les modes", () => applyModeFilterChange(MODE_PRESETS, true)),
+    createModeFilterTextButton("Aucun", () => applyModeFilterChange(MODE_PRESETS, false)),
+  ]));
   MODE_LEVELS.forEach((level) => {
     const levelModes = MODE_PRESETS.filter((mode) => (mode.level ?? 1) === level);
     if (!levelModes.length) return;
@@ -29554,12 +29779,24 @@ function renderModeFilterTree() {
       });
     });
   });
+  renderModeFilterLimits(tree);
+  renderModeFilterTetrachords(tree, false);
   tree.scrollTop = scroll;
+}
+
+function applyModeExtraFilterChange(kind, values, excluded) {
+  setModeExtraFilter(kind, values, excluded);
+  refreshAfterModeFilterChange();
 }
 
 function applyModeFilterChange(modes, active) {
   setModesActive(modes, active);
+  refreshAfterModeFilterChange();
+}
+
+function refreshAfterModeFilterChange() {
   renderModeFilterTree();
+  syncModeFilterResetButtons();
   // Lot v133 (Simon, 8 décembre 2026) : si le filtre bloque le mode choisi, le remplacer AVANT de refaire le menu, pour
   // que le point de la limite et Variations et rotations suivent le mode affiché.
   if (typeof ensureCurrentModeSelection === "function") ensureCurrentModeSelection();
@@ -29582,29 +29819,26 @@ function buildModeFilterDialog() {
   header.className = "mode-filter-header";
   const title = document.createElement("h2");
   title.id = "mode-filter-title";
-  title.textContent = "Filtres des modes";
+  title.textContent = "Filtres";
   const actions = document.createElement("div");
   actions.className = "mode-filter-actions";
-  const all = document.createElement("button");
-  all.type = "button";
-  all.textContent = "Tous les modes";
-  all.addEventListener("click", () => applyModeFilterChange(MODE_PRESETS, true));
-  const none = document.createElement("button");
-  none.type = "button";
-  none.textContent = "Aucun";
-  none.addEventListener("click", () => applyModeFilterChange(MODE_PRESETS, false));
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "mode-filter-reset-all";
+  reset.textContent = "Retirer tous les filtres";
+  reset.addEventListener("click", resetModeFiltersFromInterface);
   const close = document.createElement("button");
   close.type = "button";
   close.className = "mode-filter-close";
   close.setAttribute("aria-label", "Fermer les filtres");
   close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   close.addEventListener("click", closeModeFilterDialog);
-  actions.append(all, none, close);
+  actions.append(reset, close);
   header.append(title, actions);
   const tree = document.createElement("div");
   tree.className = "mode-filter-tree";
   tree.setAttribute("role", "tree");
-  tree.setAttribute("aria-label", "Modes par niveau et par gamme");
+  tree.setAttribute("aria-label", "Filtres : niveaux, limites, tétracordes, gammes");
   dialog.append(header, tree);
   backdrop.append(dialog);
   backdrop.addEventListener("click", (event) => { if (event.target === backdrop) closeModeFilterDialog(); });
@@ -29632,8 +29866,48 @@ function closeModeFilterDialog() {
 
 function syncModeFilterButton() {
   const button = document.querySelector("#mode-filter-button");
-  // Lot v150 : pas de filtre (ni de niveaux) pour les modes à vocation mélodique.
-  if (button) button.hidden = state.catalog !== "modes" || modeCategory() === "melodic";
+  // Lot v157 : le bouton Filtres en Harm. comme en Mél. (gammes et tétracordes), sur la ligne Modes de la section Type.
+  if (button) button.hidden = false;
+  syncModeFilterResetButtons();
+}
+
+/** Lot v157 (Simon, 14 décembre 2026, 10 h 48) : quand un filtre est actif, le bouton Filtres est en gras et « Retirer
+ *  tous les filtres » paraît dans la bande Type; un clic remet tout par défaut (niveaux 1 et 2, rien d'autre retiré). */
+function syncModeFilterResetButtons() {
+  const active = !modeFiltersAreDefault();
+  document.querySelector("#mode-filter-button")?.classList.toggle("is-active", active);
+  let bandReset = document.querySelector("#mode-filter-band-reset");
+  const toggle = document.querySelector(".kind-section-toggle");
+  if (!bandReset && toggle) {
+    bandReset = document.createElement("button");
+    bandReset.type = "button";
+    bandReset.id = "mode-filter-band-reset";
+    bandReset.className = "mode-filter-band-reset";
+    bandReset.textContent = "Retirer les filtres";
+    bandReset.title = "Retirer tous les filtres";
+    bandReset.addEventListener("click", (event) => {
+      event.stopPropagation();
+      resetModeFiltersFromInterface();
+    });
+    toggle.insertAdjacentElement("afterend", bandReset);
+  }
+  if (bandReset) {
+    bandReset.hidden = !active;
+    // Dans la bande Type, juste après le mot « Type », centré sur la hauteur de la bande.
+    if (active && toggle && toggle.offsetHeight) {
+      const word = toggle.querySelector("span");
+      const left = toggle.offsetLeft + (word ? word.offsetLeft + word.offsetWidth : 40) + 12;
+      bandReset.style.left = `${left}px`;
+      bandReset.style.top = `${toggle.offsetTop + (toggle.offsetHeight - bandReset.offsetHeight) / 2}px`;
+    }
+  }
+  const dialogReset = modeFilterDialog?.querySelector(".mode-filter-reset-all");
+  if (dialogReset) dialogReset.disabled = !active;
+}
+
+function resetModeFiltersFromInterface() {
+  resetAllModeFilters();
+  refreshAfterModeFilterChange();
 }
 
 document.querySelector("#mode-filter-button")?.addEventListener("click", (event) => {
@@ -29986,7 +30260,7 @@ function appendMelodicShortTetrachord(container, code) {
   container.append(piece);
 }
 
-function createMelodicModulationChoice(item) {
+function createMelodicModulationChoice(item, only = null) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "modulation-target-button melodic-modulation-button";
@@ -29995,9 +30269,10 @@ function createMelodicModulationChoice(item) {
   button.setAttribute("aria-pressed", String(Boolean(item.isCurrent)));
   const specific = document.createElement("span");
   specific.className = "melodic-modulation-codes";
-  appendMelodicShortTetrachord(specific, item.mode.lower);
-  specific.append(document.createTextNode(" + "));
-  appendMelodicShortTetrachord(specific, item.mode.upper);
+  // Lot v157 : quand un tétracorde est gardé dans tout le groupe, seule l'autre moitié s'écrit (Simon, 10 h 35).
+  if (only !== "upper") appendMelodicShortTetrachord(specific, item.mode.lower);
+  if (!only) specific.append(document.createTextNode(" + "));
+  if (only !== "lower") appendMelodicShortTetrachord(specific, item.mode.upper);
   button.append(specific);
   // Les lignes les plus longues (Phrygien 3 enh., limite 13 à grands nombres) un peu plus petit, pour tenir sur une
   // ligne : même exception qu'ailleurs (lot v154), selon la longueur du texte.
@@ -30098,7 +30373,28 @@ function createMelodicModulationGroups(sectionKey, items) {
           list.append(placeGroup);
         });
       } else {
-        groupItems.forEach((item) => list.append(createMelodicModulationChoice(item)));
+        // Lot v157 (Simon, 14 décembre 2026, 10 h 35 et 10 h 41) : le tétracorde gardé dans tout le groupe s'écrit une
+        // fois en tête, avec le « + » de son côté; dessous, seulement ceux qui changent, en escalier : à droite du « + »
+        // quand le tétracorde du bas est gardé, à gauche quand c'est celui du haut.
+        const kept = groupItems.every((item) => item.kept === groupItems[0].kept) ? groupItems[0].kept : null;
+        if (kept) {
+          list.classList.add("is-staircase", `keeps-${kept}`);
+          const head = document.createElement("span");
+          head.className = "melodic-modulation-kept";
+          const code = kept === "lower" ? first.lower : first.upper;
+          if (kept === "upper") head.append(document.createTextNode("+ "));
+          appendMelodicShortTetrachord(head, code);
+          if (kept === "lower") head.append(document.createTextNode(" +"));
+          list.append(head);
+          groupItems.forEach((item, index) => {
+            const button = createMelodicModulationChoice(item, kept === "lower" ? "upper" : "lower");
+            // Haut gardé : la tête seule sur sa ligne, les tétracordes du bas en dessous.
+            if (kept === "upper") button.style.gridRow = String(index + 2);
+            list.append(button);
+          });
+        } else {
+          groupItems.forEach((item) => list.append(createMelodicModulationChoice(item)));
+        }
       }
       group.append(list);
     }
@@ -30187,6 +30483,8 @@ function melodicModeModulationSections() {
     const items = sortMelodicByAlterations(ranked)
       .map(({ mode: candidate }) => ({
         mode: candidate,
+        kept: direction.key === "IV" ? "lower" : direction.key === "V" ? "upper"
+          : candidate.lower === mode.lower ? "lower" : "upper",
         key: `${direction.key}|${candidate.id}`,
         isCurrent: preview?.modeId === candidate.id && preview?.tonicRatio === direction.tonic,
         onSelect: () => previewModulationTarget({
@@ -30223,6 +30521,7 @@ function melodicTetrachordModulationSections() {
     const items = sortMelodicByAlterations(ranked)
       .map(({ candidate }) => ({
         mode: candidate.mode,
+        kept: lowerIndex ? "upper" : "lower",
         key: `${lowerIndex}|${candidate.mode.id}|${candidate.modeTonic}`,
         isCurrent: Boolean(current) && current.mode.id === candidate.mode.id && current.modeTonic === candidate.modeTonic
           && current.lowerIndex === candidate.lowerIndex,
