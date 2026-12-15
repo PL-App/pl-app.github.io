@@ -1446,6 +1446,7 @@ const FACTORY_OPTIONS = Object.freeze({
   showTablePanel: true,
   showTableCents: false,
   tableSelectionOnly: false, // lot v158 : « Sélection » (true) ou « Sélection + Mode » (false, défaut)
+  graphSelectionOnly: false, // lot v160 : Graphique en « Sélection » (true) ou « Sélection + Mode » (false, défaut)
   tableShowModeName: false,
   tableShowProportions: false,
   tableFifthsAbove: 0,
@@ -1681,6 +1682,7 @@ const state = {
   showGraphPanel: true,
   showTablePanel: true,
   tableSelectionOnly: false, // lot v158 : « Sélection » (true) ou « Sélection + Mode » (false, défaut)
+  graphSelectionOnly: false, // lot v160 : Graphique en « Sélection » (true) ou « Sélection + Mode » (false, défaut)
   tableShowModeName: false,
   tableShowProportions: false,
   tableFifthsAbove: 0,
@@ -5072,6 +5074,46 @@ const MODE_TABLE_SLOTS = {
 
 const MODE_FAMILY_BOUNDARIES = [3, 6, 9, 13, 16, 19];
 
+// Lot v160 (Simon, 15 décembre 2026, 10 h 53) : UNE façon de faire les tableaux, celle du modèle Word (Sommaire) : deux
+// colonnes pour les degrés 2, 3 et 4 (♭2 | 2, ♭3 | 3, 4 | ♯4), séparées par le trait du degré. Les tableaux du Sommaire
+// et le Tableau en « Sélection » prennent leur grille ici : une plage de lignes de la grille fixe, avec les traits des
+// degrés compris dans la plage.
+const MODE_DEGREE_GROUP_LINES = [1, ...MODE_FAMILY_BOUNDARIES, MODE_TABLE_GRID_WEIGHTS.length + 1];
+
+function patternGridRange(firstLine, lastLine) {
+  return {
+    boundaries: MODE_FAMILY_BOUNDARIES.filter((line) => line > firstLine && line < lastLine),
+    firstLine,
+    lastLine,
+    slots: MODE_TABLE_SLOTS,
+    weights: MODE_TABLE_GRID_WEIGHTS.slice(firstLine - 1, lastLine - 1),
+  };
+}
+
+/** Début du degré (paire de colonnes) qui contient la ligne donnée. */
+function modeDegreeGroupStart(line) {
+  return MODE_DEGREE_GROUP_LINES.filter((groupLine) => groupLine <= line).pop() ?? 1;
+}
+
+/** Fin du degré qui contient la colonne commençant à la ligne donnée. */
+function modeDegreeGroupEnd(line) {
+  return MODE_DEGREE_GROUP_LINES.find((groupLine) => groupLine > line) ?? MODE_TABLE_GRID_WEIGHTS.length + 1;
+}
+
+/** Grille d'une sélection (intervalle, tétracorde, accord) placée sur les degrés d'un mode, comme au Sommaire : du début
+ *  du degré de la note grave à la fin de la colonne de la note aiguë; un accord va jusqu'au bout de son degré et, s'il
+ *  part de la tonique, au moins jusqu'à la quinte (Sommaire : degré 5, 6 ou 7). */
+function selectionGridRange(kind, labels, startsOnTonic) {
+  const spans = labels.map((label) => modeSlot(label, MODE_TABLE_SLOTS));
+  const firstLine = modeDegreeGroupStart(Math.min(...spans.map(([start]) => start)));
+  let lastLine = Math.max(...spans.map(([, end]) => end));
+  if (kind === "accords") {
+    lastLine = modeDegreeGroupEnd(lastLine - 1);
+    if (startsOnTonic) lastLine = Math.max(lastLine, MODE_TABLE_SLOTS["5"][1]);
+  }
+  return patternGridRange(firstLine, lastLine);
+}
+
 // Dans le modèle modal validé, ces proportions sont des discordances : toute
 // l'expression est rouge, au lieu de colorer ses facteurs séparément.
 const DISCORDANT_PROPORTIONS = new Set([
@@ -6110,12 +6152,19 @@ function renderSelectedModeTableBody(mode, options = {}) {
   if (highlightedPitches || highlightedIndices) model.classList.add("is-function-preview");
   model.classList.toggle("is-selection-only", selectionOnly);
   const slots = MODE_TABLE_SLOTS;
-  const selectedSlots = selectionOnly
-    ? [...highlightedIndices].sort((a, b) => a - b).map((index) => modeSlot(tableDegreeLabel(mode.ratios[index], index), slots))
-    : [];
-  const gridWeights = selectionOnly
+  // Lot v160 : en « Sélection », la grille des tableaux du Sommaire (selectionGridRange), deux colonnes par degré; les
+  // colonnes hors de la plage ont une largeur nulle, les cases du mode dans la plage restent vides.
+  const selectedIndices = selectionOnly ? [...highlightedIndices].sort((a, b) => a - b) : [];
+  const selectionGrid = selectionOnly
+    ? selectionGridRange(
+      state.catalog,
+      selectedIndices.map((index) => tableDegreeLabel(mode.ratios[index], index)),
+      selectedIndices[0] === 0,
+    )
+    : null;
+  const gridWeights = selectionGrid
     ? MODE_TABLE_GRID_WEIGHTS.map((weight, track) => (
-      selectedSlots.some(([start, end]) => track + 1 >= start && track + 1 < end) ? weight : 0))
+      track + 1 >= selectionGrid.firstLine && track + 1 < selectionGrid.lastLine ? weight : 0))
     : MODE_TABLE_GRID_WEIGHTS;
   if (selectionOnly) {
     // Largeur de chaque colonne inchangée : le tableau ne garde que la part de largeur de ses colonnes.
@@ -6148,7 +6197,7 @@ function renderSelectedModeTableBody(mode, options = {}) {
     : [{ tonicRatio, fifthOffset: 0 }];
   model.classList.toggle("has-fifth-rows", tonicRows.length > 1);
 
-  (selectionOnly ? selectedSlots.slice(1).map(([start]) => start) : MODE_FAMILY_BOUNDARIES).forEach((gridLine) => {
+  (selectionGrid ? selectionGrid.boundaries : MODE_FAMILY_BOUNDARIES).forEach((gridLine) => {
     appendGridBoundary(degreeRow, gridLine, "mode-family-boundary", gridWeights);
   });
 
@@ -10186,6 +10235,7 @@ function summaryPatternTones(pattern) {
 }
 
 function summaryPatternGrid(pattern, tones) {
+  // Lot v160 : même fabricant de grille que le Tableau en « Sélection » (patternGridRange, partie 5).
   if (pattern.kind === "accords") {
     const usedEnds = tones.map((tone) => modeSlot(tone.slot, MODE_TABLE_SLOTS)[1]);
     const furthestUsedLine = Math.max(MODE_TABLE_SLOTS["5"][1], ...usedEnds);
@@ -10194,22 +10244,12 @@ function summaryPatternGrid(pattern, tones) {
       : furthestUsedLine > MODE_TABLE_SLOTS["5"][1]
         ? MODE_TABLE_SLOTS["6"][1]
         : MODE_TABLE_SLOTS["5"][1];
-    return {
-      boundaries: MODE_FAMILY_BOUNDARIES.filter((line) => line > 1 && line < lastLine),
-      lastLine,
-      slots: MODE_TABLE_SLOTS,
-      weights: MODE_TABLE_GRID_WEIGHTS.slice(0, lastLine - 1),
-    };
+    return patternGridRange(1, lastLine);
   }
   const lastLine = pattern.kind === "modes"
     ? MODE_TABLE_GRID_WEIGHTS.length + 1
     : Math.max(...tones.map((tone) => modeSlot(tone.slot, MODE_TABLE_SLOTS)[1]));
-  return {
-    boundaries: MODE_FAMILY_BOUNDARIES.filter((line) => line > 1 && line < lastLine),
-    lastLine,
-    slots: MODE_TABLE_SLOTS,
-    weights: MODE_TABLE_GRID_WEIGHTS.slice(0, lastLine - 1),
-  };
+  return patternGridRange(1, lastLine);
 }
 
 function summaryChordProportionEntries(tones, distance, grid) {
@@ -12187,6 +12227,7 @@ function normalizedOptionsConfiguration(value) {
     showTablePanel: source.showTablePanel !== false,
     showTableCents: source.showTableCents === true,
     tableSelectionOnly: source.tableSelectionOnly === true,
+    graphSelectionOnly: source.graphSelectionOnly === true,
     tableShowModeName: source.tableShowModeName === true,
     tableShowProportions: source.tableShowProportions === true,
     tableFifthsAbove: normalizedTableFifths(source.tableFifthsAbove),
@@ -14816,8 +14857,24 @@ function selectedGraphRatios() {
   return appliedNetworkConfiguration.sourceMethod === "scala" ? concordantModeRatios() : ["1/1"];
 }
 
+// Lot v160 (Simon, 15 décembre 2026, 11 h 02) : comme au Tableau, le Graphique offre « Sélection » (seulement les notes
+// choisies et leur lien) et « Sélection + Mode » (les autres notes du mode en filigrane, l'affichage d'avant). Dans le
+// type Modes, la sélection est le mode : « Sélection » n'est pas offert.
+function graphSelectionOnly() {
+  return state.graphSelectionOnly === true && state.graphView === "mode" && state.catalog !== "modes"
+    && Boolean(state.selectedTonic) && !catalogOverviewSelected();
+}
+
+/** Choix du menu Affichage du Graphique : « selection » se range dans la vue « mode ». */
+function graphViewChoice() {
+  if (!state.selectedTonic) return "mode";
+  return state.graphView === "mode" && state.graphSelectionOnly === true && state.catalog !== "modes"
+    ? "selection" : state.graphView;
+}
+
 function activeRatios() {
   if (["network", "mode-network"].includes(state.graphView)) return fullNetworkGraphRatios();
+  if (graphSelectionOnly()) return foregroundGraphRatios();
   return selectedGraphRatios();
 }
 
@@ -15597,14 +15654,18 @@ function renderGraphView() {
   const showTonics = graphView === "tonics";
   elements.graphWorkspace.dataset.graphView = graphView;
   elements.graphViewSwitch.hidden = !state.selectedTonic;
-  // « Sélection » et « Sélection + Réseau » dans toutes les vues (Simon, 9 novembre 2026, 17 h 58).
+  // « Sélection » et « Sélection + Réseau » dans toutes les vues (Simon, 9 novembre 2026, 17 h 58). Lot v160 :
+  // « Sélection », « Sélection + Mode » (l'ancienne « Sélection »), puis les autres; « Sélection » grisé dans Modes.
   const selectionWord = "Sélection";
   [elements.graphViewSelect?.querySelector('option[value="mode"]'), document.querySelector('.graph-view-switch [data-graph-view="mode"]')]
-    .forEach((node) => { if (node) node.textContent = selectionWord; });
+    .forEach((node) => { if (node) node.textContent = `${selectionWord} + Mode`; });
   [elements.graphViewSelect?.querySelector('option[value="mode-network"]'), document.querySelector('.graph-view-switch [data-graph-view="mode-network"]')]
     .forEach((node) => { if (node) node.textContent = `${selectionWord} + Réseau`; });
+  const selectionOption = elements.graphViewSelect?.querySelector('option[value="selection"]');
+  if (selectionOption) selectionOption.disabled = state.catalog === "modes";
+  const graphChoice = graphViewChoice();
   if (elements.graphViewSelect) {
-    elements.graphViewSelect.value = graphView;
+    elements.graphViewSelect.value = graphChoice;
     elements.graphViewSelect.disabled = !state.selectedTonic;
   }
   const degreesAvailable = state.catalog === "modes" && ["mode", "mode-network"].includes(graphView);
@@ -15614,7 +15675,7 @@ function renderGraphView() {
   elements.selectionGraphPanel.hidden = showTonics;
   elements.tonicNetworkGraphPanel.hidden = !showTonics;
   elements.graphViewButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.graphView === graphView));
+    button.setAttribute("aria-pressed", String(button.dataset.graphView === graphChoice));
   });
 }
 
@@ -16128,7 +16189,9 @@ function render() {
   updateCompositeSelectionMembership();
   const layout = state.catalog === "modes"
     ? buildLatticeLayout(ratios, 1, modalPlan?.auxiliaryExponents ?? [])
-    : buildLatticeLayout(ratios, state.connectionLevel, [...chordSpecificAuxiliaryExponents(), ...(modalPlan?.auxiliaryExponents ?? [])]);
+    // Lot v160 : en « Sélection », seulement les liens directs entre les notes choisies (une note isolée reste rattachée
+    // en pointillé, comme ailleurs); pas de liens par des positions du mode absentes.
+    : buildLatticeLayout(ratios, graphSelectionOnly() ? 1 : state.connectionLevel, [...chordSpecificAuxiliaryExponents(), ...(modalPlan?.auxiliaryExponents ?? [])]);
   appendModalSupplementalEdges(layout, modalPlan);
   elements.stage.dataset.hasVerticalSpan = String(layoutHasVerticalSpan(layout));
   const modulationView = state.catalog === "modes" ? buildModulationAnalysis() : null;
@@ -20518,7 +20581,10 @@ document.querySelectorAll("[data-harmonic-view]").forEach((button) => {
   button.addEventListener("click", () => switchHarmonicView(button.dataset.harmonicView));
 });
 
-function selectGraphView(view) {
+function selectGraphView(choice) {
+  // Lot v160 : « Sélection » est la vue « mode » sans le filigrane du mode.
+  const view = choice === "selection" ? "mode" : choice;
+  if (["selection", "mode"].includes(choice)) state.graphSelectionOnly = choice === "selection";
   state.graphView = view;
   if (state.displayMode === "degrees" && !["mode", "mode-network"].includes(view)) {
     setDisplayMode("heji");

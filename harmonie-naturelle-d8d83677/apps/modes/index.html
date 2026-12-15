@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=faedbafa" />
+    <link rel="stylesheet" href="./styles.css?v=5da42b34" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -136,7 +136,8 @@
           </div>
 
           <div class="graph-view-switch modes-view-controls" role="group" aria-label="Choisir le graphique affiché">
-            <button type="button" data-graph-view="mode" aria-pressed="true">Sélection</button>
+            <button type="button" data-graph-view="selection" aria-pressed="false">Sélection</button>
+            <button type="button" data-graph-view="mode" aria-pressed="true">Sélection + Mode</button>
             <button type="button" data-graph-view="mode-network" aria-pressed="false">Sélection + Réseau</button>
             <button type="button" data-graph-view="tonics" aria-pressed="false">Toniques</button>
             <button type="button" data-graph-view="network" aria-pressed="false">Réseau complet</button>
@@ -459,11 +460,13 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                 <button type="button" class="mode-filter-button" id="mode-filter-button" aria-haspopup="dialog" aria-controls="mode-filter-dialog" hidden>Filtres</button>
               </div>
               </div>
+              <!-- Lot v160 (proposition approuvée par Simon, 15 décembre 2026, 11 h 02) : les types en onglets, comme ceux du haut du
+                   site; le bloc H | M et Filtres à la hauteur de la rangée des limites; écarts égaux de 8 px. -->
               <div class="selection-kind-switch" id="selection-kind-switch" role="group" aria-label="Choisir le menu des intervalles, des accords, des tétracordes ou des modes">
-                <button type="button" data-harmonic-view="intervalles" aria-pressed="true">Intervalles</button>
-                <button type="button" data-harmonic-view="accords" aria-pressed="false">Accords</button>
-                <button type="button" data-harmonic-view="tetracordes" aria-pressed="false">Tétracordes</button>
-                <button type="button" data-harmonic-view="modes" aria-pressed="false">Modes</button>
+                <button type="button" data-harmonic-view="intervalles" data-label="Intervalles" aria-pressed="true">Intervalles</button>
+                <button type="button" data-harmonic-view="accords" data-label="Accords" aria-pressed="false">Accords</button>
+                <button type="button" data-harmonic-view="tetracordes" data-label="Tétracordes" aria-pressed="false">Tétracordes</button>
+                <button type="button" data-harmonic-view="modes" data-label="Modes" aria-pressed="false">Modes</button>
               </div>
             </div>
 
@@ -567,7 +570,8 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                 </div>
                 <div class="graph-select-control">
                   <select id="graph-view-select" aria-label="Vue du graphique">
-                    <option value="mode">Sélection</option>
+                    <option value="selection">Sélection</option>
+                    <option value="mode">Sélection + Mode</option>
                     <option value="mode-network">Sélection + Réseau</option>
                     <option value="tonics">Toniques</option>
                     <option value="network">Réseau complet</option>
@@ -1389,6 +1393,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=80d0cf14" defer></script>
+    <script src="./app.js?v=0818907d" defer></script>
   </body>
 </html>

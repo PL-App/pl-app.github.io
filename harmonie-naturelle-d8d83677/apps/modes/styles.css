@@ -8733,3 +8733,37 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 /* Lot v159 : Filtres, Mél. : nom de la gamme sur la marge de la section (simple repère), modes en retrait dessous. */
 .mode-filter-section .mode-filter-row.mode-filter-scale { min-height: 26px; padding-left: 0; font-weight: 600; }
 .mode-filter-section .mode-filter-row.mode-filter-sub.mode-filter-base { padding-left: 26px; gap: 8px; }
+
+/* Lot v160 (proposition approuvée par Simon, 15 décembre 2026, 11 h 02 ; Apple HIG, panneaux d'inspection, grille de 8 px) :
+   mêmes écarts de 8 px entre les rangées du haut du panneau et avant la première bande; le bloc H | M et Filtres a la
+   hauteur exacte de la rangée des limites (44 px), bordure de la couleur des champs; les types deviennent des onglets comme
+   ceux du haut du site : texte sans cadre, réparti d'un bord à l'autre, le type choisi en gras et souligné. Seul aplat foncé
+   qui reste : H | M. */
+.primary-selection .mode-control { gap: 8px; }
+.primary-selection .selection-controls-row { row-gap: 0; }
+.primary-selection .mode-limits-row { height: 44px; align-items: center; }
+.primary-selection .mode-limits-row > .mode-variant-selector { top: 0; height: 44px; min-height: 44px; align-self: center; }
+.primary-selection .mode-limits-row > .mode-variant-selector .mode-variant-button { max-height: 44px; }
+.mode-category-block { box-sizing: border-box; height: 44px; align-self: center; grid-template-rows: 24px minmax(0, 1fr);
+  border-color: var(--line-strong); border-radius: 5px; }
+.mode-category-switch { height: 24px; }
+.mode-category-switch button { height: 24px; }
+.mode-category-switch button + button { border-left-color: var(--line-strong); }
+.mode-category-block > .mode-filter-button { display: grid; place-items: center; height: 100%; padding: 0; border-top-color: var(--line-strong);
+  line-height: 1; }
+.mode-category-switch[hidden] + .mode-filter-button { grid-row: 1 / -1; }
+.primary-selection #selection-kind-switch { display: flex; justify-content: space-between; align-items: stretch; gap: 0;
+  /* 8 px avant la première bande, qu'elle soit Variations ou Liste. */ margin: 0 0 8px;
+  border: 0; border-radius: 0; overflow: visible; background: transparent; }
+.primary-selection #selection-kind-switch > button { display: inline-grid; flex: none; width: auto; justify-items: center; padding: 3px 1px 2px; border: 0;
+  border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--ink); font-weight: 400; }
+.primary-selection #selection-kind-switch > button + button { border-left: 0; }
+/* Le gras ne change pas la largeur : chaque onglet réserve d'avance la largeur de son nom en gras. */
+.primary-selection #selection-kind-switch > button::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden;
+  font-weight: 600; pointer-events: none; }
+.primary-selection #selection-kind-switch > button[aria-pressed="true"] { background: transparent; color: var(--ink); font-weight: 600;
+  border-bottom-color: var(--ink); }
+.primary-selection #selection-kind-switch > button[aria-pressed="false"]:hover:not(:disabled) { background: transparent;
+  border-bottom-color: var(--line); }
+.primary-selection #selection-kind-switch > button:disabled { opacity: .35; }
+.primary-selection #selection-kind-switch > button[hidden] { display: none; }
