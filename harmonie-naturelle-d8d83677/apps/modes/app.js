@@ -1445,6 +1445,7 @@ const FACTORY_OPTIONS = Object.freeze({
   showGraphPanel: true,
   showTablePanel: true,
   showTableCents: false,
+  tableSelectionOnly: false, // lot v158 : « Sélection » (true) ou « Sélection + Mode » (false, défaut)
   tableShowModeName: false,
   tableShowProportions: false,
   tableFifthsAbove: 0,
@@ -1679,6 +1680,7 @@ const state = {
   showTableCents: false,
   showGraphPanel: true,
   showTablePanel: true,
+  tableSelectionOnly: false, // lot v158 : « Sélection » (true) ou « Sélection + Mode » (false, défaut)
   tableShowModeName: false,
   tableShowProportions: false,
   tableFifthsAbove: 0,
@@ -1890,6 +1892,7 @@ const elements = {
   showTablePanel: document.querySelector("#show-table-panel"),
   modesWindowEmpty: document.querySelector("#modes-window-empty"),
   tableShowCents: document.querySelector("#table-show-cents"),
+  tableViewChoices: [...document.querySelectorAll("input[name='table-view']")],
   tableShowModeName: document.querySelector("#table-show-mode-name"),
   tableShowProportions: document.querySelector("#table-show-proportions"),
   tableFifthsControls: document.querySelector("#table-fifths-controls"),
@@ -5232,6 +5235,23 @@ function exactIntervalName(ratio, lowerIndex, upperIndex) {
   return hejiIntervalName(ratio, genericNumber) || semitoneIntervalName(ratio, genericNumber);
 }
 
+/** Lot v158 (Simon, 14 décembre 2026, 11 h 57) : un seul nom par intervalle, tiré de son écriture HEJI (nom des notes
+ *  au-dessus de la tonique), et non des degrés entre lesquels il tombe dans un mode : 9/7 = 3M (pas 4d), 11/8 = 4A
+ *  (jamais 5d). Sans écriture HEJI (facteur premier au-delà de 13), le nom par les degrés, comme avant. */
+function writtenInterval(ratio, lowerIndex, upperIndex) {
+  const fifths = hejiFifthsOfRatio(ratio);
+  if (fifths !== null) {
+    const step = ((4 * fifths) % 7 + 7) % 7;
+    const cents = ratioCents(ratio);
+    const octaveSpan = Math.floor(cents / 1200);
+    // Octave diminuée (lettre de la tonique, sous 2/1) : 8, pas 1.
+    const genericNumber = step === 0 && octaveSpan === 0 && cents > 600 ? 8 : step + 1 + 7 * octaveSpan;
+    const name = hejiIntervalName(ratio, genericNumber);
+    if (name) return { genericNumber, name };
+  }
+  return { genericNumber: upperIndex - lowerIndex + 1, name: exactIntervalName(ratio, lowerIndex, upperIndex) };
+}
+
 function concordantIntervalCatalog() {
   // Lot v151 : en mélodique, les intervalles des modes à vocation mélodique (un catalogue par catégorie).
   const category = modeCategory();
@@ -5244,9 +5264,9 @@ function concordantIntervalCatalog() {
       mode.ratios.slice(lowerIndex + 1).forEach((upperRatio, offset) => {
         const upperIndex = lowerIndex + offset + 1;
         const ratio = exactIntervalRatio(lowerRatio, upperRatio);
-        const nameKey = `${ratio}|${upperIndex - lowerIndex}`;
-        if (ratio && !nameCache.has(nameKey)) nameCache.set(nameKey, exactIntervalName(ratio, lowerIndex, upperIndex));
-        const intervalName = ratio ? nameCache.get(nameKey) : "";
+        if (ratio && !nameCache.has(ratio)) nameCache.set(ratio, writtenInterval(ratio, lowerIndex, upperIndex));
+        const written = ratio ? nameCache.get(ratio) : null;
+        const intervalName = written?.name ?? "";
         if (!ratio || ratio === "1/1" || !intervalName || !isAdmittedIntervalRatio(ratio)) return;
         const proportion = intervalProportion("1/1", ratio);
         const id = `${ratio}@${intervalName}`;
@@ -5254,7 +5274,7 @@ function concordantIntervalCatalog() {
         if (!entry) {
           entry = {
             cents: ratioCents(ratio),
-            genericNumber: upperIndex - lowerIndex + 1,
+            genericNumber: written.genericNumber,
             id,
             intervalName,
             occurrences: [],
@@ -5294,8 +5314,10 @@ function concordantModeRatios() {
 
 function intervalEntryForSelection(selection = state.intervalSelection) {
   if (!selection) return null;
+  // Lot v158 : un ancien identifiant (« 11/8@5d ») retrouve l'intervalle par son rapport.
+  const ratio = String(selection).split("@")[0];
   return concordantIntervalCatalog().find((entry) => entry.id === selection)
-    ?? concordantIntervalCatalog().find((entry) => entry.ratio === selection)
+    ?? concordantIntervalCatalog().find((entry) => entry.ratio === ratio)
     ?? null;
 }
 
@@ -5850,6 +5872,12 @@ function appendColorizedProportions(target, ratios) {
   target.append(wrapper);
 }
 
+/** Lot v158 (Simon, 14 décembre 2026, 19 h 27) : Tableau en « Sélection » (sans le mode en filigrane) ou en
+ *  « Sélection + Mode » (défaut). Pour Intervalles, Accords et Tétracordes; sans objet dans le type Modes. */
+function tableSelectionOnly() {
+  return state.tableSelectionOnly === true && state.catalog !== "modes";
+}
+
 /** Titre du Tableau : nom (case « Nom du mode ») et proportions (case « Proportions »), séparés d'un trait. */
 function renderTableTitle(appendName, ratios) {
   elements.tableTitle.replaceChildren();
@@ -6344,8 +6372,8 @@ function renderIntervalTable() {
   const highlightedPitches = new Set([context.anchorTonic, upperPitch].filter(Boolean));
   // Titres de contexte au code de couleur (Simon, 7 décembre 2026 : « Maj-24L5 — Ionien L5 », les 5 en rouge).
   renderTableTitle((target) => {
-    target.append(document.createTextNode(`${context.entry.intervalName} — `));
-    appendColorizedModeName(target, context.mode);
+    target.append(document.createTextNode(tableSelectionOnly() ? context.entry.intervalName : `${context.entry.intervalName} — `));
+    if (!tableSelectionOnly()) appendColorizedModeName(target, context.mode);
   }, ["1/1", context.entry.ratio]);
   renderSelectedModeTable(context.mode, {
     highlightedPitches,
@@ -6393,6 +6421,7 @@ function renderModeTable() {
     renderTableTitle(
       (target) => {
         appendColorizedTetrachordCode(target, context.entry.code);
+        if (tableSelectionOnly()) return;
         target.append(document.createTextNode(" — "));
         appendColorizedModeName(target, context.mode);
       },
@@ -6491,8 +6520,24 @@ function saveModeExtraFilters() {
 }
 
 /** « L7sm » → « L7 » : la limite seule, pour le filtre. */
-function modeFilterLimit(mode) {
-  return String(mode?.limit ?? "").match(/^L\d+/)?.[0] ?? "";
+/** Lot v158 (Simon, 14 décembre 2026, 18 h 57) : la limite filtre par harmonique, dans les deux catégories. Décocher L5
+ *  retire tout ce qui emploie l'harmonique 5 (tétracordes, modes Harm. et Mél.), quelle que soit sa limite réelle; ne garder
+ *  que L7 = aucun harmonique 5, 11 ou 13 nulle part. L'harmonique 3 est toujours là. */
+const FILTER_HARMONIC_LIMITS = [[5, "L5"], [7, "L7"], [11, "L11"], [13, "L13"]];
+const ratioHarmonicLimitsCache = new Map();
+function ratioHarmonicLimits(ratio) {
+  const key = String(ratio);
+  if (!ratioHarmonicLimitsCache.has(key)) {
+    const [numerator, denominator] = key.split("/").map((part) => Number(part));
+    ratioHarmonicLimitsCache.set(key, FILTER_HARMONIC_LIMITS
+      .filter(([prime]) => numerator % prime === 0 || (denominator || 1) % prime === 0).map(([, limit]) => limit));
+  }
+  return ratioHarmonicLimitsCache.get(key);
+}
+
+function limitFilterAllows(ratios) {
+  if (!modeExtraFilters.limits.size) return true;
+  return !(ratios ?? []).some((ratio) => ratioHarmonicLimits(ratio).some((limit) => modeExtraFilters.limits.has(limit)));
 }
 
 /** Un mode passe le filtre des tétracordes si une de ses constructions n'utilise que des tétracordes gardés. */
@@ -6507,8 +6552,10 @@ function tetrachordFilterAllows(mode) {
  *  mode), limites, tétracordes; à vocation mélodique : gammes et tétracordes (pas de niveaux). */
 function modeLevelIsActive(mode) {
   if (!mode) return false;
-  if (mode.melodic) return !modeExtraFilters.melodicBases.has(mode.family) && tetrachordFilterAllows(mode);
-  return activeModeIds.has(mode.id) && !modeExtraFilters.limits.has(modeFilterLimit(mode)) && tetrachordFilterAllows(mode);
+  if (mode.melodic) {
+    return !modeExtraFilters.melodicBases.has(mode.family) && limitFilterAllows(mode.ratios) && tetrachordFilterAllows(mode);
+  }
+  return activeModeIds.has(mode.id) && limitFilterAllows(mode.ratios) && tetrachordFilterAllows(mode);
 }
 
 function modeFiltersAreDefault() {
@@ -6546,17 +6593,24 @@ function modeCategory() {
   return state.modeCategory === "melodic" ? "melodic" : "harmonic";
 }
 
+/** Lot v157 : un tétracorde retiré par le filtre n'est plus proposé. Lot v158 : ni un tétracorde qui emploie un
+ *  harmonique dont la limite est décochée. */
+function tetrachordIsKept(entry) {
+  return Boolean(entry) && !modeExtraFilters.tetrachords.has(entry.code) && limitFilterAllows(entry.ratios);
+}
+
 function activeTetrachordCatalog() {
   const catalog = modeCategory() === "melodic" ? MELODIC_TETRACHORD_CATALOG : TETRACHORD_CATALOG;
-  // Lot v157 : un tétracorde retiré par le filtre n'est plus proposé.
-  return modeExtraFilters.tetrachords.size
-    ? catalog.filter((entry) => !modeExtraFilters.tetrachords.has(entry.code)) : catalog;
+  return modeExtraFilters.tetrachords.size || modeExtraFilters.limits.size ? catalog.filter(tetrachordIsKept) : catalog;
 }
 
 function activeTetrachordGroups() {
-  const groups = modeCategory() === "melodic" ? MELODIC_TETRACHORD_GROUPS : modeTetrachordApi.groups;
-  if (!modeExtraFilters.tetrachords.size) return groups;
-  return groups.map((group) => ({ ...group, codes: group.codes.filter((code) => !modeExtraFilters.tetrachords.has(code)) }))
+  const melodic = modeCategory() === "melodic";
+  const groups = melodic ? MELODIC_TETRACHORD_GROUPS : modeTetrachordApi.groups;
+  if (!modeExtraFilters.tetrachords.size && !modeExtraFilters.limits.size) return groups;
+  const catalog = melodic ? MELODIC_TETRACHORD_CATALOG : TETRACHORD_CATALOG;
+  const byCode = new Map(catalog.map((entry) => [entry.code, entry]));
+  return groups.map((group) => ({ ...group, codes: group.codes.filter((code) => tetrachordIsKept(byCode.get(code))) }))
     .filter((group) => group.codes.length);
 }
 
@@ -6596,7 +6650,8 @@ function levelFilteredModePresets() {
 
 function modeFilterKey() {
   return MODE_PRESETS.map((mode) => (modeLevelIsActive(mode) ? "1" : "0")).join("")
-    + `|${[...modeExtraFilters.tetrachords].sort().join(",")}|${[...modeExtraFilters.melodicBases].sort().join(",")}`;
+    + `|${[...modeExtraFilters.tetrachords].sort().join(",")}|${[...modeExtraFilters.melodicBases].sort().join(",")}`
+    + `|${[...modeExtraFilters.limits].sort().join(",")}`;
 }
 
 function setModesActive(modes, active) {
@@ -12084,6 +12139,7 @@ function normalizedOptionsConfiguration(value) {
     showGraphPanel: source.showGraphPanel !== false,
     showTablePanel: source.showTablePanel !== false,
     showTableCents: source.showTableCents === true,
+    tableSelectionOnly: source.tableSelectionOnly === true,
     tableShowModeName: source.tableShowModeName === true,
     tableShowProportions: source.tableShowProportions === true,
     tableFifthsAbove: normalizedTableFifths(source.tableFifthsAbove),
@@ -14482,8 +14538,9 @@ function renderChordFunctionPreview(chord, variant) {
   );
   // Titre sur le modèle des Tétracordes : « M — Ionien L5 » (Simon, 8 décembre 2026).
   renderTableTitle((target) => {
-    target.append(document.createTextNode(`${chordDisplayName(state.selectedChordName)} — `));
-    appendColorizedModeName(target, mode);
+    const selectionOnly = typeof tableSelectionOnly === "function" && tableSelectionOnly();
+    target.append(document.createTextNode(selectionOnly ? chordDisplayName(state.selectedChordName) : `${chordDisplayName(state.selectedChordName)} — `));
+    if (!selectionOnly) appendColorizedModeName(target, mode);
   }, chordTones(chord, variant).map((tone) => tone.ratio));
   renderSelectedModeTable(mode, {
     highlightedPitches,
@@ -15617,6 +15674,17 @@ function renderModesWindows() {
   elements.tableSection.dataset.showRoman = String(state.tableShowRoman);
   elements.tableSection.dataset.showDegrees = String(state.tableShowDegrees);
   elements.tableSection.dataset.showThirds = String(state.tableShowThirds);
+  // Lot v158 : Sélection ou Sélection + Mode; grisé dans le type Modes. En « Sélection », le filigrane du mode disparaît
+  // (les colonnes restent à leur place) et les chiffres romains (avec leurs accords), propres au mode, n'agissent pas.
+  const selectionOnly = tableSelectionOnly();
+  elements.tableViewChoices?.forEach((input) => {
+    input.checked = input.value === (state.tableSelectionOnly === true ? "selection" : "selection-mode");
+    input.disabled = state.catalog === "modes";
+  });
+  elements.tableSection.dataset.selectionOnly = String(selectionOnly);
+  if (elements.tableShowRoman) elements.tableShowRoman.disabled = selectionOnly;
+  if (elements.tableShowChords) elements.tableShowChords.disabled = selectionOnly;
+  if (elements.tableChordLevel && selectionOnly) elements.tableChordLevel.disabled = true;
   renderModeTableFifthControls();
   if (elements.graphWorkspace.parentElement) {
     elements.graphWorkspace.parentElement.dataset.windowLayout = layout;
@@ -18902,6 +18970,12 @@ elements.tableShowCents.addEventListener("change", (event) => {
   setOptionsDefaultStatus();
   render();
 });
+elements.tableViewChoices?.forEach((input) => input.addEventListener("change", (event) => {
+  if (!event.target.checked) return;
+  state.tableSelectionOnly = event.target.value === "selection";
+  setOptionsDefaultStatus();
+  render();
+}));
 elements.tableShowModeName.addEventListener("change", (event) => {
   state.tableShowModeName = event.target.checked;
   setOptionsDefaultStatus();
@@ -22204,10 +22278,7 @@ function renderPanelSections() {
   panel.querySelectorAll("[data-section-toggle]").forEach((toggle) => {
     toggle.setAttribute("aria-expanded", String(Boolean(sections[toggle.dataset.sectionToggle])));
   });
-  const current = panel.querySelector(".kind-section-current");
-  if (current) {
-    current.textContent = { intervalles: "Intervalles", accords: "Accords", tetracordes: "Tétracordes", modes: "Modes" }[state.catalog] ?? "";
-  }
+  // Lot v158 : la bande Type fermée ne montre plus le type choisi (Simon, 14 décembre 2026).
   panel.querySelector(".panel-section-tools")?.toggleAttribute("hidden", !sections.list);
   const list = document.querySelector("#selection-list");
   if (list) list.hidden = !sections.list;
@@ -29554,7 +29625,7 @@ function addSubmenuScrollArrows(submenu) {
 }
 // Partie 49 — Fenêtre Filtres (Simon, 7 décembre 2026, maquette approuvée; lot v157 : limites, tétracordes et gammes des
 // modes à vocation mélodique, « Retirer tous les filtres »).
-// Ouverte par le bouton Filtres de la section Type (Modes). Arborescence niveau, gamme, mode, comme le choix des fonctions
+// Ouverte par le bouton Filtres de la bande Type (lot v158 : sur la ligne du titre). Arborescence niveau, gamme, mode, comme le choix des fonctions
 // du panneau Réseau : une case à chaque étage (tout, rien ou en partie), « Tous les modes » et « Aucun ». Chaque mode
 // montre ses rapports, pour le reconnaître. Aucun nombre (Simon : inutile). Au survol d'un niveau, sa définition (Traité,
 // « Lignes de force et niveaux »). Le réseau reste le bassin de notes : un mode coché n'apparaît que si le réseau le permet.
@@ -29606,13 +29677,20 @@ function appendModeFilterRatios(container, mode) {
   });
 }
 
-function createModeFilterSectionTitle(text, actions = []) {
+/** Lot v158 (Simon, 14 décembre 2026, 19 h 25) : trois sections bâties pareil (Limites, Tétracordes, Modes) : titre à
+ *  gauche, « Tous » et « Aucun » à droite, contenu sur la même marge, un filet entre les sections. */
+function createModeFilterSection(tree, text, onAll, onNone) {
+  const section = document.createElement("section");
+  section.className = "mode-filter-section";
+  section.dataset.filterSection = text;
   const title = document.createElement("div");
   title.className = "mode-filter-section-title";
   const name = document.createElement("h3");
   name.textContent = text;
-  title.append(name, ...actions);
-  return title;
+  title.append(name, createModeFilterTextButton("Tous", onAll), createModeFilterTextButton("Aucun", onNone));
+  section.append(title);
+  tree.append(section);
+  return section;
 }
 
 function createModeFilterTextButton(text, onClick) {
@@ -29634,31 +29712,47 @@ function createModeFilterCheckbox(checked, indeterminate, onChange) {
   return checkbox;
 }
 
-/** Lot v157 : limites des modes à vocation harmonique, sur une ligne (cochée = gardée). */
+const MODE_FILTER_LIMITS = ["L5", "L7", "L11", "L13"];
+
+/** Lot v158 : les limites en interrupteurs de couleur (plein = gardée), parce qu'elles surplombent le reste : décocher L5
+ *  retire tout ce qui emploie l'harmonique 5, tétracordes et modes des deux catégories. */
 function renderModeFilterLimits(tree) {
-  tree.append(createModeFilterSectionTitle("Limites"));
+  const section = createModeFilterSection(tree, "Limites",
+    () => applyModeExtraFilterChange("limits", MODE_FILTER_LIMITS, false),
+    () => applyModeExtraFilterChange("limits", MODE_FILTER_LIMITS, true));
   const row = document.createElement("div");
   row.className = "mode-filter-row mode-filter-inline";
-  ["L5", "L7", "L11", "L13"].forEach((limit) => {
-    const label = document.createElement("label");
-    label.dataset.filterLimit = limit;
+  MODE_FILTER_LIMITS.forEach((limit) => {
+    const kept = !modeExtraFilters.limits.has(limit);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mode-filter-switch";
+    button.dataset.filterLimit = limit;
+    button.setAttribute("role", "switch");
+    button.setAttribute("aria-checked", String(kept));
+    button.style.setProperty("--limit-color", LIMIT_COLORS[limit.slice(1)] ?? "var(--ink)");
+    const track = document.createElement("span");
+    track.className = "mode-filter-switch-track";
+    track.setAttribute("aria-hidden", "true");
     const name = document.createElement("span");
     name.className = "mode-filter-name";
     appendColorizedModeLimit(name, limit);
-    label.append(createModeFilterCheckbox(!modeExtraFilters.limits.has(limit), false, () => (
-      applyModeExtraFilterChange("limits", [limit], !modeExtraFilters.limits.has(limit))
-    )), name);
-    row.append(label);
+    button.append(track, name);
+    button.addEventListener("click", () => applyModeExtraFilterChange("limits", [limit], kept));
+    row.append(button);
   });
-  tree.append(row);
+  section.append(row);
 }
 
 /** Lot v157 : tétracordes par famille (Harm. : les 19 structurels; Mél. : les 45 du réservoir), à ouvrir. Retirer un
  *  tétracorde retire tous les modes qui l'utilisent, dans les deux catégories. */
 function renderModeFilterTetrachords(tree, melodic) {
-  tree.append(createModeFilterSectionTitle("Tétracordes"));
   const groups = melodic ? MELODIC_TETRACHORD_GROUPS : modeTetrachordApi.groups;
   const catalog = melodic ? MELODIC_TETRACHORD_CATALOG : TETRACHORD_CATALOG;
+  const allCodes = groups.flatMap(({ codes }) => codes);
+  const section = createModeFilterSection(tree, "Tétracordes",
+    () => applyModeExtraFilterChange("tetrachords", allCodes, false),
+    () => applyModeExtraFilterChange("tetrachords", allCodes, true));
   groups.forEach(({ label, codes }) => {
     const key = `tetracordes|${melodic ? "m" : "h"}|${label}`;
     const kept = codes.filter((code) => !modeExtraFilters.tetrachords.has(code)).length;
@@ -29674,13 +29768,15 @@ function renderModeFilterTetrachords(tree, melodic) {
       applyModeExtraFilterChange("tetrachords", codes, kept === codes.length)
     )), name);
     row.append(modeFilterCaret(key, label), familyLabel);
-    tree.append(row);
+    section.append(row);
     if (!modeFilterOpenBranches.has(key)) return;
     codes.forEach((code) => {
       const entry = catalog.find((candidate) => candidate.code === code);
       const codeRow = document.createElement("label");
       codeRow.className = "mode-filter-row mode-filter-sub mode-filter-tetrachord";
       codeRow.dataset.filterTetrachord = code;
+      // Lot v158 : retiré par une limite décochée : grisé (la limite surplombe la case).
+      if (entry && !limitFilterAllows(entry.ratios)) codeRow.classList.add("is-limited");
       const codeName = document.createElement("span");
       codeName.className = "mode-filter-name";
       if (entry && typeof createTetrachordMenuLabel === "function") codeName.append(createTetrachordMenuLabel(entry));
@@ -29688,14 +29784,13 @@ function renderModeFilterTetrachords(tree, melodic) {
       codeRow.append(createModeFilterCheckbox(!modeExtraFilters.tetrachords.has(code), false, () => (
         applyModeExtraFilterChange("tetrachords", [code], !modeExtraFilters.tetrachords.has(code))
       )), codeName);
-      tree.append(codeRow);
+      section.append(codeRow);
     });
   });
 }
 
-/** Lot v157 : les 16 gammes des modes à vocation mélodique, en bloc (cochée = gardée). */
-function renderModeFilterMelodicBases(tree) {
-  tree.append(createModeFilterSectionTitle("Gammes"));
+/** Lot v157 : les 16 gammes des modes à vocation mélodique, en bloc (cochée = gardée). Lot v158 : section Modes en Mél. */
+function renderModeFilterMelodicBases(section) {
   MELODIC_MODE_CATALOG.baseNames.forEach((baseName) => {
     const row = document.createElement("label");
     row.className = "mode-filter-row mode-filter-sub mode-filter-base";
@@ -29703,29 +29798,18 @@ function renderModeFilterMelodicBases(tree) {
     const name = document.createElement("span");
     name.className = "mode-filter-name";
     name.textContent = baseName;
-    row.append(createModeFilterCheckbox(!modeExtraFilters.melodicBases.has(baseName), false, () => (
+    const spacer = document.createElement("span");
+    spacer.className = "mode-filter-caret-space";
+    spacer.setAttribute("aria-hidden", "true");
+    row.append(spacer, createModeFilterCheckbox(!modeExtraFilters.melodicBases.has(baseName), false, () => (
       applyModeExtraFilterChange("melodicBases", [baseName], !modeExtraFilters.melodicBases.has(baseName))
     )), name);
-    tree.append(row);
+    section.append(row);
   });
 }
 
-function renderModeFilterTree() {
-  const tree = modeFilterDialog?.querySelector(".mode-filter-tree");
-  if (!tree) return;
-  const scroll = tree.scrollTop;
-  tree.replaceChildren();
-  syncModeFilterResetButtons();
-  if (modeCategory() === "melodic") {
-    renderModeFilterMelodicBases(tree);
-    renderModeFilterTetrachords(tree, true);
-    tree.scrollTop = scroll;
-    return;
-  }
-  tree.append(createModeFilterSectionTitle("Niveaux", [
-    createModeFilterTextButton("Tous les modes", () => applyModeFilterChange(MODE_PRESETS, true)),
-    createModeFilterTextButton("Aucun", () => applyModeFilterChange(MODE_PRESETS, false)),
-  ]));
+/** Modes à vocation harmonique : niveau, gamme, mode (lot v96). */
+function renderModeFilterLevels(section) {
   MODE_LEVELS.forEach((level) => {
     const levelModes = MODE_PRESETS.filter((mode) => (mode.level ?? 1) === level);
     if (!levelModes.length) return;
@@ -29741,7 +29825,7 @@ function renderModeFilterTree() {
     name.textContent = `Niveau ${level}`;
     label.append(modeFilterBranchCheckbox(levelModes), name);
     row.append(modeFilterCaret(levelKey, `Niveau ${level}`), label);
-    tree.append(row);
+    section.append(row);
     if (!modeFilterOpenBranches.has(levelKey)) return;
     MODE_GROUPS.forEach((group) => {
       const groupModes = levelModes.filter((mode) => mode.group === group.label);
@@ -29757,7 +29841,7 @@ function renderModeFilterTree() {
       groupName.textContent = group.label;
       groupLabel.append(modeFilterBranchCheckbox(groupModes), groupName);
       groupRow.append(modeFilterCaret(groupKey, group.label), groupLabel);
-      tree.append(groupRow);
+      section.append(groupRow);
       if (!modeFilterOpenBranches.has(groupKey)) return;
       groupModes.forEach((mode) => {
         const modeRow = document.createElement("label");
@@ -29775,12 +29859,28 @@ function renderModeFilterTree() {
         ratios.className = "mode-filter-ratios";
         appendModeFilterRatios(ratios, mode);
         modeRow.append(checkbox, modeName, ratios);
-        tree.append(modeRow);
+        section.append(modeRow);
       });
     });
   });
+}
+
+function renderModeFilterTree() {
+  const tree = modeFilterDialog?.querySelector(".mode-filter-tree");
+  if (!tree) return;
+  const scroll = tree.scrollTop;
+  tree.replaceChildren();
+  syncModeFilterResetButtons();
+  const melodic = modeCategory() === "melodic";
   renderModeFilterLimits(tree);
-  renderModeFilterTetrachords(tree, false);
+  renderModeFilterTetrachords(tree, melodic);
+  // Modes : niveaux en Harm., gammes en Mél.
+  const bases = MELODIC_MODE_CATALOG.baseNames;
+  const modes = createModeFilterSection(tree, "Modes",
+    () => (melodic ? applyModeExtraFilterChange("melodicBases", bases, false) : applyModeFilterChange(MODE_PRESETS, true)),
+    () => (melodic ? applyModeExtraFilterChange("melodicBases", bases, true) : applyModeFilterChange(MODE_PRESETS, false)));
+  if (melodic) renderModeFilterMelodicBases(modes);
+  else renderModeFilterLevels(modes);
   tree.scrollTop = scroll;
 }
 
@@ -29819,7 +29919,7 @@ function buildModeFilterDialog() {
   header.className = "mode-filter-header";
   const title = document.createElement("h2");
   title.id = "mode-filter-title";
-  title.textContent = "Filtres";
+  title.textContent = "Filtres des tétracordes et des modes";
   const actions = document.createElement("div");
   actions.className = "mode-filter-actions";
   const reset = document.createElement("button");
@@ -29838,7 +29938,7 @@ function buildModeFilterDialog() {
   const tree = document.createElement("div");
   tree.className = "mode-filter-tree";
   tree.setAttribute("role", "tree");
-  tree.setAttribute("aria-label", "Filtres : niveaux, limites, tétracordes, gammes");
+  tree.setAttribute("aria-label", "Filtres : limites, tétracordes, modes");
   dialog.append(header, tree);
   backdrop.append(dialog);
   backdrop.addEventListener("click", (event) => { if (event.target === backdrop) closeModeFilterDialog(); });
@@ -29866,41 +29966,16 @@ function closeModeFilterDialog() {
 
 function syncModeFilterButton() {
   const button = document.querySelector("#mode-filter-button");
-  // Lot v157 : le bouton Filtres en Harm. comme en Mél. (gammes et tétracordes), sur la ligne Modes de la section Type.
+  // Lot v158 : sur la ligne du titre de la bande Type, dans tous les types (la fenêtre vaut pour les tétracordes et les modes).
   if (button) button.hidden = false;
   syncModeFilterResetButtons();
 }
 
-/** Lot v157 (Simon, 14 décembre 2026, 10 h 48) : quand un filtre est actif, le bouton Filtres est en gras et « Retirer
- *  tous les filtres » paraît dans la bande Type; un clic remet tout par défaut (niveaux 1 et 2, rien d'autre retiré). */
+/** Lot v157 (Simon, 14 décembre 2026, 10 h 48) : quand un filtre est actif, le bouton Filtres est en gras. Lot v158 :
+ *  un seul bouton Filtres, sur la ligne du titre de la bande Type; « Retirer tous les filtres » seulement dans la fenêtre. */
 function syncModeFilterResetButtons() {
   const active = !modeFiltersAreDefault();
   document.querySelector("#mode-filter-button")?.classList.toggle("is-active", active);
-  let bandReset = document.querySelector("#mode-filter-band-reset");
-  const toggle = document.querySelector(".kind-section-toggle");
-  if (!bandReset && toggle) {
-    bandReset = document.createElement("button");
-    bandReset.type = "button";
-    bandReset.id = "mode-filter-band-reset";
-    bandReset.className = "mode-filter-band-reset";
-    bandReset.textContent = "Retirer les filtres";
-    bandReset.title = "Retirer tous les filtres";
-    bandReset.addEventListener("click", (event) => {
-      event.stopPropagation();
-      resetModeFiltersFromInterface();
-    });
-    toggle.insertAdjacentElement("afterend", bandReset);
-  }
-  if (bandReset) {
-    bandReset.hidden = !active;
-    // Dans la bande Type, juste après le mot « Type », centré sur la hauteur de la bande.
-    if (active && toggle && toggle.offsetHeight) {
-      const word = toggle.querySelector("span");
-      const left = toggle.offsetLeft + (word ? word.offsetLeft + word.offsetWidth : 40) + 12;
-      bandReset.style.left = `${left}px`;
-      bandReset.style.top = `${toggle.offsetTop + (toggle.offsetHeight - bandReset.offsetHeight) / 2}px`;
-    }
-  }
   const dialogReset = modeFilterDialog?.querySelector(".mode-filter-reset-all");
   if (dialogReset) dialogReset.disabled = !active;
 }
