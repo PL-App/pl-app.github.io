@@ -5765,7 +5765,7 @@ function createProportionRow(
     label.className = "proportion-label";
     if (
       isHighlightedInterval
-      && !isHighlightedInterval(ratios[index], ratios[upperIndex], upperOctaves)
+      && !isHighlightedInterval(ratios[index], ratios[upperIndex], upperOctaves, index, upperIndex)
     ) {
       label.classList.add("is-function-context");
     }
@@ -5878,18 +5878,30 @@ function tableSelectionOnly() {
   return state.tableSelectionOnly === true && state.catalog !== "modes";
 }
 
-/** Titre du Tableau : nom (case « Nom du mode ») et proportions (case « Proportions »), séparés d'un trait. */
-function renderTableTitle(appendName, ratios) {
+/** Titre du Tableau : nom (case « Nom ») et proportions (case « Proportions »), séparés d'un trait. Lot v159 (Simon,
+ *  14 décembre 2026, 21 h 47) : d'abord la sélection et ses proportions, puis, à la fin et entre parenthèses, le mode
+ *  en filigrane (« Maj-24L5 | 24:27:30:32 (Ionien L5) »); en « Sélection », pas de mode. */
+function renderTableTitle(appendName, ratios, contextMode = null) {
   elements.tableTitle.replaceChildren();
-  if (state.tableShowModeName || !state.tableShowProportions) appendName(elements.tableTitle);
-  if (!state.tableShowProportions || !ratios?.length) return;
-  if (state.tableShowModeName) {
-    const separator = document.createElement("span");
-    separator.className = "table-title-separator";
-    separator.textContent = "|";
-    elements.tableTitle.append(separator);
+  const showName = state.tableShowModeName || !state.tableShowProportions;
+  if (showName) appendName(elements.tableTitle);
+  if (state.tableShowProportions && ratios?.length) {
+    if (state.tableShowModeName) {
+      const separator = document.createElement("span");
+      separator.className = "table-title-separator";
+      separator.textContent = "|";
+      elements.tableTitle.append(separator);
+    }
+    appendColorizedProportions(elements.tableTitle, ratios);
   }
-  appendColorizedProportions(elements.tableTitle, ratios);
+  if (showName && contextMode && !tableSelectionOnly()) {
+    const context = document.createElement("span");
+    context.className = "table-title-context";
+    context.append(document.createTextNode(" ("));
+    appendColorizedModeName(context, contextMode);
+    context.append(document.createTextNode(")"));
+    elements.tableTitle.append(context);
+  }
 }
 
 function renderColorizedModeTitle(mode) {
@@ -5941,7 +5953,7 @@ function appendConsequentChordName(container, value) {
   container.append(suffix);
 }
 
-function createModeChordRows(mode, tonicRatio, highlightedPitches, gridWeights, slots, dimChordInformation = false) {
+function createModeChordRows(mode, tonicRatio, highlightedPitches, gridWeights, slots, dimChordInformation = false, highlightedIndices = null) {
   const functionRow = document.createElement("div");
   functionRow.className = "mode-chord-function-row";
   const chordRow = document.createElement("div");
@@ -5954,7 +5966,8 @@ function createModeChordRows(mode, tonicRatio, highlightedPitches, gridWeights, 
     const degreeLabel = modeDegreeLabel(occurrence.degreeRatio, occurrence.degreeIndex);
     const absolutePitch = multiplyAndReduce(tonicRatio, occurrence.degreeRatio) ?? occurrence.degreeRatio;
     const isContextPitch = dimChordInformation
-      || Boolean(highlightedPitches && !highlightedPitches.has(absolutePitch));
+      || (highlightedIndices ? !highlightedIndices.has(occurrence.degreeIndex)
+        : Boolean(highlightedPitches && !highlightedPitches.has(absolutePitch)));
     const isTonicFunction = occurrence.degreeIndex === 0;
 
     const functionCell = document.createElement("div");
@@ -5982,6 +5995,21 @@ function createModeChordRows(mode, tonicRatio, highlightedPitches, gridWeights, 
     chordRow.append(chordCell);
   });
   return { chordRow, functionRow };
+}
+
+/** Lot v159 : colonnes d'une sélection donnée par ses hauteurs (accord). La tonique a deux colonnes (1 et 8) : la
+ *  sélection la prend à la colonne 1 seulement si elle est sa note grave (fondamentale de l'accord), sinon à l'octave. */
+function modeIndicesForPitches(mode, tonicRatio, pitches, lowestPitch) {
+  const wanted = octavePitchSet(pitches);
+  const lowest = multiplyAndReduce(lowestPitch, "1/1");
+  const last = mode.ratios.length - 1;
+  return mode.ratios.flatMap((ratio, index) => {
+    const pitch = multiplyAndReduce(tonicRatio, ratio);
+    if (!wanted.has(pitch)) return [];
+    if (index === 0 && pitch !== lowest && mode.ratios[last] === "2/1") return [];
+    if (index === last && mode.ratios[last] === "2/1" && pitch === lowest) return [];
+    return [index];
+  });
 }
 
 function octavePitchSet(ratios) {
@@ -6062,16 +6090,39 @@ function renderSelectedModeTable(mode, options = {}) {
 function renderSelectedModeTableBody(mode, options = {}) {
   const tonicRatio = options.tonicRatio ?? state.selectedTonic;
   const highlightedPitches = options.highlightedPitches ? octavePitchSet(options.highlightedPitches) : null;
+  // Lot v159 (Simon, 14 décembre 2026, 21 h 44) : la sélection se marque par colonnes, pas par hauteurs à l'octave
+  // près : un intervalle montre exactement ses deux notes (jamais l'octave en plus, qui ferait une sixte avec la tierce).
+  const highlightedIndices = options.highlightedIndices ? new Set(options.highlightedIndices) : null;
   const dimChordInformation = Boolean(options.dimChordInformation);
   const dimOctave = Boolean(options.dimOctave);
   const dimFirst = Boolean(options.dimFirst);
+  const isContextAt = (index, absolutePitch) => (highlightedIndices
+    ? !highlightedIndices.has(index)
+    : Boolean(highlightedPitches && !highlightedPitches.has(absolutePitch))
+      || (dimOctave && index === mode.ratios.length - 1)
+      || (dimFirst && index === 0));
+  // Lot v159 (Simon, 21 h 21) : en « Sélection », seulement les colonnes de la sélection (pas de cases vides du mode).
+  const selectionOnly = Boolean(highlightedIndices) && typeof tableSelectionOnly === "function" && tableSelectionOnly();
   const model = document.createElement("div");
   model.className = "mode-model";
   // Lot v150 : mode à vocation mélodique, sans chiffrage d'accords (rangées des accords cachées).
   model.classList.toggle("is-melodic", Boolean(mode.melodic));
-  if (highlightedPitches) model.classList.add("is-function-preview");
-  const gridWeights = MODE_TABLE_GRID_WEIGHTS;
+  if (highlightedPitches || highlightedIndices) model.classList.add("is-function-preview");
+  model.classList.toggle("is-selection-only", selectionOnly);
   const slots = MODE_TABLE_SLOTS;
+  const selectedSlots = selectionOnly
+    ? [...highlightedIndices].sort((a, b) => a - b).map((index) => modeSlot(tableDegreeLabel(mode.ratios[index], index), slots))
+    : [];
+  const gridWeights = selectionOnly
+    ? MODE_TABLE_GRID_WEIGHTS.map((weight, track) => (
+      selectedSlots.some(([start, end]) => track + 1 >= start && track + 1 < end) ? weight : 0))
+    : MODE_TABLE_GRID_WEIGHTS;
+  if (selectionOnly) {
+    // Largeur de chaque colonne inchangée : le tableau ne garde que la part de largeur de ses colonnes.
+    const total = MODE_TABLE_GRID_WEIGHTS.reduce((sum, value) => sum + value, 0);
+    const kept = gridWeights.reduce((sum, value) => sum + value, 0);
+    model.style.width = `calc(max(760px, 100%) * ${(kept / total).toFixed(4)})`;
+  }
   model.style.setProperty(
     "--mode-table-grid",
     gridWeights.map((value) => `${value}fr`).join(" "),
@@ -6086,6 +6137,7 @@ function renderSelectedModeTableBody(mode, options = {}) {
     gridWeights,
     slots,
     dimChordInformation,
+    highlightedIndices,
   );
   const pitchBody = document.createElement("div");
   pitchBody.className = "mode-pitch-body";
@@ -6096,7 +6148,7 @@ function renderSelectedModeTableBody(mode, options = {}) {
     : [{ tonicRatio, fifthOffset: 0 }];
   model.classList.toggle("has-fifth-rows", tonicRows.length > 1);
 
-  MODE_FAMILY_BOUNDARIES.forEach((gridLine) => {
+  (selectionOnly ? selectedSlots.slice(1).map(([start]) => start) : MODE_FAMILY_BOUNDARIES).forEach((gridLine) => {
     appendGridBoundary(degreeRow, gridLine, "mode-family-boundary", gridWeights);
   });
 
@@ -6104,9 +6156,7 @@ function renderSelectedModeTableBody(mode, options = {}) {
     // Lot v150 : un mode à vocation mélodique nomme ses degrés selon ses tétracordes, comme ses fiches au Traité.
     const degreeLabel = mode.degreeLabels?.[index] ?? modeDegreeLabel(ratio, index);
     const absolutePitch = multiplyAndReduce(tonicRatio, ratio) ?? ratio;
-    const isContextPitch = Boolean(highlightedPitches && !highlightedPitches.has(absolutePitch))
-      || (dimOctave && index === mode.ratios.length - 1)
-      || (dimFirst && index === 0);
+    const isContextPitch = isContextAt(index, absolutePitch);
     const degree = document.createElement("div");
     degree.className = "mode-degree";
     degree.classList.toggle("is-function-context", isContextPitch);
@@ -6143,9 +6193,7 @@ function renderSelectedModeTableBody(mode, options = {}) {
       : `${Math.abs(row.fifthOffset)} quinte${Math.abs(row.fifthOffset) > 1 ? "s" : ""} ${row.fifthOffset > 0 ? "au-dessus" : "au-dessous"}`);
     mode.ratios.forEach((ratio, index) => {
       const absolutePitch = multiplyAndReduce(row.tonicRatio, ratio) ?? ratio;
-      const isContextPitch = Boolean(highlightedPitches && !highlightedPitches.has(absolutePitch))
-        || (dimOctave && index === mode.ratios.length - 1)
-        || (dimFirst && index === 0);
+      const isContextPitch = isContextAt(index, multiplyAndReduce(tonicRatio, ratio) ?? absolutePitch);
       const hejiCell = document.createElement("button");
       hejiCell.type = "button";
       hejiCell.className = "mode-heji-cell";
@@ -6162,7 +6210,7 @@ function renderSelectedModeTableBody(mode, options = {}) {
 
   // Le bord gauche représente un départ à 1/1; seuls les autres départs
   // de la paire retenue selon h3 et la sélection demandent un pointillé.
-  withOctaveTetrachordRestart(modeTableTetrachordStarts(mode, tonicRatio, options.selectedTetrachord))
+  (selectionOnly ? [] : withOctaveTetrachordRestart(modeTableTetrachordStarts(mode, tonicRatio, options.selectedTetrachord)))
     .filter((index) => index > 0 && index < mode.ratios.length).forEach((index) => {
     const degreeLabel = tableDegreeLabel(mode.ratios[index], index);
     appendGridBoundary(
@@ -6175,7 +6223,10 @@ function renderSelectedModeTableBody(mode, options = {}) {
 
   const proportions = document.createElement("div");
   proportions.className = "mode-proportions";
-  const isHighlightedInterval = highlightedPitches
+  const isHighlightedInterval = highlightedIndices
+    ? (lowerRatio, upperRatio, upperOctaves, lowerIndex, upperIndex) => (
+      highlightedIndices.has(lowerIndex) && highlightedIndices.has(upperIndex))
+    : highlightedPitches
     ? (lowerRatio, upperRatio) => (
       highlightedPitches.has(multiplyAndReduce(tonicRatio, lowerRatio))
       && highlightedPitches.has(multiplyAndReduce(tonicRatio, upperRatio))
@@ -6371,12 +6422,11 @@ function renderIntervalTable() {
   const upperPitch = multiplyAndReduce(context.anchorTonic, context.entry.ratio);
   const highlightedPitches = new Set([context.anchorTonic, upperPitch].filter(Boolean));
   // Titres de contexte au code de couleur (Simon, 7 décembre 2026 : « Maj-24L5 — Ionien L5 », les 5 en rouge).
-  renderTableTitle((target) => {
-    target.append(document.createTextNode(tableSelectionOnly() ? context.entry.intervalName : `${context.entry.intervalName} — `));
-    if (!tableSelectionOnly()) appendColorizedModeName(target, context.mode);
-  }, ["1/1", context.entry.ratio]);
+  renderTableTitle((target) => target.append(document.createTextNode(context.entry.intervalName)),
+    ["1/1", context.entry.ratio], context.mode);
   renderSelectedModeTable(context.mode, {
     highlightedPitches,
+    highlightedIndices: [context.lowerIndex, context.upperIndex],
     tonicRatio: context.modeTonic,
   });
 }
@@ -6419,18 +6469,15 @@ function renderModeTable() {
     }
     prepareSimpleTableSection();
     renderTableTitle(
-      (target) => {
-        appendColorizedTetrachordCode(target, context.entry.code);
-        if (tableSelectionOnly()) return;
-        target.append(document.createTextNode(" — "));
-        appendColorizedModeName(target, context.mode);
-      },
+      (target) => appendColorizedTetrachordCode(target, context.entry.code),
       context.entry.ratios,
+      context.mode,
     );
     renderSelectedModeTable(context.mode, {
       highlightedPitches: tetrachordHighlightedPitches(context),
       tonicRatio: context.modeTonic,
       selectedTetrachord: { code: context.entry.code, startIndex: context.lowerIndex },
+      highlightedIndices: [0, 1, 2, 3].map((step) => context.lowerIndex + step),
       dimChordInformation: true,
       // Le degré 8 reste en filigrane, sauf quand le tétracorde s'y termine : il fait alors partie
       // de la suite de notes consécutives, et c'est le degré 1 qui passe en filigrane, comme pour
@@ -14536,14 +14583,14 @@ function renderChordFunctionPreview(chord, variant) {
   const highlightedPitches = new Set(
     chordTones(chord, variant).map((tone) => chordAbsoluteRatio(tone.ratio)),
   );
-  // Titre sur le modèle des Tétracordes : « M — Ionien L5 » (Simon, 8 décembre 2026).
-  renderTableTitle((target) => {
-    const selectionOnly = typeof tableSelectionOnly === "function" && tableSelectionOnly();
-    target.append(document.createTextNode(selectionOnly ? chordDisplayName(state.selectedChordName) : `${chordDisplayName(state.selectedChordName)} — `));
-    if (!selectionOnly) appendColorizedModeName(target, mode);
-  }, chordTones(chord, variant).map((tone) => tone.ratio));
+  // Titre sur le modèle des Tétracordes (lot v159 : « M | 4:5:6 (Ionien L5) »).
+  renderTableTitle((target) => target.append(document.createTextNode(chordDisplayName(state.selectedChordName))),
+    chordTones(chord, variant).map((tone) => tone.ratio), mode);
+  const tones = chordTones(chord, variant);
+  const root = tones.find((tone) => tone.degree === "1") ?? tones[0];
   renderSelectedModeTable(mode, {
     highlightedPitches,
+    highlightedIndices: modeIndicesForPitches(mode, preview.modeTonic, highlightedPitches, chordAbsoluteRatio(root.ratio)),
     tonicRatio: preview.modeTonic,
   });
   return true;
@@ -15574,7 +15621,7 @@ function renderGraphView() {
 function renderModeTableFifthControls() {
   const available = modeTableFifthsAvailable();
   // Lot v110 : le titre (nom et proportions) vaut aussi pour les tétracordes.
-  // Nom du mode aussi en Accords et en Intervalles quand un mode est montré (Simon, 8 décembre 2026).
+  // Case « Nom » (lot v159) aussi en Accords et en Intervalles quand un mode est montré (Simon, 8 décembre 2026).
   const titleAvailable = available
     || (state.catalog === "tetracordes" && Boolean(state.selectedTonic && tetrachordContextForSelection()))
     || (state.catalog === "accords" && Boolean(state.selectedChordName && state.functionPreview?.modeId))
@@ -16121,8 +16168,11 @@ function render() {
   if (state.catalog !== "tetracordes") elements.modeMenuButton.title = ""; // lot v153 : survol propre au type Tétracordes
   document.querySelectorAll("[data-harmonic-view]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.harmonicView === state.catalog));
-    // Lot v153 (Simon, 13 décembre 2026) : pas d'accords pour les modes à vocation mélodique.
-    button.hidden = button.dataset.harmonicView === "accords" && modeCategory() === "melodic";
+    // Lot v153 (Simon, 13 décembre 2026) : pas d'accords pour les modes à vocation mélodique. Lot v159 : grisé (les
+    // autres types restent à leur place dans la barre), raison au survol.
+    const noChords = button.dataset.harmonicView === "accords" && modeCategory() === "melodic";
+    button.disabled = noChords;
+    button.title = noChords ? "Pas d'accords en vocation mélodique" : "";
   });
   refreshSoundingIndicators();
   persistLatestOptions();
@@ -22245,8 +22295,8 @@ function seedPreloadedTouchModels() {
 // Partie 24 — Liste et sections du panneau de gauche.
 // Liste (Simon, 3 novembre 2026) : le contenu du menu déroulant (mêmes groupes, mêmes éléments), visible d'un coup;
 // un clic choisit l'élément comme dans le menu (le clic est transmis à l'élément du menu).
-// Sections repliables à la Dorico (Simon, 4 novembre 2026) : Type (replié par défaut, son titre montre le type
-// courant), Liste et Modulations (ouvertes par défaut, indépendantes, l'une sous l'autre), à la place de
+// Sections repliables à la Dorico (Simon, 4 novembre 2026) : Liste et Modulations (lot v159 : la section Type est
+// remplacée par la barre des types en haut du panneau) (ouvertes par défaut, indépendantes, l'une sous l'autre), à la place de
 // l'interrupteur Liste / Modulations. Liste : « Développer tout » et « Réduire tout » (modèle des signets PDF).
 
 // Constantes dans la partie 00 (rendu appelé au démarrage, partie 20).
@@ -22254,7 +22304,8 @@ function seedPreloadedTouchModels() {
 function panelSectionsState() {
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(PANEL_SECTIONS_STORE_KEY) || "{}") || {}; } catch { stored = {}; }
-  return { kind: false, variations: true, list: true, modulations: true, ...stored };
+  const { kind, ...sections } = stored; // lot v159 : plus de section Type
+  return { variations: true, list: true, modulations: true, ...sections };
 }
 
 function setPanelSectionOpen(name, open) {
@@ -22269,7 +22320,6 @@ function renderPanelSections() {
   if (!panel) return;
   const sections = panelSectionsState();
   const analysisAvailable = !elements.modulationControl?.hidden;
-  panel.classList.toggle("is-kind-closed", !sections.kind);
   panel.classList.toggle("is-list-open", Boolean(state.selectedTonic) && sections.list);
   panel.classList.toggle("is-modulations-open", analysisAvailable && sections.modulations);
   panel.classList.toggle("is-modulations-closed", !sections.modulations);
@@ -29789,22 +29839,30 @@ function renderModeFilterTetrachords(tree, melodic) {
   });
 }
 
-/** Lot v157 : les 16 gammes des modes à vocation mélodique, en bloc (cochée = gardée). Lot v158 : section Modes en Mél. */
+/** Lot v157 : les 16 modes à vocation mélodique, en bloc (cochée = gardé). Lot v158 : section Modes en Mél. Lot v159
+ *  (Simon, 14 décembre 2026, 21 h 49 – 21 h 50) : classés sous le nom de leur gamme, dans l'ordre du menu des modes; le
+ *  nom de la gamme est un simple repère (ni flèche ni case), les modes en retrait dessous. */
 function renderModeFilterMelodicBases(section) {
-  MELODIC_MODE_CATALOG.baseNames.forEach((baseName) => {
-    const row = document.createElement("label");
-    row.className = "mode-filter-row mode-filter-sub mode-filter-base";
-    row.dataset.filterMelodicBase = baseName;
-    const name = document.createElement("span");
-    name.className = "mode-filter-name";
-    name.textContent = baseName;
-    const spacer = document.createElement("span");
-    spacer.className = "mode-filter-caret-space";
-    spacer.setAttribute("aria-hidden", "true");
-    row.append(spacer, createModeFilterCheckbox(!modeExtraFilters.melodicBases.has(baseName), false, () => (
-      applyModeExtraFilterChange("melodicBases", [baseName], !modeExtraFilters.melodicBases.has(baseName))
-    )), name);
-    section.append(row);
+  MELODIC_MODE_GROUPS.forEach((group) => {
+    const families = group.families.filter((family) => family.presets.length);
+    if (!families.length) return;
+    const heading = document.createElement("div");
+    heading.className = "mode-filter-row mode-filter-scale";
+    heading.dataset.filterScale = group.label;
+    heading.textContent = group.label;
+    section.append(heading);
+    families.forEach(({ label: baseName }) => {
+      const row = document.createElement("label");
+      row.className = "mode-filter-row mode-filter-sub mode-filter-base";
+      row.dataset.filterMelodicBase = baseName;
+      const name = document.createElement("span");
+      name.className = "mode-filter-name";
+      name.textContent = baseName;
+      row.append(createModeFilterCheckbox(!modeExtraFilters.melodicBases.has(baseName), false, () => (
+        applyModeExtraFilterChange("melodicBases", [baseName], !modeExtraFilters.melodicBases.has(baseName))
+      )), name);
+      section.append(row);
+    });
   });
 }
 

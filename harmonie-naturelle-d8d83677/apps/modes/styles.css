@@ -4031,7 +4031,7 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 
 /* Rangée des limites centrée entre le menu des modes et la bande suivante (lot v128, Simon, 7 décembre 2026 : plus
    d'espace au-dessus qu'en dessous). Le décalage ne change pas la distance totale. */
-.mode-control > .mode-variant-selector {
+.mode-limits-row > .mode-variant-selector {
   position: relative;
   top: -9px;
 }
@@ -7399,9 +7399,6 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
   color: var(--muted); cursor: pointer; }
 .panel-section-tools button:hover { color: var(--ink); background: #eeeae1; }
 .panel-section-tools svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
-.kind-section-toggle { width: 100%; margin-top: 2px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font-weight: 400; }
-.kind-section-toggle[aria-expanded="true"] { border-color: transparent; }
-.primary-selection.is-kind-closed .selection-kind-switch { display: none; }
 .primary-selection.is-modulations-open .modulation-control { align-self: stretch; }
 .selection-list[hidden] { display: none; }
 .selection-list { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 2px 12px 0; font-size: var(--fs-2); }
@@ -7424,7 +7421,6 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
 .mode-details-section.is-empty .panel-section-toggle { opacity: .35; cursor: default; }
 .mode-details-section.is-empty .panel-section-toggle:hover { background: transparent; }
 /* Bande Type collée sous la section (photo de Simon, 7 décembre 2026 : ligne blanche indésirée). */
-.mode-details-section:not([hidden]) + .kind-section-band { margin-top: -5px; }
 .mode-details-body { padding: 4px 0 8px; }
 .mode-variation-selector { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
 .mode-variation-selector[hidden] { display: none; }
@@ -7463,15 +7459,12 @@ body.is-project .project-fullscreen { position: absolute; top: 8px; right: 12px;
    flèches au même bord droit; sections fermées collées vers le haut. */
 .primary-selection { gap: 0; align-content: start; padding: 8px 10px 0 8px; }
 .primary-selection .selection-controls-row { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.primary-selection .panel-section-head,
-.primary-selection .kind-section-toggle { width: calc(100% + 18px); margin: 0 -10px 0 -8px; }
+.primary-selection .panel-section-head { width: calc(100% + 18px); margin: 0 -10px 0 -8px; }
 .primary-selection .panel-section-head { border-top: 0; border-bottom: 1px solid var(--line); background: #f3efe7; }
-.primary-selection:not(.is-kind-closed) .selection-browse > .panel-section-head:first-child,
+.primary-selection .selection-browse > .panel-section-head:first-child,
 .primary-selection .selection-list:not([hidden]) + .panel-section-head { border-top: 1px solid var(--line); }
 .primary-selection .panel-section-toggle { padding: 7px 13px 7px 8px; background: transparent; border-radius: 0; }
 .primary-selection .panel-section-toggle:hover { background: #ebe6db; }
-.primary-selection .kind-section-toggle { margin-top: 6px; padding: 7px 13px 7px 8px; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  border-radius: 0; background: #f3efe7; font-weight: 600; }
 .primary-selection .panel-section-tools { right: 30px; }
 .primary-selection .selection-kind-switch { margin: 8px 0; }
 .primary-selection .mode-rotation-control { padding: 4px 3px 6px; }
@@ -8679,27 +8672,6 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 }
 .melodic-modulation-items.is-staircase .melodic-modulation-kept { font-size: var(--modulation-result-font-size, var(--fs-1)); line-height: 1.35; }
 
-/* Lot v158 (Simon, 14 décembre 2026, 19 h 29) : bande Type = « Type », un seul bouton Filtres sur la ligne du titre
-   (aligné comme les boutons de la bande Liste, en gras si un filtre est actif) et la flèche. Ouverte : Harmonique |
-   Mélodique en première ligne, au long, au-dessus des types. */
-.primary-selection .kind-section-band { position: relative; width: calc(100% + 18px); margin: 6px -10px 0 -8px; }
-.primary-selection .mode-details-section:not([hidden]) + .kind-section-band { margin-top: -5px; }
-.primary-selection .kind-section-band > .kind-section-toggle { width: 100%; margin: 0; }
-.kind-section-band > .mode-filter-button { position: absolute; top: 50%; right: 30px; transform: translateY(-50%); min-height: 0; padding: 2px 10px;
-  border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit;
-  font-size: var(--fs-1); font-weight: 400; line-height: 1.3; }
-.kind-section-band > .mode-filter-button:hover { background: #eeeae1; }
-.kind-section-band > .mode-filter-button.is-active { font-weight: 600; }
-.kind-section-band > .mode-filter-button[hidden] { display: none; }
-.selection-kind-switch > .mode-category-switch { display: inline-grid; grid-template-columns: auto auto; justify-self: start; overflow: hidden;
-  margin: 2px 0 6px 20px; border: 1px solid var(--ink); border-radius: 6px; background: var(--surface); }
-.selection-kind-switch > .mode-category-switch[hidden] { display: none; }
-.primary-selection .selection-kind-switch .mode-category-switch button[data-mode-category] { display: grid; place-items: center; width: auto;
-  min-height: 26px; padding: 3px 14px; border: 0; border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; font-weight: 400; }
-.primary-selection .selection-kind-switch .mode-category-switch button[data-mode-category] + button { border-top: 0; border-left: 1px solid var(--ink); }
-.primary-selection .selection-kind-switch .mode-category-switch button[data-mode-category][aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.primary-selection .selection-kind-switch .mode-category-switch button[data-mode-category][aria-pressed="false"]:hover { background: #eeeae1; }
-
 /* Lot v158 (Simon, 14 décembre 2026, 19 h 25) : fenêtre « Filtres des tétracordes et des modes » : sections Limites,
    Tétracordes, Modes, bâties pareil (titre à gauche, Tous et Aucun à droite), contenu sur la même marge, filet entre les
    sections; limites en interrupteurs de couleur (plein = gardée). */
@@ -8709,7 +8681,6 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
 .mode-filter-section-title .mode-filter-text-button { min-height: 24px; padding: 1px 10px; }
 .mode-filter-section .mode-filter-inline { gap: 22px; padding-left: 0; }
 .mode-filter-section .mode-filter-row.mode-filter-sub.mode-filter-base { padding-left: 0; gap: 6px; }
-.mode-filter-caret-space { width: 20px; flex: none; }
 .mode-filter-switch { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: transparent; color: var(--ink);
   cursor: pointer; font: inherit; }
 .mode-filter-switch-track { position: relative; width: 30px; height: 16px; flex: none; border: 1.5px solid var(--limit-color); border-radius: 9px;
@@ -8725,6 +8696,40 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
    et accords des degrés (propres au mode) retirés. Choix en tête du menu Affichage, séparé du reste par un filet. */
 .table-view-choice { display: grid; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .table-view-choice label:has(input:disabled) { opacity: 0.4; }
-.mode-table-section[data-selection-only="true"] .mode-model.is-function-preview .is-function-context { visibility: hidden; }
+.mode-model.is-selection-only .is-function-context { display: none; }
+.mode-model.is-selection-only { min-width: 0; margin-inline: 0 auto; }
 .mode-table-section[data-selection-only="true"] .mode-chord-function-row,
 .mode-table-section[data-selection-only="true"] .mode-chord-name-row { display: none; }
+
+/* Lot v159 (Simon, 14 décembre 2026, 22 h 07 – 22 h 15) : en haut du panneau, tout ce qui sert à choisir. À droite des
+   limites, sous les flèches : un seul rectangle, H | M en haut, Filtres collé dessous (en gras si un filtre est actif).
+   Sous les limites : la barre des types, un interrupteur comme H | M (Accords grisé en vocation mélodique). */
+.mode-limits-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mode-limits-row > .mode-variant-selector { flex: 1 1 auto; }
+.mode-category-block { display: grid; width: 66px; flex: none; overflow: hidden; border: 1px solid var(--ink); border-radius: 6px;
+  background: var(--surface); }
+.mode-category-block:not(:has(> :not([hidden]))) { display: none; }
+.mode-category-switch { display: grid; grid-template-columns: 1fr 1fr; }
+.mode-category-switch[hidden] { display: none; }
+.mode-category-switch button { display: grid; place-items: center; height: 26px; padding: 0; border: 0; background: transparent; color: var(--ink);
+  font: inherit; font-size: 19px; font-weight: 500; line-height: 1; cursor: pointer; }
+.mode-category-switch button + button { border-left: 1px solid var(--ink); }
+.mode-category-switch button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.mode-category-switch button[aria-pressed="false"]:hover { background: #eeeae1; }
+.mode-category-block > .mode-filter-button { display: block; width: 100%; min-height: 0; padding: 1px 0 2px; border: 0; border-top: 1px solid var(--ink);
+  border-radius: 0; background: transparent; color: var(--ink); cursor: pointer; font: inherit; font-size: 12px; font-weight: 400; line-height: 1.3; }
+.mode-category-switch[hidden] + .mode-filter-button { border-top: 0; }
+.mode-category-block > .mode-filter-button:hover { background: #eeeae1; }
+.mode-category-block > .mode-filter-button.is-active { font-weight: 600; }
+.mode-category-block > .mode-filter-button[hidden] { display: none; }
+.primary-selection #selection-kind-switch { display: grid; grid-template-columns: repeat(4, auto); grid-auto-rows: auto; width: 100%; margin: 0 0 8px;
+  overflow: hidden; border: 1px solid var(--ink); border-radius: 6px; background: var(--surface); }
+.primary-selection #selection-kind-switch > button { display: grid; place-items: center; min-height: 0; padding: 4px 6px; border: 0; border-radius: 0;
+  background: transparent; color: var(--ink); box-shadow: none; font-size: var(--fs-1); font-weight: 400; line-height: 1.2; white-space: nowrap; }
+.primary-selection #selection-kind-switch > button + button { border-left: 1px solid var(--ink); }
+.primary-selection #selection-kind-switch > button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.primary-selection #selection-kind-switch > button[aria-pressed="false"]:hover:not(:disabled) { background: #eeeae1; }
+.primary-selection #selection-kind-switch > button:disabled { color: var(--ink); opacity: .35; cursor: default; }
+/* Lot v159 : Filtres, Mél. : nom de la gamme sur la marge de la section (simple repère), modes en retrait dessous. */
+.mode-filter-section .mode-filter-row.mode-filter-scale { min-height: 26px; padding-left: 0; font-weight: 600; }
+.mode-filter-section .mode-filter-row.mode-filter-sub.mode-filter-base { padding-left: 26px; gap: 8px; }

@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=96fb4f2d" />
+    <link rel="stylesheet" href="./styles.css?v=faedbafa" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -448,7 +448,23 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                   <button type="button" data-selection-step="right" aria-label="Catégorie suivante" title="Catégorie suivante" disabled><span aria-hidden="true">▶</span></button>
                 </div>
               </div>
+              <div class="mode-limits-row">
               <div class="mode-variant-selector" id="mode-variant-selector" role="group" aria-label="Limite harmonique"></div>
+              <!-- Lot v159 (Simon, 14 décembre 2026, 22 h 07 – 22 h 15) : en haut, tout ce qui sert à choisir. Sous les flèches,
+                   le bloc H | M avec Filtres collé dessous; sous les limites, la barre des types (plus de section Type). -->
+              <div class="mode-category-block" id="mode-category-block">
+                <div class="mode-category-switch" id="mode-category-switch" role="group" aria-label="Vocation harmonique ou mélodique" hidden>
+                  <button type="button" data-mode-category="harmonic" aria-pressed="true" title="Vocation harmonique">H</button><button type="button" data-mode-category="melodic" aria-pressed="false" title="Vocation mélodique">M</button>
+                </div>
+                <button type="button" class="mode-filter-button" id="mode-filter-button" aria-haspopup="dialog" aria-controls="mode-filter-dialog" hidden>Filtres</button>
+              </div>
+              </div>
+              <div class="selection-kind-switch" id="selection-kind-switch" role="group" aria-label="Choisir le menu des intervalles, des accords, des tétracordes ou des modes">
+                <button type="button" data-harmonic-view="intervalles" aria-pressed="true">Intervalles</button>
+                <button type="button" data-harmonic-view="accords" aria-pressed="false">Accords</button>
+                <button type="button" data-harmonic-view="tetracordes" aria-pressed="false">Tétracordes</button>
+                <button type="button" data-harmonic-view="modes" aria-pressed="false">Modes</button>
+              </div>
             </div>
 
             <!-- Variations et rotations (Simon, 7 décembre 2026, maquette) : section repliable sous les limites. -->
@@ -486,21 +502,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
               </div>
             </div>
 
-            <!-- Lot v158 (Simon, 14 décembre 2026, 19 h 29) : bande Type = « Type », un seul bouton Filtres (en gras si un filtre
-                 est actif) et la flèche; plus le nom du type choisi. Ouverte : Harmonique | Mélodique, puis les types. -->
-            <div class="kind-section-band">
-              <button type="button" class="panel-section-toggle kind-section-toggle" data-section-toggle="kind" aria-expanded="false" aria-controls="selection-kind-switch"><span>Type</span><span class="panel-section-chevron" aria-hidden="true"></span></button>
-              <button type="button" class="mode-filter-button" id="mode-filter-button" aria-haspopup="dialog" aria-controls="mode-filter-dialog" hidden>Filtres</button>
-            </div>
-            <div class="selection-kind-switch" id="selection-kind-switch" role="group" aria-label="Choisir le menu des intervalles, des tétracordes, des accords ou des modes">
-              <div class="mode-category-switch" id="mode-category-switch" role="group" aria-label="Vocation harmonique ou mélodique" hidden>
-                <button type="button" data-mode-category="harmonic" aria-pressed="true" title="Vocation harmonique">Harmonique</button><button type="button" data-mode-category="melodic" aria-pressed="false" title="Vocation mélodique">Mélodique</button>
-              </div>
-              <button type="button" data-harmonic-view="intervalles" aria-pressed="true">Intervalles</button>
-              <button type="button" data-harmonic-view="accords" aria-pressed="false">Accords</button>
-              <button type="button" data-harmonic-view="tetracordes" aria-pressed="false">Tétracordes</button>
-              <button type="button" data-harmonic-view="modes" aria-pressed="false">Modes</button>
-            </div>
             </div>
 
             <section class="selection-browse" id="selection-browse" hidden aria-label="Liste et modulations">
@@ -702,7 +703,7 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                       <label><input type="radio" name="table-view" id="table-view-selection" value="selection"> Sélection</label>
                       <label><input type="radio" name="table-view" id="table-view-selection-mode" value="selection-mode" checked> Sélection + Mode</label>
                     </div>
-                    <label><input type="checkbox" id="table-show-mode-name"> Nom du mode</label>
+                    <label><input type="checkbox" id="table-show-mode-name"> Nom</label>
                     <label><input type="checkbox" id="table-show-proportions"> Proportions</label>
                     <!-- Lot v85 (Simon, 8 novembre 2026, 16 h 40) : trois sections, dans l'ordre du Tableau : au-dessus des
                          notes HEJI, dans les notes, au-dessous. -->
@@ -1388,6 +1389,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=a83eae44" defer></script>
+    <script src="./app.js?v=80d0cf14" defer></script>
   </body>
 </html>
