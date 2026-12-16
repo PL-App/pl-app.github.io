@@ -1330,13 +1330,14 @@ const OPTIONAL_MODAL_FUNCTION_RATIOS = [...MODAL_FUNCTION_RATIOS, ...MELODIC_ONL
 // « m:Min-30L11+Min-30L11 », nom, rapports, limite, nom de base comme « famille », gamme du nom de base comme groupe),
 // plus ses deux tétracordes, son rang dans l'ordre de présentation du Traité et les noms de degré de ses fiches
 // (famille du tétracorde : Majeur 2 3, Mineur 2 ♭3, Phrygien ♭2 ♭3, Phrygien 3 ♭2 3, Phrygien 3 enh. ♯1 3; ajouter 4
-// sur la quinte). Phryg3-enh-33L11 (12/11, 14/11) : ♭2 3, comme les tableaux des modes du Traité.
+// sur la quinte). Phryg3-enh-33L11 (12/11, 14/11) : ♭2 ♭4 (lot v163, Simon, 16 décembre 2026 : le degré suit l'écriture;
+// 14/11 s'entend comme une tierce, mais s'écrit F avec le signe descendant de la limite 11).
 const MELODIC_TETRACHORD_DEGREES = new Map([
   ["Majeur", ["2", "3"]], ["Mineur", ["2", "♭3"]], ["Phrygien", ["♭2", "♭3"]], ["Phrygien 3", ["♭2", "3"]],
   ["Phrygien 3 enh.", ["♯1", "3"]],
 ]);
 function melodicTetrachordDegrees(entry, upper = false) {
-  const inner = entry.code === "Phryg3-enh-33L11" ? ["♭2", "3"] : MELODIC_TETRACHORD_DEGREES.get(entry.family);
+  const inner = entry.code === "Phryg3-enh-33L11" ? ["♭2", "♭4"] : MELODIC_TETRACHORD_DEGREES.get(entry.family);
   return inner.map((label) => label.replace(/\d+$/, (digit) => String(Number(digit) + (upper ? 4 : 0))));
 }
 const MELODIC_RESERVOIR_BY_CODE = new Map(globalThis.HN_MODE_TETRACHORDS.reservoir.map((entry) => [entry.code, entry]));
@@ -5075,6 +5076,7 @@ const MODE_TABLE_SLOTS = {
   "6": [15, 16],
   "♭7": [16, 18],
   "7": [18, 19],
+  "♭8": [18, 19], // lot v163 : 14/11 sur la quinte (21/11), dans la colonne de 7 comme ♭4 dans celle de 3
   "8": [19, 20],
 };
 
@@ -5155,6 +5157,19 @@ function isDiscordantProportion(value) {
   if (!lower || !upper || String(value).split(":").length !== 2) return false;
   const reduced = octaveReducedRatio(`${upper}/${lower}`);
   return Boolean(reduced) && reduced !== "1/1" && !isAdmittedIntervalRatio(reduced);
+}
+
+/** Rapport d'une note dans un tableau (Tableau de l'onglet Modes et Sommaire, lot v163) : en écarlate quand il est
+ *  discordant avec la tonique et que la case « Discordances » est cochée; sinon au code de couleur des limites. */
+function createTableRatioContent(ratio) {
+  if (isTonicDiscordantRatio(ratio) && state.tableShowDiscordances !== false) {
+    const scarlet = document.createElement("span");
+    scarlet.className = "colorized-ratio discordant-proportion tonic-discordant-ratio";
+    scarlet.setAttribute("aria-label", `${ratio}, discordant avec la tonique`);
+    scarlet.textContent = ratio;
+    return scarlet;
+  }
+  return createColorizedRatio(ratio);
 }
 
 /** Une note du mode discordante avec la tonique (27/16 dans Ionien L5 v27/16) : en écarlate dans le Tableau. */
@@ -5707,9 +5722,38 @@ function concordantDegreeLabel(ratio) {
   return CONCORDANT_DEGREE_BANDS.find(({ maxCents }) => cents <= maxCents)?.label ?? "8";
 }
 
+/** Lot v163 (Simon, 16 décembre 2026) : le degré suit toujours l'écriture de la note (HEJI, sur la tonique) : la lettre
+ *  donne le chiffre, l'altération pythagoricienne donne ♭ ou ♯, et les signes des limites 11 et 13 comptent aussi
+ *  (signe montant : dièse; signe descendant : bémol). Ex. 12/11 : D avec le signe descendant de la limite 11, donc ♭2;
+ *  88/81 : D♭ avec le signe montant, donc 2; 14/11 : F avec le signe descendant, donc ♭4; 15/14, 22/21, 33/32 : ♯1.
+ *  Les commas des limites 5 et 7 ne changent pas le degré. Donne les degrés du Traité pour ses 236 modes à vocation
+ *  harmonique et ses tétracordes (vérifié le 16 décembre 2026). */
+function hejiSpelledDegreeLabel(ratio, index) {
+  const fraction = parseFraction(ratio);
+  if (!fraction || fraction.numerator <= 0n) return null;
+  let { numerator, denominator } = fraction;
+  const exponents = new Map();
+  for (const prime of [2n, 3n, 5n, 7n, 11n, 13n]) {
+    let count = 0;
+    while (numerator % prime === 0n) { numerator /= prime; count += 1; }
+    while (denominator % prime === 0n) { denominator /= prime; count -= 1; }
+    exponents.set(prime, count);
+  }
+  if (numerator !== 1n || denominator !== 1n) return null; // au-delà de la limite 13 : ancienne règle
+  const fifths = exponents.get(3n) + 4 * exponents.get(5n) - 2 * exponents.get(7n) - exponents.get(11n)
+    + 3 * exponents.get(13n);
+  let number = (((fifths * 4) % 7) + 7) % 7 + 1;
+  if (number === 1 && index >= 4) number = 8;
+  const accidentals = Math.floor((fifths + 1) / 7) + exponents.get(11n) - exponents.get(13n);
+  const label = `${(accidentals > 0 ? "♯" : "♭").repeat(Math.abs(accidentals))}${number}`;
+  return Object.hasOwn(MODE_TABLE_SLOTS, label) ? label : null;
+}
+
 function modeDegreeLabel(ratio, index) {
   if (index === 0) return "1";
   if (index === 7) return "8";
+  const spelled = hejiSpelledDegreeLabel(ratio, index);
+  if (spelled) return spelled;
   const override = DEGREE_SPELLING_OVERRIDES.get(ratio);
   if (override) return override;
   const cents = ratioCents(ratio);
@@ -6223,15 +6267,7 @@ function renderSelectedModeTableBody(mode, options = {}) {
     ratioCell.className = "mode-ratio-cell";
     ratioCell.classList.toggle("is-function-context", isContextPitch);
     placeOnModeGrid(ratioCell, degreeLabel, slots);
-    if (isTonicDiscordantRatio(ratio) && state.tableShowDiscordances !== false) {
-      const scarlet = document.createElement("span");
-      scarlet.className = "colorized-ratio discordant-proportion tonic-discordant-ratio";
-      scarlet.setAttribute("aria-label", `${ratio}, discordant avec la tonique`);
-      scarlet.textContent = ratio;
-      ratioCell.append(scarlet);
-    } else {
-      ratioCell.append(createColorizedRatio(ratio));
-    }
+    ratioCell.append(createTableRatioContent(ratio));
     ratioRow.append(ratioCell);
 
   });
@@ -10050,17 +10086,18 @@ function networkAnalysisData() {
 }
 
 // Lot v162 : les modes à vocation mélodique entrent dans le Sommaire, décochés par défaut (on coche ce qu'on veut).
-const SUMMARY_MELODIC_KIND = "modes-melodiques";
+// Lot v163 (Simon, 16 décembre 2026) : le Sommaire suit le plan du Traité : Tétracordes, Modes, Accords; les modes des
+// deux vocations sont mêlés sous chaque nom de base (patrons « modes » marqués melodic), comme les fiches du Traité.
 const SUMMARY_KINDS = [
-  { id: "accords", label: "Accords" },
   { id: "tetracordes", label: "Tétracordes" },
-  { id: "modes", label: "Modes à vocation harmonique" },
-  { id: SUMMARY_MELODIC_KIND, label: "Modes à vocation mélodique", optIn: true },
+  { id: "modes", label: "Modes" },
+  { id: "accords", label: "Accords" },
 ];
+const SUMMARY_MELODIC_BRANCH = "vocation-melodique";
 // Garde-fou : au-delà, les tableaux des modes à vocation mélodique ne sont pas construits (message à la place).
 const SUMMARY_MELODIC_TABLE_LIMIT = 400;
 function summaryKindIsModes(kind) {
-  return kind === "modes" || kind === SUMMARY_MELODIC_KIND;
+  return kind === "modes";
 }
 const SUMMARY_EXCLUDED_CHORDS = new Set(["sus2", "sus4"]);
 const SUMMARY_MODE_TABLE_WIDTH = 760;
@@ -10092,6 +10129,7 @@ function summaryPatternTitle(pattern) {
 function summaryPatternHeadingLabel(pattern) {
   const title = summaryPatternTitle(pattern);
   if (pattern.kind === "accords") return title;
+  if (pattern.kind === "tetracordes") return `${pattern.label}${pattern.structural ? "*" : ""}`;
   if (!pattern.limit || title.includes(pattern.limit)) return title;
   return summaryKindIsModes(pattern.kind) ? `${title} ${pattern.limit}` : `${title} — ${pattern.limit}`;
 }
@@ -10099,9 +10137,38 @@ function summaryPatternHeadingLabel(pattern) {
 function summaryModeTocLabel(pattern) {
   const mode = summaryModeForPattern(pattern) ?? summaryMelodicModeForPattern(pattern);
   if (!mode) return summaryPatternHeadingLabel(pattern);
-  return [modeFamilyAbbreviationFromName(mode.family), modeSpecificLabel(mode)]
+  const label = (candidate) => [modeFamilyAbbreviationFromName(candidate.family), modeSpecificLabel(candidate)]
     .filter(Boolean)
     .join(" ");
+  return [mode, ...(pattern.sameMelodicModes ?? [])].map(label).join(" = ");
+}
+
+/** Lot v163 : titre d'un tableau au code de couleur (limite, rapports des variations, tétracordes); un mode qui existe
+ *  dans les deux vocations porte ses deux noms (« Ionien L5 = Ionien (24L5 + 24L5) »), comme au Traité; tétracorde
+ *  structurel suivi d'un astérisque; proportions après un trait quand la case « Proportions » du Tableau est cochée. */
+function summaryPatternHeadingContent(pattern) {
+  const mode = summaryModeForPattern(pattern) ?? summaryMelodicModeForPattern(pattern);
+  const content = document.createElement("span");
+  if (mode) {
+    [mode, ...(pattern.sameMelodicModes ?? [])].forEach((candidate, index) => {
+      if (index) content.append(document.createTextNode(" = "));
+      appendColorizedModeName(content, candidate);
+    });
+  } else {
+    appendSummaryColorizedText(content, summaryPatternHeadingLabel(pattern));
+  }
+  if (state.tableShowProportions && pattern.kind !== "accords" && pattern.ratios?.length) {
+    const separator = document.createElement("span");
+    separator.className = "table-title-separator";
+    separator.textContent = "|";
+    content.append(document.createTextNode(" "), separator, document.createTextNode(" "));
+    appendColorizedProportions(content, pattern.ratios);
+  }
+  return content;
+}
+
+function summaryPatternHeadingText(pattern) {
+  return summaryPatternHeadingLabel(pattern);
 }
 
 function appendSummaryColorizedText(container, value) {
@@ -10183,13 +10250,13 @@ function summaryTonicTocLabel(data, tonic) {
 }
 
 function summaryModeForPattern(pattern) {
-  return pattern.kind === "modes"
+  return pattern.kind === "modes" && !pattern.melodic
     ? MODE_PRESETS.find((candidate) => `mode:${candidate.id}` === pattern.id) ?? null
     : null;
 }
 
 function summaryMelodicModeForPattern(pattern) {
-  return pattern.kind === SUMMARY_MELODIC_KIND ? MELODIC_MODE_BY_ID.get(pattern.modeId) ?? null : null;
+  return pattern.melodic ? MELODIC_MODE_BY_ID.get(pattern.modeId) ?? null : null;
 }
 
 function summaryTetrachordForPattern(pattern) {
@@ -10212,15 +10279,15 @@ function summaryChordVariantsForPattern(pattern) {
 
 function summaryPatternIsAvailable(data, basin, pattern) {
   const absoluteTonic = summaryAbsolutePitch(data, basin.tonic);
+  if (pattern.melodic) {
+    return TONIC_RATIO_SET.has(absoluteTonic) && melodicModeIdsAvailableForTonic(absoluteTonic).has(pattern.modeId);
+  }
   if (pattern.kind === "modes") {
     return networkAdmitsModeAtTonic(
       absoluteTonic,
       summaryModeForPattern(pattern),
       appliedNetworkConfiguration,
     );
-  }
-  if (pattern.kind === SUMMARY_MELODIC_KIND) {
-    return TONIC_RATIO_SET.has(absoluteTonic) && melodicModeIdsAvailableForTonic(absoluteTonic).has(pattern.modeId);
   }
   if (pattern.kind === "tetracordes") {
     if (pattern.melodicOnly) return summaryMelodicTetrachordIsAvailable(pattern, absoluteTonic);
@@ -10261,16 +10328,33 @@ function summaryPatternsForCatalog(catalog) {
     id: `tetra:${entry.code}`, kind: "tetracordes", group: entry.family, family: entry.code, label: entry.code,
     ratios: entry.ratios, columnLabels: entry.ratios.map((ratio, index) => modeDegreeLabel(ratio, index)),
     limit: selectionLimitLabel(entry.ratios), melodicOnly: true,
-  });
-  const melodic = MELODIC_MODE_PRESETS.filter(modeLevelIsActive).map((mode) => ({
-    id: `melmode:${mode.id}`, modeId: mode.id, kind: SUMMARY_MELODIC_KIND, group: mode.group, family: mode.family,
-    label: mode.family, ratios: mode.ratios, columnLabels: mode.degreeLabels, limit: modeSpecificLabel(mode),
+  }).map((pattern) => ({
+    ...pattern,
+    // Lot v163 : degrés selon l'écriture (12/11 : ♭2), astérisque des 19 tétracordes structurels.
+    columnLabels: pattern.ratios.map((ratio, index) => modeDegreeLabel(ratio, index)),
+    structural: Boolean(MELODIC_RESERVOIR_BY_CODE.get(pattern.family)?.structural),
   }));
+  // Copies : le nom mélodique d'un même mode s'y ajoute sans toucher au catalogue du réseau.
+  const harmonic = base.filter((pattern) => pattern.kind === "modes").map((pattern) => ({ ...pattern }));
+  const harmonicByRatios = new Map(harmonic.map((pattern) => [pattern.ratios.join(" "), pattern]));
+  const melodic = [];
+  MELODIC_MODE_PRESETS.filter(modeLevelIsActive).forEach((mode) => {
+    // Même mode dans les deux vocations (mêmes rapports) : un seul tableau, à deux noms, comme au Traité.
+    const same = harmonicByRatios.get(mode.ratios.join(" "));
+    if (same) {
+      same.sameMelodicModes = [...(same.sameMelodicModes ?? []), mode];
+      return;
+    }
+    melodic.push({
+      id: `melmode:${mode.id}`, modeId: mode.id, kind: "modes", melodic: true, group: mode.group, family: mode.family,
+      label: mode.family, ratios: mode.ratios, columnLabels: mode.degreeLabels, limit: modeSpecificLabel(mode),
+    });
+  });
   return [
-    ...base.filter((pattern) => pattern.kind === "accords"),
     ...tetrachords,
-    ...base.filter((pattern) => pattern.kind === "modes"),
+    ...harmonic,
     ...melodic,
+    ...base.filter((pattern) => pattern.kind === "accords"),
   ];
 }
 
@@ -10410,7 +10494,7 @@ function createSummaryPatternModel(pattern, occurrences, data) {
   )).join(" ");
   const wrap = document.createElement("div");
   wrap.className = `summary-analysis-wrap summary-${pattern.kind}-analysis`;
-  if (pattern.kind === SUMMARY_MELODIC_KIND) wrap.classList.add("summary-modes-analysis");
+  if (pattern.melodic) wrap.classList.add("summary-modes-melodiques-analysis");
   wrap.style.setProperty("--summary-pattern-width", `${patternWidth}px`);
   const model = document.createElement("div");
   model.className = `mode-model summary-pattern-model summary-${pattern.kind}-model`;
@@ -10449,7 +10533,7 @@ function createSummaryPatternModel(pattern, occurrences, data) {
 
   const pitchBody = document.createElement("div");
   pitchBody.className = "mode-pitch-body";
-  if (pattern.kind === SUMMARY_MELODIC_KIND) {
+  if (pattern.melodic) {
     // Mode à vocation mélodique : toujours ses deux tétracordes, sur I et sur V.
     appendGridBoundary(pitchBody, modeSlot(tones[4].slot, grid.slots)[0], "mode-tetrachord-start", grid.weights);
   }
@@ -10482,7 +10566,8 @@ function createSummaryPatternModel(pattern, occurrences, data) {
     const cell = document.createElement("div");
     cell.className = "mode-ratio-cell";
     placeOnModeGrid(cell, tone.slot, grid.slots);
-    cell.append(createColorizedRatio(tone.ratio));
+    // Lot v163 : comme le Tableau, une note discordante avec la tonique en écarlate (case « Discordances »).
+    cell.append(createTableRatioContent(tone.ratio));
     ratioRow.append(cell);
   });
 
@@ -10877,9 +10962,13 @@ function summaryCategoryStructure(kind, patterns) {
     });
   }
   if (summaryKindIsModes(kind)) {
-    return (kind === "modes" ? MODE_GROUPS : MELODIC_MODE_GROUPS).flatMap((group) => {
+    return MODE_GROUPS.flatMap((group) => {
       const families = group.families.flatMap((family) => {
-        const familyPatterns = patterns.filter((pattern) => pattern.family === family.label);
+        // Lot v163 : sous chaque nom de base, les modes à vocation harmonique, puis ceux à vocation mélodique.
+        const familyPatterns = [
+          ...patterns.filter((pattern) => pattern.family === family.label && !pattern.melodic),
+          ...patterns.filter((pattern) => pattern.family === family.label && pattern.melodic),
+        ];
         return familyPatterns.length
           ? [{
             key: family.label,
@@ -10925,11 +11014,21 @@ function summaryOutlineChildrenForKind(part, kind, patterns) {
     const families = group.families.map((family) => {
       const familyParts = [...groupParts, family.key];
       const variants = summaryKindIsModes(kind)
-        ? family.patterns.map((pattern) => summaryOutlineNode(
+        ? family.patterns.filter((pattern) => !pattern.melodic).map((pattern) => summaryOutlineNode(
           [...familyParts, pattern.id],
           summaryModeTocLabel(pattern),
         ))
         : [];
+      const melodic = summaryKindIsModes(kind) ? family.patterns.filter((pattern) => pattern.melodic) : [];
+      if (melodic.length) {
+        // Lot v163 : les modes à vocation mélodique du nom de base, à cocher (décochés par défaut).
+        const branchParts = [...familyParts, SUMMARY_MELODIC_BRANCH];
+        const branch = summaryOutlineNode(branchParts, "Vocation mélodique", melodic.map((pattern) => (
+          summaryOutlineNode([...branchParts, pattern.id], summaryModeTocLabel(pattern))
+        )));
+        markSummaryOutlineOptIn(branch);
+        variants.push(branch);
+      }
       return summaryOutlineNode(familyParts, family.label, variants);
     });
     return summaryOutlineNode(groupParts, group.label, families);
@@ -10951,13 +11050,11 @@ function summaryContentOutline(model) {
   ].map(([part, label]) => summaryOutlineNode([part], label, SUMMARY_KINDS.flatMap((kind) => {
     const patterns = availablePatterns.filter((pattern) => pattern.kind === kind.id);
     if (!patterns.length) return [];
-    const node = summaryOutlineNode(
+    return [summaryOutlineNode(
       [part, kind.id],
       kind.label,
       summaryOutlineChildrenForKind(part, kind.id, patterns),
-    );
-    if (kind.optIn) markSummaryOutlineOptIn(node);
-    return [node];
+    )];
   })));
   return [graphs, ...pivots];
 }
@@ -10976,10 +11073,11 @@ function summaryPatternOutlineParts(part, kind, pattern) {
     return [part, kind, group, pattern.family];
   }
   if (kind === "modes") {
+    if (pattern.melodic) return [part, kind, pattern.group, pattern.family, SUMMARY_MELODIC_BRANCH, pattern.id];
     const mode = summaryModeForPattern(pattern);
     return [part, kind, mode?.group ?? pattern.group, mode?.family ?? pattern.family, pattern.id];
   }
-  if (kind === SUMMARY_MELODIC_KIND) return [part, kind, pattern.group, pattern.family, pattern.id];
+
   return [part, kind, pattern.group, pattern.id];
 }
 
@@ -10992,7 +11090,7 @@ function summaryOutlinePathIsEnabled(parts) {
 function summaryPatternIsEnabled(part, kind, pattern) {
   const parts = summaryPatternOutlineParts(part, kind, pattern);
   if (!summaryOutlinePathIsEnabled(parts)) return false;
-  return kind !== SUMMARY_MELODIC_KIND || summaryUiState.optInOutlineIds.has(summaryOutlineKey(parts));
+  return !pattern.melodic || summaryUiState.optInOutlineIds.has(summaryOutlineKey(parts));
 }
 
 function summaryOutlineNodeState(node) {
@@ -11333,6 +11431,10 @@ function renderNetworkSummaryDocument({ force = false } = {}) {
     [...summaryUiState.disabledOutlineIds].sort(),
     [...summaryUiState.optInOutlineIds].sort(),
     modeFilterKey(),
+    // Lot v163 : réglages du Tableau qui changent le contenu des tableaux (le reste se masque par la feuille de style).
+    state.tableShowDiscordances !== false,
+    state.tableShowProportions === true,
+    state.tableChordLevel ?? 3,
     appliedNetworkConfiguration.concordances,
     appliedNetworkConfiguration.families,
     appliedNetworkConfiguration.excludedModeIds,
@@ -11342,18 +11444,19 @@ function renderNetworkSummaryDocument({ force = false } = {}) {
     return;
   }
   // Garde-fou des modes à vocation mélodique : un tableau par mode (Par élément) et un par tonique (Par tonique).
-  const melodicPatterns = model.patterns.filter((pattern) => pattern.kind === SUMMARY_MELODIC_KIND);
-  const melodicElementTableCount = summaryOutlinePathIsEnabled(["element", SUMMARY_MELODIC_KIND])
+  const melodicPatterns = model.patterns.filter((pattern) => pattern.melodic);
+  const melodicElementTableCount = summaryOutlinePathIsEnabled(["element", "modes"])
     ? melodicPatterns.filter((pattern) => (
-      summaryPatternIsEnabled("element", SUMMARY_MELODIC_KIND, pattern) && selectedOccurrences(pattern).length
+      summaryPatternIsEnabled("element", "modes", pattern) && selectedOccurrences(pattern).length
     )).length
     : 0;
-  const melodicTonicTableCount = () => (summaryOutlinePathIsEnabled(["tonic", SUMMARY_MELODIC_KIND])
+  const melodicTonicTableCount = summaryOutlinePathIsEnabled(["tonic", "modes"])
     ? selectedTonicBasins.reduce((total, basin) => total
-      + (model.patternsByTonicAndKind.get(`${basin.tonic}|${SUMMARY_MELODIC_KIND}`) ?? [])
-        .filter((pattern) => summaryPatternIsEnabled("tonic", SUMMARY_MELODIC_KIND, pattern)).length, 0)
-    : 0);
-  const melodicTableCount = melodicElementTableCount + melodicTonicTableCount();
+      + (model.patternsByTonicAndKind.get(`${basin.tonic}|modes`) ?? [])
+        .filter((pattern) => pattern.melodic && summaryPatternIsEnabled("tonic", "modes", pattern)).length, 0)
+    : 0;
+  const melodicTableCount = melodicElementTableCount + melodicTonicTableCount;
+  const melodicOverLimit = melodicTableCount > SUMMARY_MELODIC_TABLE_LIMIT;
   const fragment = document.createDocumentFragment();
   const titleId = summarySafeId("reseau");
   fragment.append(createSummaryHeading(1, titleId, data.name, data.name));
@@ -11366,23 +11469,19 @@ function renderNetworkSummaryDocument({ force = false } = {}) {
   if (summaryOutlinePathIsEnabled(["element"])) {
     const categoryId = summarySafeId("par-element");
     fragment.append(createSummaryHeading(2, categoryId, "Par élément"));
-    SUMMARY_KINDS.forEach(({ id: kind, label, optIn }) => {
+    SUMMARY_KINDS.forEach(({ id: kind, label }) => {
       if (!summaryOutlinePathIsEnabled(["element", kind])) return;
       const kindPatterns = model.patterns.filter((pattern) => (
         pattern.kind === kind
+        && !(pattern.melodic && melodicOverLimit)
         && summaryPatternIsEnabled("element", kind, pattern)
         && selectedOccurrences(pattern).length
       ));
-      if (optIn && !kindPatterns.length) return;
       const sectionId = summarySafeId("categorie", kind);
       const section = document.createElement("section");
       section.className = "summary-section-block";
       section.append(createSummaryHeading(3, sectionId, label));
-      if (optIn && melodicTableCount > SUMMARY_MELODIC_TABLE_LIMIT) {
-        section.append(createSummaryLimitMessage(melodicTableCount));
-        fragment.append(section);
-        return;
-      }
+      if (kind === "modes" && melodicOverLimit) section.append(createSummaryLimitMessage(melodicTableCount));
       const groups = summaryCategoryStructure(kind, kindPatterns);
       if (!groups.length) {
         const empty = document.createElement("p");
@@ -11411,7 +11510,7 @@ function renderNetworkSummaryDocument({ force = false } = {}) {
                 6,
                 summarySafeId("categorie", kind, group.key, family.key, pattern.id),
                 summaryModeTocLabel(pattern),
-                summaryPatternHeadingLabel(pattern),
+                summaryPatternHeadingContent(pattern),
               ));
             }
             section.append(createSummaryPatternModel(
@@ -11429,22 +11528,17 @@ function renderNetworkSummaryDocument({ force = false } = {}) {
   if (summaryOutlinePathIsEnabled(["tonic"])) {
     const tonicPartId = summarySafeId("par-tonique");
     fragment.append(createSummaryHeading(2, tonicPartId, "Par tonique"));
-    SUMMARY_KINDS.forEach(({ id: kind, label, optIn }) => {
+    SUMMARY_KINDS.forEach(({ id: kind, label }) => {
       if (!summaryOutlinePathIsEnabled(["tonic", kind])) return;
-      const tonicTableCount = optIn ? melodicTonicTableCount() : 0;
-      if (optIn && !tonicTableCount) return;
       const sectionId = summarySafeId("tonique", kind);
       const section = document.createElement("section");
       section.className = "summary-section-block";
       section.append(createSummaryHeading(3, sectionId, label));
-      if (optIn && melodicTableCount > SUMMARY_MELODIC_TABLE_LIMIT) {
-        section.append(createSummaryLimitMessage(melodicTableCount));
-        fragment.append(section);
-        return;
-      }
+      if (kind === "modes" && melodicOverLimit) section.append(createSummaryLimitMessage(melodicTableCount));
       let hasContent = false;
       selectedTonicBasins.forEach((basin) => {
         const patterns = (model.patternsByTonicAndKind.get(`${basin.tonic}|${kind}`) ?? [])
+          .filter((pattern) => !(pattern.melodic && melodicOverLimit))
           .filter((pattern) => summaryPatternIsEnabled("tonic", kind, pattern));
         if (!patterns.length) return;
         hasContent = true;
@@ -11475,7 +11569,7 @@ function renderNetworkSummaryDocument({ force = false } = {}) {
                   6,
                   summarySafeId("tonique", kind, basin.tonic, group.key, pattern.id),
                   summaryModeTocLabel(pattern),
-                  summaryPatternHeadingLabel(pattern),
+                  summaryPatternHeadingContent(pattern),
                 ),
                 createSummaryPatternModel(pattern, [{
                   absoluteTonic: absolute,

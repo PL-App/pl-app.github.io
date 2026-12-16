@@ -6575,6 +6575,9 @@ button.network-node {
    quand il y a plusieurs signes, pour ne pas élargir les autres notes. */
 .heji-accidental.is-stacked {
   letter-spacing: 0.06em;
+  /* Lot v163 (Simon, 16 décembre 2026) : l'espacement s'ajoutait aussi après le dernier signe et l'éloignait de la
+     lettre; on le retire à droite, pour garder le même écart qu'une altération à un seul signe (-0.02em). */
+  margin-right: -0.08em;
 }
 
 .heji-note {

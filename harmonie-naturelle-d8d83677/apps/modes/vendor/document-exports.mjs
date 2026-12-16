@@ -18997,7 +18997,7 @@ function yy(A, i, r = 0) {
     [".mode-chord-name-row", "chord-name"],
     [".mode-degree-row", "degree"]
   ].forEach(([M, I]) => {
-    if (!i.chords && (I === "function" || I === "chord-name")) return;
+    if (I === "function" && i.roman === !1 || I === "chord-name" && !i.chords || I === "degree" && i.degrees === !1) return;
     const Z = A.querySelector(`:scope > ${M}`);
     Z && d.push({
       role: I,
@@ -19014,7 +19014,7 @@ function yy(A, i, r = 0) {
       row: M
     });
   }), i.intervals && A.querySelectorAll(":scope > .mode-proportions > .proportion-row:not(.is-empty)").forEach((M) => {
-    d.push({
+    i.thirds === !1 && M.dataset.distance === "2" || d.push({
       role: "proportion",
       row: M
     });
@@ -19256,7 +19256,10 @@ async function Ty(A, { title: i = "Sommaire", onProgress: r } = {}) {
     chords: A.dataset.showChords !== "false",
     ratios: A.dataset.showRatios !== "false",
     tetrachords: A.dataset.showTetrachords !== "false",
-    intervals: A.dataset.showIntervals !== "false"
+    intervals: A.dataset.showIntervals !== "false",
+    roman: A.dataset.showRoman !== "false",
+    degrees: A.dataset.showDegrees !== "false",
+    thirds: A.dataset.showThirds !== "false"
   }, f = [], s = Fy(), o = c.filter((F) => F.classList.contains("summary-network-figure")), d = s.then((F) => Qy(o, F.find((B) => B.name === mt)?.data));
   for (let F = 0; F < c.length; F += 1) {
     const B = c[F];
