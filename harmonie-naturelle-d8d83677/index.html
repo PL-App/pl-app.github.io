@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Harmonie naturelle</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -27,14 +28,14 @@ iframe{display:block;border:0;width:100%;height:100%}
 (function () {
   var q = new URLSearchParams(location.search);
   var vue = ['accords', 'intervalles', 'tetracordes'].indexOf(q.get('vue')) >= 0 ? q.get('vue') : 'modes';
-  var tab = ['analysis', 'summary', 'frettier'].indexOf(q.get('onglet')) >= 0 ? q.get('onglet') : 'modes';
+  var tab = ['analysis', 'summary', 'traite', 'frettier'].indexOf(q.get('onglet')) >= 0 ? q.get('onglet') : 'modes';
   var frame = document.getElementById('suite');
   var started = false;
   function start() {
     if (started) return;
     started = true;
     document.getElementById('chargement').remove();
-    frame.src = 'apps/modes/index.html?vue=' + vue + '&onglet=' + tab + '&v=14ffa9c8b48f';
+    frame.src = 'apps/modes/index.html?vue=' + vue + '&onglet=' + tab + '&v=26c49256acdd';
   }
 
   var STAMPS = 'hn-durable-stamps-v1';

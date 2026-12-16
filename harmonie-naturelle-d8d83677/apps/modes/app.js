@@ -1659,7 +1659,7 @@ const INITIAL_CATALOG = ["intervalles", "tetracordes", "accords", "modes"].inclu
   ? REQUESTED_CATALOG
   : "modes";
 const REQUESTED_PAGE_TAB = INITIAL_PARAMETERS.get("onglet");
-const PAGE_TABS = ["modes", "analysis", "summary", "frettier"];
+const PAGE_TABS = ["modes", "analysis", "summary", "traite", "frettier"];
 const INITIAL_PAGE_TAB = PAGE_TABS.includes(REQUESTED_PAGE_TAB) ? REQUESTED_PAGE_TAB : "modes";
 const DEFAULT_MODE_ID = "0-1-0";
 const ALL_SELECTION_ID = "all";
@@ -11326,10 +11326,19 @@ function scrollSummaryHeadingIntoView(viewport, heading) {
 }
 
 function buildSummaryTableOfContents() {
-  elements.summaryTocLinks.replaceChildren();
+  buildDocumentTableOfContents(elements.summaryDocument, elements.summaryTocLinks, (link, node) => {
+    if (node.level === 1) appendColorizedNetworkLabel(link, node.label);
+    else appendSummaryColorizedText(link, node.label);
+  });
+}
+
+/** Table des matières d'un document à gauche (Sommaire; Traité depuis le lot v164) : un seul fabricant.
+ *  renderLabel(lien, nœud) écrit l'entrée; les titres de niveau 1 et 2 sont dépliés à l'ouverture. */
+function buildDocumentTableOfContents(documentElement, linksElement, renderLabel) {
+  linksElement.replaceChildren();
   const root = { children: [], level: 0 };
   const stack = [root];
-  elements.summaryDocument.querySelectorAll("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").forEach((heading) => {
+  documentElement.querySelectorAll("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").forEach((heading) => {
     const level = Number(heading.tagName.slice(1));
     while (stack.at(-1).level >= level) stack.pop();
     const node = {
@@ -11381,11 +11390,10 @@ function buildSummaryTableOfContents() {
       }
       const link = document.createElement("a");
       link.href = `#${node.heading.id}`;
-      if (node.level === 1) appendColorizedNetworkLabel(link, node.label);
-      else appendSummaryColorizedText(link, node.label);
+      renderLabel(link, node);
       link.addEventListener("click", (event) => {
         event.preventDefault();
-        const viewport = elements.summaryDocument.closest(".summary-document-viewport");
+        const viewport = documentElement.closest(".summary-document-viewport");
         if (!viewport) return;
         scrollSummaryHeadingIntoView(viewport, node.heading);
         history.replaceState(history.state, "", `#${encodeURIComponent(node.heading.id)}`);
@@ -11395,7 +11403,7 @@ function buildSummaryTableOfContents() {
     });
     return list;
   };
-  elements.summaryTocLinks.append(renderBranch(root.children));
+  linksElement.append(renderBranch(root.children));
 }
 
 function renderNetworkSummaryDocument({ force = false } = {}) {
@@ -12895,6 +12903,7 @@ function selectPageTab(tab) {
   document.querySelector("#modes-page-panel").hidden = !["modes", "analysis"].includes(tab);
   document.querySelector("#network-analysis-panel").hidden = tab !== "analysis";
   document.querySelector("#network-summary-panel").hidden = tab !== "summary";
+  document.querySelector("#traite-panel").hidden = tab !== "traite"; // lot v164
   document.querySelector("#frettier-panel").hidden = tab !== "frettier";
   document.querySelectorAll("[data-page-tab]").forEach((button) => {
     const active = button.dataset.pageTab === tab;
@@ -12922,6 +12931,8 @@ function selectPageTab(tab) {
     render(); // lot v161 : le panneau de Modes prend ses exceptions (Toutes, Filtre) et envoie l'élément choisi
   } else if (tab === "summary") {
     renderNetworkSummaryDocument();
+  } else if (tab === "traite") {
+    renderTraiteTab();
   } else if (tab === "frettier") {
     const frame = document.querySelector("#frettier-frame");
     if (!frame.dataset.loaded) {
@@ -28851,6 +28862,40 @@ function drawDisk(context, w, h, voices, clock, section) {
   registerAnimationWindow({ prefix: "drop", state: dropState, storageKey: "harmonie-naturelle-goutte-v1", draw: drawDrop });
   registerAnimationWindow({ prefix: "disk", state: diskState, storageKey: "harmonie-naturelle-disque-v1",
     selects: { pattern: ["rays", "spiral", "circles"] }, draw: drawDisk, speedFactor: diskSpeedFactor });
+}
+
+// ---------- Onglet Traité (lot v164, Simon, 16 décembre 2026) ----------
+// Le texte du Traité vient du Word de Simon, converti par scripts/traite/convertir-traite.py (modules/traite/source/,
+// publié dans apps/traite/). Il est chargé à la première ouverture de l'onglet. La table des matières à gauche est
+// faite par le même fabricant que celle du Sommaire; chaque entrée reprend le titre du Word tel quel (couleurs, HEJI).
+var traiteTabState; // var sans valeur : lu dès l'ouverture de la page (onglet=traite), avant que cette partie s'exécute; vide → chargement → prêt (erreur : réessayé à la prochaine ouverture)
+
+async function renderTraiteTab() {
+  if (traiteTabState === "chargement" || traiteTabState === "prêt") return;
+  const panel = document.querySelector("#traite-panel");
+  const article = document.querySelector("#traite-document");
+  const links = document.querySelector("#traite-toc-links");
+  if (!panel || !article || !links) return;
+  traiteTabState = "chargement";
+  article.setAttribute("aria-busy", "true");
+  try {
+    const response = await fetch(panel.dataset.src);
+    if (!response.ok) throw new Error(String(response.status));
+    article.innerHTML = await response.text();
+    buildDocumentTableOfContents(article, links, (link, node) => {
+      link.append(...[...node.heading.childNodes].map((child) => child.cloneNode(true)));
+    });
+    traiteTabState = "prêt";
+    article.dataset.ready = "true";
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const target = hash.startsWith("traite-") ? article.querySelector(`#${CSS.escape(hash)}`) : null;
+    if (target) scrollSummaryHeadingIntoView(article.closest(".summary-document-viewport"), target);
+  } catch {
+    traiteTabState = "erreur";
+    article.textContent = "Le Traité n’a pas pu être chargé. Rouvrir l’onglet avec Internet.";
+  } finally {
+    article.removeAttribute("aria-busy");
+  }
 }
 // Commande de vitesse commune (lot v107, Simon, 12 novembre 2026, 18 h 04 : « garder la souris appuyée ne fait rien »,
 // « ce contrôle est laid et pas si convivial », « des +10 −10 pour y aller par sauts »).

@@ -156,14 +156,16 @@ main {
   color: #000;
 }
 
+/* Lot v164 : cinq onglets avec Traité; onglets un peu plus serrés pour que la barre du Frettier reste sur une ligne
+   (mesuré par lot8 à 1600 px et lot11 à 1440 px). */
 .page-tabs {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .page-tabs .app-title-button {
-  padding: 7px 7px;
+  padding: 7px 4px;
   border-radius: 0;
   border-bottom: 2px solid transparent;
 }
@@ -375,6 +377,106 @@ body[data-page-tab="summary"] .network-summary-shell {
   min-height: 0;
   flex: 1 1 auto;
 }
+
+/* ---------- Onglet Traité (lot v164, Simon, 16 décembre 2026) ----------
+   Même cadre que le Sommaire (table des matières à gauche, page à droite). La page a la largeur du texte du Word
+   (marges de 2 cm sur une page Lettre : 498,6 pt) pour que les tableaux gardent les largeurs de colonnes du Word.
+   Polices : Inter Light (texte), Roboto Slab (titres), HEJI2Text (notes); les ♭ ♯ (Arial Unicode MS dans Word)
+   prennent la police de symboles de l'ordinateur, comme les degrés du site. */
+body[data-page-tab="traite"] .traite-shell {
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+body[data-page-tab="traite"] .app-actions,
+body[data-page-tab="traite"] .modes-view-controls,
+body[data-page-tab="traite"] .frettier-view-controls,
+body[data-page-tab="traite"] .tonic-instruction {
+  display: none;
+}
+
+.summary-document.traite-document {
+  width: min(calc(498.6pt + 116px), 100%);
+  min-height: 0;
+}
+
+.traite-document .traite-contenu {
+  color: #000;
+  font-family: "Inter Light", "Inter", Arial, Helvetica, sans-serif;
+  font-size: 12pt;
+  font-weight: 300;
+  line-height: 1.21;
+  overflow-wrap: normal;
+}
+
+.traite-document .traite-contenu p,
+.traite-document .traite-contenu h1,
+.traite-document .traite-contenu h2,
+.traite-document .traite-contenu h3,
+.traite-document .traite-contenu h4,
+.traite-document .traite-contenu h5,
+.traite-document .traite-contenu h6 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.21;
+  letter-spacing: 0;
+  white-space: pre-wrap; /* espaces du Word gardés (ex. « m   o » des symboles HEJI) */
+}
+
+.traite-document .traite-contenu h1,
+.traite-document .traite-contenu h2,
+.traite-document .traite-contenu h3,
+.traite-document .traite-contenu h4 {
+  font-family: "Roboto Slab", Georgia, serif;
+  scroll-margin-top: 12px;
+}
+
+.traite-document .traite-contenu p:empty::before { content: "\200b"; }
+.traite-document .traite-contenu .slab { font-family: "Roboto Slab", Georgia, serif; font-weight: 400; }
+.traite-document .traite-contenu .slab-l { font-family: "Roboto Slab Light", "Roboto Slab", Georgia, serif; font-weight: 300; }
+.traite-shell .heji { font-family: "HEJI2Text", serif; }
+.traite-shell .acc,
+.traite-shell .sym { font-family: "Arial Unicode MS", "Segoe UI Symbol", sans-serif; }
+.traite-shell .b { font-weight: 700; }
+.traite-shell .i { font-style: italic; }
+.traite-shell .u { text-decoration: underline; }
+.traite-document .traite-contenu sup,
+.traite-document .traite-contenu sub { font-size: 66%; line-height: 0; }
+.traite-document .traite-contenu sup { vertical-align: 0.38em; }
+.traite-document .traite-contenu sub { vertical-align: -0.16em; }
+.traite-document .traite-contenu .m { white-space: nowrap; }
+.traite-document .traite-contenu .tab { display: inline-block; width: 36pt; }
+.traite-document .traite-contenu .liste { display: inline-block; text-indent: 0; }
+.traite-document .traite-contenu a { color: inherit; }
+.traite-document .traite-contenu img { display: inline-block; max-width: none; vertical-align: bottom; }
+
+.traite-document .traite-contenu table.tw {
+  border-collapse: collapse;
+  table-layout: auto;
+  margin: 0;
+  background: #fff;
+}
+
+.traite-document .traite-contenu table.tw.fx { table-layout: fixed; }
+
+.traite-document .traite-contenu table.tw td {
+  padding: var(--pt) var(--pr) var(--pb) var(--pl);
+  border: 0;
+  vertical-align: top;
+  overflow: visible;
+}
+
+.traite-document .traite-contenu table.tw td.vm { vertical-align: middle; }
+.traite-document .traite-contenu table.tw td.vb { vertical-align: bottom; }
+.traite-document .traite-contenu table.tw td.nw,
+.traite-document .traite-contenu table.tw td.nw p { white-space: pre; }
+.traite-document .traite-contenu table.tw td.g { background: #e6e6e6; }
+
+.traite-shell .summary-toc a .heji { font-size: 1.15em; }
 
 .frettier-view-controls {
   display: none;
@@ -8132,7 +8234,7 @@ body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .fullscreen-t
   font-size: 14px; line-height: 1; opacity: .3; font-weight: 400;
 }
 .sound-menu-option:hover .sound-menu-star, .sound-menu-star.is-on, .sound-menu-star:focus-visible { opacity: 1; }
-body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96px; }
+body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 76px; } /* lot v164 : 96 → 76 px, place de l'onglet Traité */
 .project-sound-row .sound-menu-button { width: 100% !important; }
 
 /* Lot v120 (Simon, 18 novembre 2026, 9 h 25 : « ♭B n'apparaît pas pareil dans le tableau et dans le menu ») : dans les

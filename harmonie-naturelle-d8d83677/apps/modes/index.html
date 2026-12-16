@@ -3,23 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
     <meta
       name="description"
       content="Modes et réseaux harmoniques interactifs en harmonie naturelle."
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=2e04289c" />
+    <link rel="stylesheet" href="./styles.css?v=db035e24" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
     <main>
       <header class="app-bar">
         <div class="app-identity" id="top-navigation-toolbar">
-          <div class="page-tabs" role="tablist" aria-label="Modes, analyse, sommaire et frettier">
+          <div class="page-tabs" role="tablist" aria-label="Modes, analyse, sommaire, traité et frettier">
             <button type="button" class="app-title-button" id="app-title" role="tab" aria-selected="true" aria-controls="modes-page-panel" data-page-tab="modes">Modes</button>
             <button type="button" class="app-title-button" id="analysis-tab" role="tab" aria-selected="false" aria-controls="network-analysis-panel" data-page-tab="analysis" tabindex="-1">Analyse</button>
             <button type="button" class="app-title-button" id="summary-tab" role="tab" aria-selected="false" aria-controls="network-summary-panel" data-page-tab="summary" tabindex="-1">Sommaire</button>
+            <button type="button" class="app-title-button" id="traite-tab" role="tab" aria-selected="false" aria-controls="traite-panel" data-page-tab="traite" tabindex="-1">Traité</button>
             <button type="button" class="app-title-button" id="frettier-tab" role="tab" aria-selected="false" aria-controls="frettier-panel" data-page-tab="frettier" tabindex="-1">Frettier</button>
           </div>
           <p class="tonic-instruction" id="tonic-instruction">(Sélectionner une tonique ci-dessous)</p>
@@ -1237,6 +1239,17 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
           <article class="summary-document" id="summary-document" aria-live="polite"></article>
         </div>
       </section>
+      <!-- Lot v164 (Simon, 16 décembre 2026) : onglet Traité. Le texte vient du Word de Simon (scripts/traite/convertir-traite.py),
+           chargé à la première ouverture de l'onglet; table des matières à gauche, comme le Sommaire. -->
+      <section id="traite-panel" class="network-summary-shell traite-shell" role="tabpanel" aria-labelledby="traite-tab" data-src="../traite/contenu.html?v=c247e9cc" hidden>
+        <aside class="summary-toc" aria-labelledby="traite-toc-title">
+          <strong id="traite-toc-title">Table des matières</strong>
+          <nav id="traite-toc-links" aria-labelledby="traite-toc-title"></nav>
+        </aside>
+        <div class="summary-document-viewport">
+          <article class="summary-document traite-document" id="traite-document" aria-busy="true"></article>
+        </div>
+      </section>
       <!-- Touche TFE sans scordatura choisie hors du Frettier (Simon, 19 octobre 2026) : seul ce message s'affiche. -->
       <section id="fret-template-notice" class="fret-template-notice" role="status" hidden>
         <p>Attribuer une scordatura dans le Frettier et sauvegarder pour appliquer.</p>
@@ -1410,6 +1423,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=e57a0c81" defer></script>
+    <script src="./app.js?v=4fefba56" defer></script>
   </body>
 </html>
