@@ -9,7 +9,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=5da42b34" />
+    <link rel="stylesheet" href="./styles.css?v=04b13029" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -518,6 +518,21 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
               <div class="selection-list" id="selection-list" role="tree" aria-label="Liste des possibilités sur la tonique"></div>
               <div class="panel-section-head modulation-section-head">
                 <button type="button" class="panel-section-toggle" data-section-toggle="modulations" aria-expanded="true" aria-controls="modulation-control">Modulations<span class="panel-section-chevron" aria-hidden="true"></span></button>
+              </div>
+              <!-- Lot v161 : dans l'onglet Analyse seulement, le filtre du bassin complet (Tout, Rien, rapports à chercher). -->
+              <div class="panel-section-head analysis-filter-section-head">
+                <button type="button" class="panel-section-toggle" data-section-toggle="analysisFilter" aria-expanded="true" aria-controls="analysis-filter-panel">Filtre<span class="panel-section-chevron" aria-hidden="true"></span></button>
+              </div>
+              <div class="analysis-filter-panel" id="analysis-filter-panel" role="group" aria-label="Filtre du bassin de hauteurs">
+                <div class="analysis-filter-presets" role="group" aria-label="Bassin de hauteurs">
+                  <button type="button" data-analysis-ratio-mode="all" aria-pressed="false">Tout</button>
+                  <button type="button" data-analysis-ratio-mode="none" aria-pressed="false">Rien</button>
+                </div>
+                <div class="analysis-filter-ratios" role="group" aria-label="Rapports à chercher">
+                  <div class="analysis-filter-ratio" data-state="neutral"><button type="button" data-analysis-custom-state="0" aria-label="Rapport 1 : libre" disabled><span aria-hidden="true"></span></button><input type="text" data-analysis-custom-ratio="0" aria-label="Rapport 1" inputmode="text" maxlength="23" spellcheck="false"></div>
+                  <div class="analysis-filter-ratio" data-state="neutral"><button type="button" data-analysis-custom-state="1" aria-label="Rapport 2 : libre" disabled><span aria-hidden="true"></span></button><input type="text" data-analysis-custom-ratio="1" aria-label="Rapport 2" inputmode="text" maxlength="23" spellcheck="false"></div>
+                  <div class="analysis-filter-ratio" data-state="neutral"><button type="button" data-analysis-custom-state="2" aria-label="Rapport 3 : libre" disabled><span aria-hidden="true"></span></button><input type="text" data-analysis-custom-ratio="2" aria-label="Rapport 3" inputmode="text" maxlength="23" spellcheck="false"></div>
+                </div>
               </div>
             </section>
             <section class="modulation-control" id="modulation-control" hidden aria-label="Analyse des modulations">
@@ -1206,11 +1221,13 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
             </section>
             <p class="modes-window-empty" id="modes-window-empty" hidden>Aucune fenêtre affichée. Utilisez « Affichage » pour en ouvrir une.</p>
           </div>
+          <!-- Lot v161 (Simon, 15 décembre 2026, 19 h 29) : l'onglet Analyse emploie le panneau de gauche de l'onglet Modes
+               (même code, même sélection); le tableau d'analyse prend la place des fenêtres Graphique et Tableau. -->
+          <section id="network-analysis-panel" class="network-analysis-shell" role="tabpanel" aria-labelledby="analysis-tab" hidden>
+            <iframe id="network-analysis-frame" title="Analyse du réseau" data-src="../frettier/index.html?vue=analyse-reseau"></iframe>
+          </section>
         </div>
       </div>
-      <section id="network-analysis-panel" class="network-analysis-shell" role="tabpanel" aria-labelledby="analysis-tab" hidden>
-        <iframe id="network-analysis-frame" title="Analyse du réseau" data-src="../frettier/index.html?vue=analyse-reseau"></iframe>
-      </section>
       <section id="network-summary-panel" class="network-summary-shell" role="tabpanel" aria-labelledby="summary-tab" hidden>
         <aside class="summary-toc" aria-labelledby="summary-toc-title">
           <strong id="summary-toc-title">Table des matières</strong>
@@ -1393,6 +1410,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=0818907d" defer></script>
+    <script src="./app.js?v=919faaf6" defer></script>
   </body>
 </html>

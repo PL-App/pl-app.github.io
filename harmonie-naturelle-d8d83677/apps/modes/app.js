@@ -1729,6 +1729,11 @@ const state = {
   textSize: 2,
 };
 
+// Lot v161 (partie 52) : « Toutes » les toniques dans l'onglet Analyse (par défaut), et dernier élément envoyé au tableau.
+const ANALYSIS_ALL_TONICS = "all";
+let analysisAllTonics = true;
+let analysisSelectionSignature = "";
+
 const frettierUiState = {
   fretboardType: "tfe",
   fretPlanId: null,
@@ -12664,7 +12669,8 @@ function selectPageTab(tab) {
   } catch {
     // The tab still works when an embedding context does not expose its history.
   }
-  document.querySelector("#modes-page-panel").hidden = tab !== "modes";
+  // Lot v161 : l'onglet Analyse garde la page de Modes (son panneau de gauche) et y montre le tableau d'analyse.
+  document.querySelector("#modes-page-panel").hidden = !["modes", "analysis"].includes(tab);
   document.querySelector("#network-analysis-panel").hidden = tab !== "analysis";
   document.querySelector("#network-summary-panel").hidden = tab !== "summary";
   document.querySelector("#frettier-panel").hidden = tab !== "frettier";
@@ -12677,7 +12683,9 @@ function selectPageTab(tab) {
   // avec son message (19 octobre 2026).
   if (previousTab === "frettier" && tab !== "frettier") leaveFretPositionTemplateNetwork();
   if (previousTab === "frettier" && tab === "modes") restoreModesAtNetworkReference();
-  else if (previousTab === "analysis" && tab === "modes") restoreModesFromNetworkAnalysis();
+  // Lot v161 : la sélection est commune aux deux onglets; en revenant de « Toutes », Modes prend une tonique qui porte
+  // l'élément choisi.
+  else if (previousTab === "analysis" && tab === "modes" && typeof leaveAnalysisAllTonics === "function") leaveAnalysisAllTonics();
   if (tab === "frettier") adoptActiveTouchNetworkForFrettier();
   renderGlobalToolbar();
   if (tab === "analysis") {
@@ -12689,6 +12697,7 @@ function selectPageTab(tab) {
       else frame.src = frame.dataset.src;
     }
     syncNetworkAnalysis();
+    render(); // lot v161 : le panneau de Modes prend ses exceptions (Toutes, Filtre) et envoie l'élément choisi
   } else if (tab === "summary") {
     renderNetworkSummaryDocument();
   } else if (tab === "frettier") {
@@ -12714,6 +12723,7 @@ function handleNetworkAnalysisMessage(event) {
       frame.dataset.ready = "true";
       delete frame.dataset.networkSignature;
       syncNetworkAnalysis();
+      if (typeof syncAnalysisSharedPanel === "function") { analysisSelectionSignature = ""; syncAnalysisSharedPanel(); } // lot v161
     } else if (event.data?.type === "harmonie:analysis-state") {
       const reportedNetworkId = typeof event.data.networkId === "string" ? event.data.networkId : "";
       const reportedNetworkIdentity = typeof event.data.networkIdentity === "string"
@@ -12730,7 +12740,8 @@ function handleNetworkAnalysisMessage(event) {
         pendingNetworkAnalysisStateNetworkId === appliedNetworkConfiguration.id
         && pendingNetworkAnalysisStateIdentity === currentNetworkIdentity
       ) {
-        if (!isInitialNetworkAnalysisStateMessage(event.data)) return;
+        // Lot v161 : avec le panneau commun, le cadre suit la sélection de Modes; son état n'est jamais l'état initial.
+        if (!isInitialNetworkAnalysisStateMessage(event.data) && event.data.externalPanel !== true) return;
         pendingNetworkAnalysisStateNetworkId = "";
         pendingNetworkAnalysisStateIdentity = "";
       } else if (!isInitialNetworkAnalysisStateMessage(event.data)) {
@@ -12747,6 +12758,7 @@ function handleNetworkAnalysisMessage(event) {
       if (Array.isArray(event.data.custom)) networkAnalysisUiState.custom = event.data.custom;
       if (typeof event.data.statsOpen === "boolean") networkAnalysisUiState.statsOpen = event.data.statsOpen;
       renderAnalysisControls();
+      if (typeof renderAnalysisFilterPanel === "function") renderAnalysisFilterPanel(); // lot v161
     } else if (event.data?.type === "harmonie:analysis-interaction") {
       if (!elements.networkConfigDrawer.hidden) closeNetworkConfigurator({ restoreFocus: false });
     }
@@ -16238,6 +16250,7 @@ function render() {
     button.title = noChords ? "Pas d'accords en vocation mélodique" : "";
   });
   refreshSoundingIndicators();
+  if (typeof syncAnalysisSharedPanel === "function") syncAnalysisSharedPanel(); // lot v161, partie 52
   persistLatestOptions();
   requestAnimationFrame(() => {
     updateTableTonicMarker();
@@ -22371,7 +22384,7 @@ function panelSectionsState() {
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(PANEL_SECTIONS_STORE_KEY) || "{}") || {}; } catch { stored = {}; }
   const { kind, ...sections } = stored; // lot v159 : plus de section Type
-  return { variations: true, list: true, modulations: true, ...sections };
+  return { variations: true, list: true, modulations: true, analysisFilter: true, ...sections }; // lot v161 : Filtre (Analyse)
 }
 
 function setPanelSectionOpen(name, open) {
@@ -22389,6 +22402,7 @@ function renderPanelSections() {
   panel.classList.toggle("is-list-open", Boolean(state.selectedTonic) && sections.list);
   panel.classList.toggle("is-modulations-open", analysisAvailable && sections.modulations);
   panel.classList.toggle("is-modulations-closed", !sections.modulations);
+  panel.classList.toggle("is-analysis-filter-open", Boolean(sections.analysisFilter));
   const modulationHead = panel.querySelector(".modulation-section-head");
   if (modulationHead) modulationHead.hidden = !analysisAvailable;
   panel.querySelectorAll("[data-section-toggle]").forEach((toggle) => {
@@ -30801,3 +30815,317 @@ function moveMelodicModulationColumn(direction) {
   melodicModulationColumn.index = Math.max(0, Math.min(count - 1, melodicModulationColumn.index + direction));
   fitMelodicModulationColumns(list);
 }
+// Partie 52 — Onglet Analyse : le panneau de gauche de l'onglet Modes (lot v161).
+// Simon (15 décembre 2026, 19 h 12 – 19 h 29) : un seul panneau pour Modes et Analyse, le même code et la même
+// sélection, un élément à la fois, y compris les modes à vocation mélodique. Exceptions dans l'Analyse : pas de
+// Modulations; une section Filtre (Tout, Rien, rapports à chercher dans le bassin complet); « Toutes » comme tonique.
+// Le tableau d'analyse (cadre de l'application Frettier) reçoit l'élément choisi; au-delà de 30 notes sur une même
+// tonique, « Tout » et « Tout » ne s'affichent pas (message dans le tableau).
+
+// État déclaré dans la partie 02 (le rendu de démarrage, partie 20, passe avant cette partie) :
+// ANALYSIS_ALL_TONICS, analysisAllTonics, analysisSelectionSignature.
+
+function analysisTabActive() {
+  return document.body.dataset.pageTab === "analysis";
+}
+
+/** « Toutes » les toniques, dans l'onglet Analyse seulement. */
+function analysisAnyTonic() {
+  return analysisTabActive() && analysisAllTonics;
+}
+
+function analysisRelativeTonic(tonic) {
+  return divideAndReduce(tonic, appliedNetworkConfiguration.generatorRatio) ?? tonic;
+}
+
+function uniqueInSourceOrder(source, items, key = (item) => item.id) {
+  const wanted = new Set(items.map(key));
+  return source.filter((item) => wanted.has(key(item)));
+}
+
+// ---------- Listes des menus : toutes les toniques quand « Toutes » est choisi ----------
+// Les menus, la Liste et les flèches offrent alors chaque élément qui existe sur au moins une tonique du réseau; la
+// tonique de référence du panneau passe ensuite sur une tonique qui porte l'élément choisi (voir relocate).
+
+const analysisBaseModesForCurrentFamily = modesAvailableForCurrentFamily;
+modesAvailableForCurrentFamily = function modesAvailableForCurrentFamilyAnyTonic() {
+  if (!analysisAnyTonic()) return analysisBaseModesForCurrentFamily();
+  const source = modeCategory() === "melodic" ? MELODIC_MODE_PRESETS : MODE_PRESETS;
+  return uniqueInSourceOrder(source, TONIC_RATIOS.flatMap((tonic) => modesAvailableForTonic(tonic)));
+};
+
+const analysisBaseSelectableModes = selectableModesAvailableForTonic;
+selectableModesAvailableForTonic = function selectableModesAnyTonic(tonic = state.selectedTonic) {
+  if (!analysisAnyTonic() || tonic !== state.selectedTonic) return analysisBaseSelectableModes(tonic);
+  return modesAvailableForCurrentFamily();
+};
+
+const analysisBaseIntervalEntries = availableIntervalEntries;
+availableIntervalEntries = function availableIntervalEntriesAnyTonic(anchorTonic = state.selectedTonic) {
+  if (!analysisAnyTonic() || anchorTonic !== state.selectedTonic) return analysisBaseIntervalEntries(anchorTonic);
+  const entries = TONIC_RATIOS.flatMap((tonic) => analysisBaseIntervalEntries(tonic));
+  return uniqueInSourceOrder(concordantIntervalCatalog(), entries);
+};
+
+const analysisBaseTetrachordEntries = availableTetrachordEntries;
+availableTetrachordEntries = function availableTetrachordEntriesAnyTonic(anchorTonic = state.selectedTonic) {
+  if (!analysisAnyTonic() || anchorTonic !== state.selectedTonic) return analysisBaseTetrachordEntries(anchorTonic);
+  const entries = TONIC_RATIOS.flatMap((tonic) => analysisBaseTetrachordEntries(tonic));
+  return uniqueInSourceOrder(activeTetrachordCatalog(), entries, (entry) => entry.code);
+};
+
+const analysisBaseChordVariantIndices = availableChordVariantIndices;
+availableChordVariantIndices = function availableChordVariantIndicesAnyTonic(
+  chord, chordName = state.selectedChordName, chordTonic = state.selectedTonic,
+) {
+  if (!analysisAnyTonic() || chordTonic !== state.selectedTonic) {
+    return analysisBaseChordVariantIndices(chord, chordName, chordTonic);
+  }
+  const indices = new Set(TONIC_RATIOS.flatMap((tonic) => analysisBaseChordVariantIndices(chord, chordName, tonic)));
+  return [...indices].sort((first, second) => first - second);
+};
+
+/** Première tonique (ordre du réseau) qui porte l'élément choisi; null si l'élément est un aperçu « Tous ». */
+function analysisTonicCarryingSelection() {
+  if (catalogOverviewSelected()) return null;
+  const carries = (tonic) => {
+    if (state.catalog === "modes") return modesAvailableForTonic(tonic).some((mode) => mode.id === state.selectedModeId);
+    if (state.catalog === "intervalles") return intervalIsAvailable(state.intervalSelection, tonic);
+    if (state.catalog === "tetracordes") return analysisBaseTetrachordEntries(tonic).some((entry) => entry.code === state.tetrachordSelection);
+    if (state.catalog === "accords") {
+      const chord = chordData.chords[state.selectedChordName];
+      return Boolean(chord) && analysisBaseChordVariantIndices(chord, state.selectedChordName, tonic).includes(state.selectedVariantIndex);
+    }
+    return false;
+  };
+  if (state.selectedTonic && carries(state.selectedTonic)) return state.selectedTonic;
+  return TONIC_RATIOS.find(carries) ?? null;
+}
+
+/** Garde la tonique de référence du panneau sur une tonique qui porte l'élément choisi. */
+function relocateAnalysisReferenceTonic() {
+  const tonic = analysisTonicCarryingSelection();
+  if (!tonic || tonic === state.selectedTonic) return false;
+  state.selectedTonic = tonic;
+  state.selectedFamily = TONIC_FAMILY_BY_RATIO.get(tonic);
+  state.intervalAnchorTonic = tonic;
+  state.tetrachordModeContext = null;
+  return true;
+}
+
+function setAnalysisAllTonics(value) {
+  analysisAllTonics = Boolean(value);
+  populateSelectionMenu();
+  closeAllMenus();
+  render();
+}
+
+function leaveAnalysisAllTonics() {
+  if (relocateAnalysisReferenceTonic()) populateSelectionMenu();
+  render();
+}
+
+// ---------- Élément envoyé au tableau d'analyse ----------
+
+function analysisSelectionRelativeRatios() {
+  const ratios = [...foregroundGraphRatios()].filter(Boolean);
+  if (!ratios.length) return [];
+  const sorted = ratios.slice().sort((first, second) => ratioCents(first) - ratioCents(second));
+  const root = sorted[0];
+  const relative = sorted.map((ratio) => divideAndReduce(ratio, root)).filter(Boolean);
+  return [...new Set(relative)].sort((first, second) => ratioCents(first) - ratioCents(second));
+}
+
+function analysisSelectionLabel() {
+  if (state.catalog === "modes") return selectedModeById()?.label ?? "";
+  if (state.catalog === "tetracordes") return state.tetrachordSelection;
+  if (state.catalog === "accords") return state.selectedChordName;
+  return intervalEntryForSelection(state.intervalSelection)?.intervalName ?? "";
+}
+
+function analysisPatternFromMode(mode) {
+  return {
+    id: `mode:${mode.id}`, kind: "modes", group: mode.group, family: mode.family, label: mode.label,
+    ratios: mode.ratios, columnLabels: mode.ratios.map((ratio, index) => modeDegreeLabel(ratio, index)),
+    limit: mode.limit ?? selectionLimitLabel(mode.ratios),
+  };
+}
+
+function analysisAllowedModeIdsByTonic(selectedPatternId = "") {
+  const allowed = {};
+  TONIC_RATIOS.forEach((tonic) => {
+    const ids = modesAvailableForTonic(tonic).map((mode) => mode.id);
+    if (selectedPatternId && state.catalog !== "modes") ids.push(selectedPatternId.replace(/^mode:/, ""));
+    allowed[analysisRelativeTonic(tonic)] = ids;
+  });
+  return allowed;
+}
+
+/** Ce que le tableau d'analyse affiche : catégorie, type, tonique (ou « Toutes ») et élément choisi. */
+function analysisSelectionPayload() {
+  const tonic = analysisAllTonics || !state.selectedTonic ? ANALYSIS_ALL_TONICS : analysisRelativeTonic(state.selectedTonic);
+  const catalog = state.catalog;
+  const melodic = modeCategory() === "melodic";
+  if (catalogOverviewSelected()) {
+    // « Tous » : en vocation harmonique, le catalogue de l'Analyse; en vocation mélodique, les éléments de cette
+    // catégorie offerts sur au moins une tonique.
+    if (!melodic) return { catalog, tonic, patternId: ALL_SELECTION_ID };
+    if (catalog === "modes") {
+      const modes = uniqueInSourceOrder(MELODIC_MODE_PRESETS, TONIC_RATIOS.flatMap((item) => modesAvailableForTonic(item)));
+      return { catalog, tonic, patternId: ALL_SELECTION_ID, patterns: modes.map(analysisPatternFromMode),
+        allowedModeIdsByTonic: analysisAllowedModeIdsByTonic() };
+    }
+    if (catalog === "tetracordes") {
+      const entries = uniqueInSourceOrder(activeTetrachordCatalog(), TONIC_RATIOS.flatMap((item) => analysisBaseTetrachordEntries(item)), (entry) => entry.code);
+      return { catalog, tonic, patternId: ALL_SELECTION_ID, patterns: entries.map((entry) => ({
+        id: `tetra:${entry.code}`, kind: "tetracordes", group: entry.family ?? "", family: entry.code, label: entry.code,
+        ratios: entry.ratios, columnLabels: entry.ratios.map((ratio, index) => modeDegreeLabel(ratio, index)),
+        limit: selectionLimitLabel(entry.ratios) })) };
+    }
+    return { catalog, tonic, patternId: ALL_SELECTION_ID };
+  }
+  const ratios = analysisSelectionRelativeRatios();
+  if (ratios.length < 2) return { catalog, tonic, patternId: ALL_SELECTION_ID };
+  const patternId = `selection:${catalog}:${ratios.join(",")}`;
+  const pattern = {
+    id: patternId, kind: catalog, group: "Sélection", family: analysisSelectionLabel(), label: analysisSelectionLabel(),
+    ratios, columnLabels: ratios.map((ratio, index) => modeDegreeLabel(ratio, index)), limit: selectionLimitLabel(ratios),
+  };
+  const payload = { catalog, tonic, patternId, patterns: [pattern] };
+  // Un mode n'est offert que sur les toniques où le réseau l'admet (même règle que l'onglet Modes).
+  if (catalog === "modes") {
+    const modeId = state.selectedModeId;
+    const allowed = {};
+    TONIC_RATIOS.forEach((item) => {
+      allowed[analysisRelativeTonic(item)] = modesAvailableForTonic(item).some((mode) => mode.id === modeId) ? [patternId.replace(/^mode:/, "")] : [];
+    });
+    payload.allowedModeIdsByTonic = allowed;
+  }
+  return payload;
+}
+
+function syncAnalysisSharedPanel() {
+  renderAnalysisPanelExceptions();
+  if (!analysisTabActive()) return;
+  if (analysisAnyTonic() && relocateAnalysisReferenceTonic()) {
+    populateSelectionMenu();
+    render();
+    return;
+  }
+  const frame = document.querySelector("#network-analysis-frame");
+  if (frame?.dataset.ready !== "true" || !frame.contentWindow) return;
+  const selection = analysisSelectionPayload();
+  const signature = JSON.stringify([frame.dataset.networkSignature ?? "", selection]);
+  if (signature === analysisSelectionSignature) return;
+  analysisSelectionSignature = signature;
+  frame.contentWindow.postMessage({ type: "harmonie:analysis-selection", selection },
+    window.location.origin === "null" ? "*" : window.location.origin);
+}
+
+// ---------- Exceptions du panneau dans l'onglet Analyse ----------
+
+function sendAnalysisFilterCommand(command, index, value) {
+  const frame = document.querySelector("#network-analysis-frame");
+  if (frame?.dataset.ready !== "true" || !frame.contentWindow) return;
+  frame.contentWindow.postMessage({ type: "harmonie:analysis-command", command, index, value },
+    window.location.origin === "null" ? "*" : window.location.origin);
+}
+
+function renderAnalysisPanelExceptions() {
+  const active = analysisTabActive();
+  elements.primarySelection?.classList.toggle("is-analysis-panel", active);
+  if (!active) return;
+  // « Toutes » sur le bouton de la tonique.
+  if (analysisAllTonics && elements.selectionSummary && !elements.selectionSummary.hidden) {
+    const label = document.createElement("span");
+    label.className = "summary-tonic summary-all-tonics";
+    label.textContent = "Toutes";
+    const caret = document.createElement("span");
+    caret.className = "menu-caret";
+    caret.setAttribute("aria-hidden", "true");
+    elements.selectionSummary.replaceChildren(label, caret);
+    elements.selectionSummary.setAttribute("aria-label", "Toutes les toniques. Ouvrir la liste des toniques.");
+  }
+  // « Toutes » en tête du menu des toniques; la tonique de référence n'y est pas marquée tant que « Toutes » est choisi.
+  const popover = elements.tonicMenuPopover;
+  if (popover && !popover.querySelector("[data-tonic-ratio='all']")) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "tonic-menu-option tonic-menu-all";
+    option.dataset.tonicRatio = ANALYSIS_ALL_TONICS;
+    option.setAttribute("role", "option");
+    option.textContent = "Toutes";
+    option.title = "Toutes les toniques";
+    popover.prepend(option);
+  }
+  popover?.querySelectorAll(".tonic-menu-option").forEach((option) => {
+    const all = option.dataset.tonicRatio === ANALYSIS_ALL_TONICS;
+    option.setAttribute("aria-selected", String(all ? analysisAllTonics : !analysisAllTonics && option.dataset.tonicRatio === state.selectedTonic));
+    if (analysisAllTonics && !all) option.disabled = false;
+  });
+  renderAnalysisFilterPanel();
+}
+
+function renderAnalysisFilterPanel() {
+  const panel = document.querySelector("#analysis-filter-panel");
+  if (!panel) return;
+  const ui = networkAnalysisUiState;
+  const ratiosActive = ui.active === "ratios";
+  panel.dataset.active = String(ratiosActive);
+  panel.querySelectorAll("[data-analysis-ratio-mode]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(ratiosActive && ui.ratioFilterMode === button.dataset.analysisRatioMode));
+  });
+  (ui.custom ?? []).forEach((entry, index) => {
+    const input = panel.querySelector(`[data-analysis-custom-ratio="${index}"]`);
+    const stateButton = panel.querySelector(`[data-analysis-custom-state="${index}"]`);
+    if (!input || !stateButton) return;
+    if (document.activeElement !== input) input.value = entry.value ?? "";
+    const valid = !String(entry.value ?? "").trim() || /^\s*[1-9]\d{0,9}\s*\/\s*[1-9]\d{0,9}\s*$/.test(entry.value);
+    input.setAttribute("aria-invalid", String(!valid));
+    stateButton.disabled = !String(entry.value ?? "").trim() || !valid;
+    const mark = entry.mark ?? "neutral";
+    stateButton.closest(".analysis-filter-ratio").dataset.state = mark;
+    stateButton.setAttribute("aria-label", `Rapport ${index + 1} : ${!valid ? "valeur invalide" : { neutral: "libre", include: "requis", exclude: "exclu" }[mark]}`);
+    stateButton.setAttribute("aria-pressed", mark === "exclude" ? "mixed" : String(mark === "include"));
+  });
+}
+
+document.querySelector("#analysis-filter-panel")?.addEventListener("click", (event) => {
+  const preset = event.target.closest("[data-analysis-ratio-mode]");
+  if (preset) {
+    analysisSelectionSignature = "";
+    sendNetworkAnalysisCommand("set-ratio-mode", preset.dataset.analysisRatioMode);
+    return;
+  }
+  const stateButton = event.target.closest("[data-analysis-custom-state]");
+  if (stateButton) sendAnalysisFilterCommand("cycle-custom-ratio", Number(stateButton.dataset.analysisCustomState));
+});
+
+document.querySelector("#analysis-filter-panel")?.addEventListener("input", (event) => {
+  const input = event.target.closest("[data-analysis-custom-ratio]");
+  if (!input) return;
+  analysisSelectionSignature = "";
+  sendAnalysisFilterCommand("set-custom-ratio", Number(input.dataset.analysisCustomRatio), input.value);
+});
+
+// « Toutes » dans le menu des toniques (onglet Analyse); une tonique précise quitte « Toutes ».
+elements.tonicMenuPopover?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-tonic-ratio]");
+  if (!button || !analysisTabActive()) return;
+  event.stopImmediatePropagation();
+  const ratio = button.dataset.tonicRatio;
+  if (ratio === ANALYSIS_ALL_TONICS) {
+    setAnalysisAllTonics(true);
+    return;
+  }
+  analysisAllTonics = false;
+  if (ratio === state.selectedTonic) {
+    closeAllMenus();
+    render();
+  } else selectTonic(ratio);
+}, true);
+
+// Les flèches de la tonique partent de la tonique de référence et quittent « Toutes ».
+document.querySelector(".tonic-navigation")?.addEventListener("click", () => {
+  if (analysisTabActive()) analysisAllTonics = false;
+}, true);

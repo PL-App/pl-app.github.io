@@ -8767,3 +8767,44 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 96
   border-bottom-color: var(--line); }
 .primary-selection #selection-kind-switch > button:disabled { opacity: .35; }
 .primary-selection #selection-kind-switch > button[hidden] { display: none; }
+
+/* Lot v161 (Simon, 15 décembre 2026, 19 h 29) : l'onglet Analyse garde le panneau de gauche de l'onglet Modes; le
+   tableau d'analyse prend la place des fenêtres Graphique et Tableau. Exceptions : pas de Modulations; une section
+   Filtre sous la Liste (mêmes bandes que les autres sections). */
+body[data-page-tab="analysis"] .has-selection .analysis-column,
+body[data-page-tab="analysis"] .analysis-column { display: none !important; }
+.network-layout > .network-analysis-shell { grid-column: 2; grid-row: 1; width: 100%; height: calc(100dvh - 44px); }
+body[data-page-tab="analysis"] .network-layout > .network-analysis-shell { height: calc(100dvh - 44px); }
+body:not([data-page-tab="analysis"]) .analysis-filter-section-head,
+body:not([data-page-tab="analysis"]) .analysis-filter-panel { display: none !important; }
+body[data-page-tab="analysis"] .modulation-section-head,
+body[data-page-tab="analysis"] #modulation-control { display: none !important; }
+.primary-selection.is-analysis-panel,
+.primary-selection.is-analysis-panel.is-modulations-open { grid-template-rows: auto auto auto; }
+.primary-selection.is-analysis-panel.is-list-open,
+.primary-selection.is-analysis-panel.is-list-open.is-modulations-open { grid-template-rows: auto minmax(0, 1fr) auto; }
+.primary-selection:not(.is-analysis-filter-open) .analysis-filter-panel { display: none; }
+.analysis-filter-panel { display: grid; gap: 8px; width: 100%; padding: 8px 2px 10px; box-sizing: border-box; }
+.analysis-filter-presets { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: 5px; overflow: hidden; }
+.analysis-filter-presets button { padding: 4px 0; border: 0; background: transparent; color: var(--ink); font: inherit; }
+.analysis-filter-presets button + button { border-left: 1px solid var(--line-strong); }
+.analysis-filter-presets button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.analysis-filter-ratios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.analysis-filter-ratio { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px; }
+.analysis-filter-ratio input { width: 100%; min-width: 0; box-sizing: border-box; padding: 3px 4px; border: 1px solid var(--line-strong);
+  border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-0, 13px); }
+.analysis-filter-ratio input[aria-invalid="true"] { border-color: var(--danger, rgb(196, 44, 44)); }
+.analysis-filter-ratio > button { display: grid; place-items: center; width: 14px; height: 14px; padding: 0; border: 1px solid var(--line-strong);
+  border-radius: 50%; background: transparent; }
+.analysis-filter-ratio > button span { width: 8px; height: 8px; border-radius: 50%; }
+.analysis-filter-ratio[data-state="include"] > button span { background: var(--ink); }
+.analysis-filter-ratio[data-state="exclude"] > button span { background: transparent; border: 2px solid var(--ink); width: 4px; height: 4px; }
+.analysis-filter-ratio[data-state="exclude"] > button { background: linear-gradient(to top right, transparent 45%, var(--ink) 45%, var(--ink) 55%, transparent 55%); }
+.tonic-menu-option.tonic-menu-all { display: block; width: 100%; margin-bottom: 4px; text-align: left; font-weight: 400; }
+.tonic-menu-option.tonic-menu-all[aria-selected="true"] { font-weight: 600; }
+.summary-all-tonics { font-size: var(--fs-2, 18px); }
+.has-selection .network-layout.is-sidebar-collapsed > .network-analysis-shell { grid-column: 1; grid-row: 1; }
+/* Panneau replié dans l'Analyse : le tableau commence sous la commande de réouverture, sans qu'elle le recouvre. */
+body[data-page-tab="analysis"].has-selection .network-layout.is-sidebar-collapsed,
+body[data-page-tab="analysis"] .has-selection .network-layout.is-sidebar-collapsed { padding-top: 38px; }
+body[data-page-tab="analysis"] .network-layout.is-sidebar-collapsed > .network-analysis-shell { height: calc(100dvh - 82px); }
