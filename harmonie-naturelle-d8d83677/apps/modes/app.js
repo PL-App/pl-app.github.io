@@ -10634,12 +10634,14 @@ const SUMMARY_CHORD_DEGREE_COLUMNS = [
   { key: "7", family: "7", spellings: ["7"], fallback: "7" },
 ];
 
+// Lot v167 (Traité, Tableau synthèse des tétracordes) : dans un Phrygien 3 enh., le ♯1 (15/14, 22/21, 33/32) prend la
+// place de la seconde et le ♭4 (14/11) celle de la tierce; sans ces graphies, la note disparaissait du tableau.
 const SUMMARY_TETRACHORD_DEGREE_COLUMNS = [
   { key: "1", family: "1", spellings: ["1"], fallback: "1" },
-  { key: "flat-2", family: "2", spellings: ["♭2"], fallback: "♭2" },
+  { key: "flat-2", family: "2", spellings: ["♭2", "♯1"], fallback: "♭2" },
   { key: "2", family: "2", spellings: ["2"], fallback: "2" },
   { key: "flat-3", family: "3", spellings: ["♭3"], fallback: "♭3" },
-  { key: "3", family: "3", spellings: ["3"], fallback: "3" },
+  { key: "3", family: "3", spellings: ["3", "♭4"], fallback: "3" },
   { key: "4", family: "4", spellings: ["4"], fallback: "4" },
 ];
 

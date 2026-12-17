@@ -2331,7 +2331,9 @@ body[data-page-tab="frettier"] .frettier-view-controls {
 .network-config-history button:hover:not(:disabled) { background: #f5f3ef; }
 .network-config-tools button:disabled,
 .network-config-history button:disabled { opacity: .38; cursor: default; }
-.network-config-tools button.is-primary:not(:disabled) { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* Lot v167 (Simon, 16 décembre 2026, 19 h 49) : disponible, la disquette a l'air de ses voisines (pas de fond noir, qui
+   la faisait croire déjà activée); noire seulement pendant qu'on appuie. Le point « • » du champ signale la modification. */
+.network-config-tools button.is-primary:not(:disabled):active { background: var(--ink); color: #fff; border-color: var(--ink); }
 .network-config-tools button.is-danger:not(:disabled) { color: #a5362a; }
 .network-config-tools svg, .network-config-history svg, .network-config-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -8288,6 +8290,8 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 76
    l'altération). La lettre garde une seule ligne de base pour toutes les altérations; son milieu est placé 1,5 px
    au-dessus du milieu du champ (centrage optique : l'altération HEJI descend plus bas que la lettre). */
 .selection-summary .summary-tonic { position: relative; top: 4px; }
+/* Lot v167 (Simon, 17 décembre 2026, 11 h 44) : « Toutes » (Analyse) est un mot, sans altération HEJI : centré. */
+.selection-summary .summary-tonic.summary-all-tonics { top: 0; }
 
 /* Lot v123 (Simon, 18 et 25 novembre 2026) : sous-menu plus long que la fenêtre, à la manière de Dorico : il défile
    lui-même, une petite flèche noire en bas (et en haut une fois descendu) indique qu'il continue. */
