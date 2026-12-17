@@ -553,6 +553,36 @@ body[data-page-tab="frettier"] .frettier-save-status:not(:empty) {
   background: var(--paper);
 }
 
+/* Lot v165 : poignée de la table des matières, dans la ligne du titre (même icône que le panneau de Modes). */
+.network-summary-shell { position: relative; }
+.summary-toc-handle {
+  position: absolute; z-index: 8; top: 20px; left: 10px;
+  display: grid; place-items: center; width: 28px; height: 28px;
+  padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.summary-toc-handle:hover, .summary-toc-handle:focus-visible, .summary-toc-handle[aria-expanded="false"] {
+  color: var(--ink); background: var(--paper);
+}
+.summary-toc-handle[aria-expanded="false"] { background: var(--surface); }
+.summary-toc-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.summary-toc-handle[aria-expanded="false"] .panel-handle-pane { opacity: 0; }
+.network-summary-shell > .summary-toc > strong { padding-left: 26px; }
+.network-summary-shell.is-toc-collapsed { grid-template-columns: minmax(0, 1fr); }
+.network-summary-shell.is-toc-collapsed > .summary-toc { display: none; }
+.toc-context-menu {
+  position: fixed; z-index: 200; min-width: 150px; padding: 6px;
+  border: 1px solid var(--line-strong); border-radius: 6px;
+  background: var(--surface); box-shadow: 0 12px 34px rgb(31 29 24 / 18%);
+}
+.toc-context-menu[hidden] { display: none; }
+.toc-context-menu button {
+  display: block; width: 100%; min-height: 31px; padding: 5px 10px;
+  border: 0; border-radius: 3px; background: transparent; color: var(--ink);
+  font: inherit; font-size: var(--fs-1); text-align: left; cursor: pointer; white-space: nowrap;
+}
+.toc-context-menu button:hover, .toc-context-menu button:focus-visible { background: #eeeae1; outline: none; }
+
 .summary-toc {
   min-width: 0;
   padding: 24px 16px;
@@ -8039,11 +8069,11 @@ body:not(.is-project).has-selection .analysis-column:is([data-window-layout="bot
    on s'en sert (menu ouvert, clavier). Échap quitte le plein écran.
    Lot v101 (Simon, 19 h 21) : les rabats de la barre du haut et du panneau de gauche ne s'effacent que si la barre
    est repliée ou le panneau fermé. */
-body.is-fullscreen :is(.top-toolbar-toggle[aria-expanded="false"], .modes-sidebar-toggle[aria-expanded="false"], .fullscreen-toggle, .graph-zoom-controls,
+body.is-fullscreen :is(.top-toolbar-toggle[aria-expanded="false"], .modes-sidebar-toggle[aria-expanded="false"], .summary-toc-handle[aria-expanded="false"], .fullscreen-toggle, .graph-zoom-controls,
   .panel-toolbar > .window-display-menu:not([open]), .panel-toolbar > details:not([open])) {
   opacity: 0 !important; transition: opacity .2s;
 }
-body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .fullscreen-toggle, .graph-zoom-controls,
+body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .summary-toc-handle, .fullscreen-toggle, .graph-zoom-controls,
   .panel-toolbar > .window-display-menu, .panel-toolbar > details):is(:hover, :has(:focus-visible), :focus-visible) {
   opacity: 1 !important;
 }
@@ -8160,13 +8190,13 @@ body[data-page-tab="frettier"] .frettier-touch-label { display: none !important;
 
 /* Lot v110 (Simon, 13 novembre 2026, 12 h 26) : en plein écran, les rabats et le bouton de sortie aussi pâles que le
    menu Affichage des fenêtres; ils ne foncent qu'au survol. */
-body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .fullscreen-toggle) {
+body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .summary-toc-handle, .fullscreen-toggle) {
   border: 1px solid color-mix(in srgb, var(--line) 28%, transparent);
   border-radius: 5px;
   background: transparent;
   color: color-mix(in srgb, var(--muted) 68%, transparent);
 }
-body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .fullscreen-toggle):is(:hover, :focus-visible) {
+body.is-fullscreen :is(.top-toolbar-toggle, .modes-sidebar-toggle, .summary-toc-handle, .fullscreen-toggle):is(:hover, :focus-visible) {
   border-color: var(--line);
   background: var(--surface);
   color: var(--ink);

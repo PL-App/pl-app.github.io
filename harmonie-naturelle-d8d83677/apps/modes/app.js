@@ -12327,15 +12327,15 @@ const collapsedTopToolbars = (() => {
     const saved = JSON.parse(localStorage.getItem(TOP_TOOLBAR_STORAGE_KEY) || "{}");
     return {
       modes: saved?.modes === true, analysis: saved?.analysis === true,
-      summary: saved?.summary === true, frettier: saved?.frettier === true,
+      summary: saved?.summary === true, traite: saved?.traite === true, frettier: saved?.frettier === true,
     };
-  } catch { return { modes: false, analysis: false, summary: false, frettier: false }; }
+  } catch { return { modes: false, analysis: false, summary: false, traite: false, frettier: false }; }
 })();
 
 function renderTopToolbar() {
   const tab = document.body.dataset.pageTab;
-  // Lot 8 : la barre se replie dans les quatre onglets, avec la même commande au même endroit.
-  const available = ["modes", "analysis", "summary", "frettier"].includes(tab);
+  // Lot 8 : la barre se replie dans tous les onglets, avec la même commande au même endroit (Traité : lot v165).
+  const available = ["modes", "analysis", "summary", "traite", "frettier"].includes(tab);
   const button = document.querySelector("#top-toolbar-toggle");
   const toolbar = document.querySelector("#top-settings-toolbar");
   const navigation = document.querySelector("#top-navigation-toolbar");
@@ -12392,7 +12392,7 @@ async function toggleFullscreen() {
 
 function toggleTopToolbar() {
   const tab = document.body.dataset.pageTab;
-  if (!["modes", "analysis", "summary", "frettier"].includes(tab)) return;
+  if (!["modes", "analysis", "summary", "traite", "frettier"].includes(tab)) return;
   closeAllMenus();
   collapsedTopToolbars[tab] = !collapsedTopToolbars[tab];
   try { localStorage.setItem(TOP_TOOLBAR_STORAGE_KEY, JSON.stringify(collapsedTopToolbars)); } catch {}
@@ -31397,3 +31397,99 @@ elements.tonicMenuPopover?.addEventListener("click", (event) => {
 document.querySelector(".tonic-navigation")?.addEventListener("click", () => {
   if (analysisTabActive()) analysisAllTonics = false;
 }, true);
+// ---------- Table des matières du Sommaire et du Traité (lot v165, Simon, 16 décembre 2026) ----------
+// Même conduite que le panneau de gauche de Modes : une poignée (même icône) replie ou rouvre le panneau, et le
+// réglage est gardé dans le navigateur, onglet par onglet. Le clic droit dans la table ouvre un petit menu
+// « Tout déployer / Tout rabattre » au lieu du menu des liens du navigateur.
+
+const TOC_STORAGE_KEY = "hn-toc-collapsed-v1";
+const collapsedTocPanels = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TOC_STORAGE_KEY) || "{}");
+    return { summary: saved?.summary === true, traite: saved?.traite === true };
+  } catch { return { summary: false, traite: false }; }
+})();
+let tocContextTarget = null;
+
+function renderTocPanels() {
+  document.querySelectorAll(".summary-toc-handle[data-toc-tab]").forEach((handle) => {
+    const tab = handle.dataset.tocTab;
+    const shell = handle.closest(".network-summary-shell");
+    const aside = document.getElementById(handle.getAttribute("aria-controls"));
+    if (!shell || !aside) return;
+    const collapsed = collapsedTocPanels[tab] === true;
+    shell.classList.toggle("is-toc-collapsed", collapsed);
+    aside.inert = collapsed;
+    handle.setAttribute("aria-expanded", String(!collapsed));
+    const label = collapsed ? "Rouvrir la table des matières" : "Replier la table des matières";
+    handle.setAttribute("aria-label", label);
+    handle.title = label;
+  });
+}
+
+function setTocPanelCollapsed(tab, collapsed) {
+  closeTocContextMenu();
+  collapsedTocPanels[tab] = Boolean(collapsed);
+  try { localStorage.setItem(TOC_STORAGE_KEY, JSON.stringify(collapsedTocPanels)); } catch {}
+  renderTocPanels();
+}
+
+function setTocBranchesExpanded(container, expanded) {
+  container.querySelectorAll(".summary-toc-toggle").forEach((toggle) => {
+    const branch = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!branch) return;
+    const name = (toggle.getAttribute("aria-label") || "").replace(/^(Replier|Déplier) /, "");
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.setAttribute("aria-label", `${expanded ? "Replier" : "Déplier"} ${name}`);
+    toggle.textContent = expanded ? "▾" : "▸";
+    branch.hidden = !expanded;
+  });
+}
+
+function closeTocContextMenu() {
+  const menu = document.querySelector("#toc-context-menu");
+  if (menu && !menu.hidden) menu.hidden = true;
+  tocContextTarget = null;
+}
+
+function openTocContextMenu(aside, x, y) {
+  const menu = document.querySelector("#toc-context-menu");
+  if (!menu) return;
+  if (typeof closeAllMenus === "function") closeAllMenus();
+  tocContextTarget = aside;
+  menu.hidden = false;
+  const rect = menu.getBoundingClientRect();
+  menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - rect.width - 4))}px`;
+  menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - rect.height - 4))}px`;
+  menu.querySelector("button")?.focus({ preventScroll: true });
+}
+
+document.querySelectorAll(".summary-toc-handle[data-toc-tab]").forEach((handle) => {
+  handle.addEventListener("click", () => {
+    setTocPanelCollapsed(handle.dataset.tocTab, handle.getAttribute("aria-expanded") === "true");
+    handle.focus({ preventScroll: true });
+  });
+});
+
+document.querySelectorAll(".network-summary-shell > .summary-toc").forEach((aside) => {
+  aside.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    openTocContextMenu(aside, event.clientX, event.clientY);
+  });
+});
+
+document.querySelector("#toc-context-menu")?.addEventListener("click", (event) => {
+  const action = event.target.closest?.("[data-toc-action]")?.dataset.tocAction;
+  if (!action || !tocContextTarget) return;
+  setTocBranchesExpanded(tocContextTarget, action === "deployer");
+  closeTocContextMenu();
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest?.("#toc-context-menu")) closeTocContextMenu();
+}, true);
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeTocContextMenu(); });
+window.addEventListener("resize", closeTocContextMenu);
+window.addEventListener("blur", closeTocContextMenu);
+
+renderTocPanels();

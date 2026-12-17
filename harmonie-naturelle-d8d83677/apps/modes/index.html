@@ -10,7 +10,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=db035e24" />
+    <link rel="stylesheet" href="./styles.css?v=f077216d" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -1231,7 +1231,9 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
         </div>
       </div>
       <section id="network-summary-panel" class="network-summary-shell" role="tabpanel" aria-labelledby="summary-tab" hidden>
-        <aside class="summary-toc" aria-labelledby="summary-toc-title">
+        <!-- Lot v165 (Simon, 16 décembre 2026) : table des matières repliable (poignée) et clic droit Tout déployer / Tout rabattre. -->
+        <button type="button" class="summary-toc-handle" data-toc-tab="summary" aria-controls="summary-toc" aria-expanded="true" aria-label="Replier la table des matières" title="Replier la table des matières"><span class="panel-handle-icon" aria-hidden="true"><svg viewBox="0 0 18 18" focusable="false"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path class="panel-handle-pane" d="M4.5 5.5h2v7h-2z"/><path d="M8 3.5v11"/></svg></span></button>
+        <aside class="summary-toc" id="summary-toc" aria-labelledby="summary-toc-title">
           <strong id="summary-toc-title">Table des matières</strong>
           <nav id="summary-toc-links" aria-labelledby="summary-toc-title"></nav>
         </aside>
@@ -1241,8 +1243,9 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
       </section>
       <!-- Lot v164 (Simon, 16 décembre 2026) : onglet Traité. Le texte vient du Word de Simon (scripts/traite/convertir-traite.py),
            chargé à la première ouverture de l'onglet; table des matières à gauche, comme le Sommaire. -->
-      <section id="traite-panel" class="network-summary-shell traite-shell" role="tabpanel" aria-labelledby="traite-tab" data-src="../traite/contenu.html?v=c247e9cc" hidden>
-        <aside class="summary-toc" aria-labelledby="traite-toc-title">
+      <section id="traite-panel" class="network-summary-shell traite-shell" role="tabpanel" aria-labelledby="traite-tab" data-src="../traite/contenu.html?v=75b7eb1a" hidden>
+        <button type="button" class="summary-toc-handle" data-toc-tab="traite" aria-controls="traite-toc" aria-expanded="true" aria-label="Replier la table des matières" title="Replier la table des matières"><span class="panel-handle-icon" aria-hidden="true"><svg viewBox="0 0 18 18" focusable="false"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path class="panel-handle-pane" d="M4.5 5.5h2v7h-2z"/><path d="M8 3.5v11"/></svg></span></button>
+        <aside class="summary-toc" id="traite-toc" aria-labelledby="traite-toc-title">
           <strong id="traite-toc-title">Table des matières</strong>
           <nav id="traite-toc-links" aria-labelledby="traite-toc-title"></nav>
         </aside>
@@ -1250,6 +1253,10 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
           <article class="summary-document traite-document" id="traite-document" aria-busy="true"></article>
         </div>
       </section>
+      <div id="toc-context-menu" class="toc-context-menu" role="menu" aria-label="Table des matières" hidden>
+        <button type="button" role="menuitem" data-toc-action="deployer">Tout déployer</button>
+        <button type="button" role="menuitem" data-toc-action="rabattre">Tout rabattre</button>
+      </div>
       <!-- Touche TFE sans scordatura choisie hors du Frettier (Simon, 19 octobre 2026) : seul ce message s'affiche. -->
       <section id="fret-template-notice" class="fret-template-notice" role="status" hidden>
         <p>Attribuer une scordatura dans le Frettier et sauvegarder pour appliquer.</p>
@@ -1423,6 +1430,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=240e698b" defer></script>
-    <script src="./app.js?v=4fefba56" defer></script>
+    <script src="./app.js?v=bcfabab8" defer></script>
   </body>
 </html>
