@@ -8183,8 +8183,10 @@ body[data-page-tab="frettier"] .frettier-touch-label { display: none !important;
 }
 .network-node.is-label-below:has(.node-label)::before { top: calc(50% - var(--graph-active-near, 0px)); }
 .network-node.is-sounding:has(.node-label)::before { opacity: 1; }
-.network-node.is-sounding:has(.node-label) .node-label,
-.network-node.is-sounding:has(.node-label) .node-label * { color: #fff !important; fill: #fff !important; }
+/* Lot v166 : même sélection sans « :has(.node-label) » (une étiquette dans le nœud suffit à le prouver). La forme
+   « :has(…) .node-label * » obligeait le navigateur à recalculer le style de toute la page à chaque changement. */
+.network-node.is-sounding .node-label,
+.network-node.is-sounding .node-label * { color: #fff !important; fill: #fff !important; }
 .network-node.is-sounding:has(.node-label) .node-dot { border-color: #fff; background: #fff; box-shadow: none; }
 .network-node.is-sounding:has(.node-label) .node-root-star { fill: #fff; stroke: #fff; }
 

@@ -11408,6 +11408,7 @@ function buildDocumentTableOfContents(documentElement, linksElement, renderLabel
 
 function renderNetworkSummaryDocument({ force = false } = {}) {
   if (!elements.summaryDocument || !elements.summaryTocLinks) return;
+  if (typeof restoreDocumentPanel === "function") restoreDocumentPanel("summary"); // lot v166 : remis avant la comparaison
   syncSummaryTableVisibility();
   const data = networkAnalysisData();
   const tonicBasins = summaryBaseTonicBasins(data);
@@ -11686,6 +11687,7 @@ function directSummaryDownload(blob, filename) {
 // Retained for the documented PDF restoration path; no button invokes it now.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function printNetworkSummary() {
+  restoreDocumentPanel("summary"); // lot v166 : texte gardé de côté hors de l'onglet
   if (!elements.summaryDocument.childElementCount) renderNetworkSummaryDocument({ force: true });
   const previousTitle = document.title;
   let cleaned = false;
@@ -11719,6 +11721,7 @@ function printNetworkSummary() {
 
 async function downloadNetworkSummaryWord() {
   if (summaryWordExportInProgress) return;
+  restoreDocumentPanel("summary"); // lot v166 : texte gardé de côté hors de l'onglet
   if (!elements.summaryDocument.childElementCount) renderNetworkSummaryDocument({ force: true });
   await document.fonts?.ready;
   updateSummaryTargetedLabelMasks();
@@ -12885,6 +12888,9 @@ function standaloneFrettierHtml({ analysis = false } = {}) {
 function selectPageTab(tab) {
   if (!PAGE_TABS.includes(tab)) return;
   const previousTab = document.body.dataset.pageTab;
+  // Lot v166 : le Traité quitte la page avant d'être masqué (sa position de lecture est encore mesurable).
+  if (previousTab === "traite" && tab !== "traite" && typeof parkTraiteContent === "function") parkTraiteContent();
+  if (previousTab === "summary" && tab !== "summary" && typeof parkSummaryContent === "function") parkSummaryContent();
   if (tab !== "modes" && modulationColumnWindow.expanded) {
     setModulationExpanded(false, { restoreFocus: false });
   }
@@ -28870,8 +28876,48 @@ function drawDisk(context, w, h, voices, clock, section) {
 // faite par le même fabricant que celle du Sommaire; chaque entrée reprend le titre du Word tel quel (couleurs, HEJI).
 var traiteTabState; // var sans valeur : lu dès l'ouverture de la page (onglet=traite), avant que cette partie s'exécute; vide → chargement → prêt (erreur : réessayé à la prochaine ouverture)
 
+// Lot v166 (lenteur) : hors de leur onglet, le texte du Traité (environ 120 000 éléments) et celui du Sommaire (jusqu'à
+// 260 000 éléments) sont retirés de la page avec leur table des matières et gardés de côté. Masqués mais présents, ils
+// alourdissaient chaque recalcul de l'affichage dans tous les onglets (Analyse : 3,5 s au lieu de 0,7 s, processeur
+// ralenti par 4). Les remettre prend environ 0,2 s; la position de lecture est gardée.
+var parkedDocumentPanels; // var sans valeur : peut être lu avant que cette partie s'exécute
+
+function parkDocumentPanel(key, article, links) {
+  parkedDocumentPanels ??= new Map();
+  if (!article || !links || parkedDocumentPanels.has(key) || !article.firstChild) return;
+  const scrollTop = article.closest(".summary-document-viewport")?.scrollTop || 0; // lu avant de retirer le texte
+  const tocScrollTop = links.closest(".summary-toc")?.scrollTop || 0;
+  const text = document.createDocumentFragment();
+  const toc = document.createDocumentFragment();
+  text.append(...article.childNodes);
+  toc.append(...links.childNodes);
+  parkedDocumentPanels.set(key, { article, links, text, toc, scrollTop, tocScrollTop });
+}
+
+function restoreDocumentPanel(key) {
+  const parked = parkedDocumentPanels?.get(key);
+  if (!parked) return false;
+  parkedDocumentPanels.delete(key);
+  parked.article.append(parked.text);
+  parked.links.append(parked.toc);
+  const viewport = parked.article.closest(".summary-document-viewport");
+  if (viewport) viewport.scrollTop = parked.scrollTop;
+  const aside = parked.links.closest(".summary-toc");
+  if (aside) aside.scrollTop = parked.tocScrollTop;
+  return true;
+}
+
+function parkTraiteContent() {
+  if (traiteTabState === "prêt") parkDocumentPanel("traite", document.querySelector("#traite-document"), document.querySelector("#traite-toc-links"));
+}
+
+function parkSummaryContent() {
+  parkDocumentPanel("summary", elements.summaryDocument, elements.summaryTocLinks);
+}
+
 async function renderTraiteTab() {
-  if (traiteTabState === "chargement" || traiteTabState === "prêt") return;
+  if (traiteTabState === "prêt") { restoreDocumentPanel("traite"); return; }
+  if (traiteTabState === "chargement") return;
   const panel = document.querySelector("#traite-panel");
   const article = document.querySelector("#traite-document");
   const links = document.querySelector("#traite-toc-links");

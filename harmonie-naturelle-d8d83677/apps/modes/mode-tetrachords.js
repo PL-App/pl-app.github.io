@@ -142,7 +142,19 @@ function matchingTetrachordStarts(ratios, tetrachordName) {
   return matches;
 }
 
+// Lot v166 (lenteur) : le résultat ne dépend que du mode (tables fixes); gardé pour chaque mode. Le Sommaire le
+// demandait des centaines de milliers de fois en triant les contextes des tétracordes.
+const documentedTetrachordPairsCache = new WeakMap();
+
 function documentedTetrachordPairs(mode) {
+  if (mode && typeof mode === "object") {
+    if (!documentedTetrachordPairsCache.has(mode)) documentedTetrachordPairsCache.set(mode, computeDocumentedTetrachordPairs(mode));
+    return documentedTetrachordPairsCache.get(mode);
+  }
+  return computeDocumentedTetrachordPairs(mode);
+}
+
+function computeDocumentedTetrachordPairs(mode) {
   // Lot v150 : mode à vocation mélodique, ses deux tétracordes sur la tonique et sur la quinte.
   if (mode?.melodic) {
     return [{ sourceIndex: 0, starts: [0, 4],
