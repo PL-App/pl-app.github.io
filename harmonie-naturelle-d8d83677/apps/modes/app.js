@@ -19210,6 +19210,31 @@ function setDisplayMode(display) {
     ? display : "heji";
 }
 
+// Lot v168 : l'adresse nomme le mode par son nom lisible (« Dorien_L7sm »); les anciennes adresses, par identifiant.
+/** Valeurs possibles d'un paramètre lisible : telle quelle, puis avec les « _ » redevenus des espaces. */
+function addressCandidates(value) {
+  if (value === null || value === undefined) return [];
+  const text = String(value);
+  return text.includes("_") ? [text, text.replace(/_/g, " ")] : [text];
+}
+
+/** Identifiant d'un mode d'après l'adresse : identifiant (anciennes adresses), puis nom lisible. */
+function modeIdFromAddress(value) {
+  if (!value || value === ALL_SELECTION_ID) return value;
+  if (MODE_PRESETS.some((mode) => mode.id === value) || MELODIC_MODE_BY_ID.has(value)) return value;
+  for (const candidate of addressCandidates(value)) {
+    const found = MODE_PRESETS.find((mode) => modeLabelMatches(mode, candidate))
+      ?? MELODIC_MODE_PRESETS.find((mode) => mode.id === candidate);
+    if (found) return found.id;
+  }
+  return value;
+}
+
+function chordNameFromAddress(value) {
+  if (!value || value === ALL_SELECTION_ID) return value;
+  return addressCandidates(value).find((candidate) => chordData.chords[candidate]) ?? value;
+}
+
 function restoreStateFromUrl() {
   const parameters = new URL(window.location.href).searchParams;
   const display = parameters.get("affichage");
@@ -19259,7 +19284,7 @@ function restoreStateFromUrl() {
     state.tetrachordModeContext = {
       code: state.tetrachordSelection,
       anchorTonic: tonic,
-      modeId: parameters.get("tetra-mode"),
+      modeId: modeIdFromAddress(parameters.get("tetra-mode")), // lot v168 : nom lisible ou identifiant
       modeTonic: parameters.get("tetra-tonic"),
       lowerIndex: Number(parameters.get("tetra-degre")),
     };
@@ -19277,7 +19302,7 @@ function restoreStateFromUrl() {
     return;
   }
   if (state.catalog === "accords") {
-    const chordName = parameters.get("accord");
+    const chordName = chordNameFromAddress(parameters.get("accord")); // lot v168
     if (chordName === ALL_SELECTION_ID) {
       state.selectedChordName = ALL_SELECTION_ID;
       state.selectedVariantIndex = 0;
@@ -19289,7 +19314,7 @@ function restoreStateFromUrl() {
     }
     return;
   }
-  const requestedMode = parameters.get("mode");
+  const requestedMode = modeIdFromAddress(parameters.get("mode")); // lot v168 : « Dorien_L7sm » ou « 0-3-1 »
   // Lot v150 : un lien vers un mode à vocation mélodique ouvre la catégorie mélodique.
   if (requestedMode?.startsWith("m:")) state.modeCategory = "melodic";
   const availableModes = modesAvailableForTonic(tonic, requestedMode?.startsWith("m:") ? "melodic" : "harmonic");
@@ -20937,6 +20962,7 @@ function initializeNetworkSelection() {
 }
 
 loadNetworkStore();
+applyNetworkFromAddress(); // lot v168 : le réseau nommé dans l'adresse
 const savedOptionsDefault = storedOptionsDefault();
 if (savedOptionsDefault) applyOptionsConfiguration(savedOptionsDefault, { renderNow: false });
 const savedLatestOptions = storedOptionsDefault(OPTIONS_LATEST_STORAGE_KEY);
@@ -20945,14 +20971,17 @@ resetNetworkAnalysisUiState(appliedNetworkConfiguration.id, { awaitInitialState:
 networkAnalysisStateCanRestoreModes = true;
 initializeNetworkSelection();
 reconcileSelectionWithNetwork();
+applyCategoryFromAddress(); // lot v168 : Harm. | Mél.
 restoreStateFromUrl();
 reconcileSelectionWithNetwork();
+applyMelodicCatalogFromAddress(); // lot v168 : Tétracordes ou Intervalles en Mél.
 renderNetworkPresetSelector();
 populateSelectionMenu();
 optionsPersistenceReady = true;
 document.body.dataset.pageTab = INITIAL_PAGE_TAB;
 render();
 selectPageTab(INITIAL_PAGE_TAB);
+applyWindowsFromAddress(); // lot v168 : fenêtres ouvertes
 // Au chargement, une sauvegarde personnelle absente reste silencieuse : le message
 // n'apparaît que si l'on tente réellement de sauvegarder une touche.
 void loadPersonalTfeNetworks().catch((error) => {
@@ -31541,3 +31570,188 @@ window.addEventListener("resize", closeTocContextMenu);
 window.addEventListener("blur", closeTocContextMenu);
 
 renderTocPanels();
+// ---------- L'état du site dans l'adresse (lot v168, go de Simon, 18 décembre 2026, 10 h 37) ----------
+// L'adresse suit le site en direct : onglet, type, vocation (Harm. | Mél.), réseau (par son nom), tonique, élément
+// (mode par son nom lisible, ex. « Dorien_L7sm »), fenêtres ouvertes. Au Frettier, le réseau est la touche.
+// L'adresse est remplacée, jamais ajoutée : les flèches du navigateur ne bougent pas; Précédent et Suivant du site
+// (Ctrl+Z, Ctrl+Y) restent seuls maîtres. Les réglages d'affichage et de son restent dans le navigateur, pas dans
+// l'adresse. Une ancienne adresse (mode par identifiant, ex. « 0-1-0 ») s'ouvre toujours.
+// Un réseau nommé que ce navigateur ne connaît pas (réseau enregistré sur un autre ordinateur) : le site garde le sien.
+// Seules des déclarations de fonctions ici : la partie 20 (démarrage) s'en sert avant que cette partie s'exécute.
+// La lecture des noms (modeIdFromAddress, chordNameFromAddress) est dans la partie 18, à côté de restoreStateFromUrl.
+
+function addressWindowSlugs() {
+  return [
+    ["tableau", "#show-table-panel"], ["graphique", "#show-graph-panel"], ["portee", "#show-score-panel"],
+    ["touche", "#show-touch-panel"], ["lissajous", "#show-lissajous-panel"], ["chladni", "#show-chladni-panel"],
+    ["cordes", "#show-strings-panel"], ["pendules", "#show-pendulums-panel"], ["rotations", "#show-rotations-panel"],
+    ["goutte", "#show-drop-panel"], ["disque", "#show-disk-panel"], ["spirographe", "#show-spiro-panel"],
+  ];
+}
+
+/** Clés que le site écrit (ou écrivait) dans l'adresse; toute autre clé (ex. « projet ») est gardée telle quelle. */
+function addressManagedKeys() {
+  return ["onglet", "vue", "vocation", "reseau", "tonic", "mode", "accord", "variante", "intervalle", "tetracorde",
+    "tetra-mode", "tetra-tonic", "tetra-degre", "fenetres", "affichage", "cents", "table-cents", "table-mode-name",
+    "table-proportions", "table-fifths-above", "table-fifths-below", "octave", "timbre", "souris", "v"];
+}
+
+/** La page qui porte l'adresse visible : la page d'entrée du site (le site vit dans son cadre), sinon cette page. */
+function addressTargetWindow() {
+  try {
+    if (window.parent !== window && window.parent.location.href) return window.parent;
+  } catch { /* cadre d'une autre origine : l'adresse visible n'est pas accessible */ }
+  return window;
+}
+
+/** Valeur lisible : espaces en « _ », barres de fraction gardées (3/2), lettres accentuées et ♭ ♯ gardés. */
+function addressEncode(value) {
+  return encodeURIComponent(String(value).replace(/ /g, "_"))
+    .replace(/%2F/gi, "/").replace(/%2C/gi, ",").replace(/%3A/gi, ":")
+    .replace(/%(C[0-9A-F]|D[0-9A-F]|E[0-9A-F])(%[89AB][0-9A-F]){1,3}/gi, (match) => {
+      try { return decodeURIComponent(match); } catch { return match; }
+    });
+}
+
+function addressModeParameter(mode) {
+  if (!mode) return ALL_SELECTION_ID;
+  return mode.melodic ? mode.id : mode.label;
+}
+
+function networkPresetFromAddress(value) {
+  for (const candidate of addressCandidates(value)) {
+    const found = networkManager.presets.find((preset) => preset.name === candidate)
+      ?? networkManager.presets.find((preset) => preset.id === candidate);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Au démarrage, juste après la lecture des réseaux enregistrés : le réseau nommé dans l'adresse devient actif. */
+function applyNetworkFromAddress() {
+  const value = new URL(window.location.href).searchParams.get("reseau");
+  if (!value) return;
+  const preset = networkPresetFromAddress(value);
+  if (!preset || preset.id === networkManager.activeId) return;
+  networkManager.activeId = preset.id;
+  networkManager.lastActiveIdsByScope[preset.scope] = preset.id;
+  rebuildNetworkIndexes(preset);
+  saveNetworkStore();
+  if (typeof adoptActivePresetAsTouch === "function") adoptActivePresetAsTouch();
+  if (preset.scope === "tfe" || preset.scope === "tfp") frettierUiState.fretboardType = preset.scope;
+}
+
+/** Au démarrage : « Harm. | Mél. » d'après l'adresse (vocation=mel), avant la lecture de l'élément. */
+function applyCategoryFromAddress() {
+  const parameters = new URL(window.location.href).searchParams;
+  if (parameters.get("vocation") === "mel") state.modeCategory = "melodic";
+  else if (parameters.get("vocation") === "harm") state.modeCategory = "harmonic";
+}
+
+/** Au démarrage, après la lecture de l'élément : en Mél., Tétracordes et Intervalles ont besoin d'un mode à vocation
+ *  mélodique comme contexte; on bascule comme le fait l'interrupteur, puis on relit l'élément de l'adresse. */
+function applyMelodicCatalogFromAddress() {
+  const parameters = new URL(window.location.href).searchParams;
+  if (parameters.get("vocation") !== "mel" || state.catalog === "modes" || modeCategory() === "melodic") return;
+  state.modeCategory = "harmonic"; // setModeCategory ne fait rien si la catégorie est déjà « melodic »
+  setModeCategory("melodic");
+  restoreStateFromUrl();
+  reconcileSelectionWithNetwork();
+}
+
+/** Au démarrage, une fois le site affiché : ouvre et ferme les fenêtres nommées dans l'adresse. */
+function applyWindowsFromAddress() {
+  const value = new URL(window.location.href).searchParams.get("fenetres");
+  if (value === null) return;
+  const wanted = new Set(value.split(",").map((slug) => slug.trim()).filter(Boolean));
+  addressWindowSlugs().forEach(([slug, selector]) => {
+    const box = document.querySelector(selector);
+    if (!box || box.checked === wanted.has(slug)) return;
+    box.checked = wanted.has(slug);
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+function addressStateEntries() {
+  const tab = document.body.dataset.pageTab || INITIAL_PAGE_TAB;
+  const entries = [["onglet", tab], ["vue", state.catalog]];
+  if (modeCategory() === "melodic") entries.push(["vocation", "mel"]);
+  const network = activeNetworkPreset();
+  if (network?.name) entries.push(["reseau", network.name]);
+  if (state.selectedTonic && TONIC_RATIO_SET.has(state.selectedTonic)) {
+    entries.push(["tonic", state.selectedTonic]);
+    if (state.catalog === "tetracordes") {
+      entries.push(["tetracorde", state.tetrachordSelection || "aucun"]);
+      const context = typeof tetrachordContextForSelection === "function" ? tetrachordContextForSelection() : null;
+      if (context) {
+        entries.push(["tetra-mode", addressModeParameter(context.mode)], ["tetra-tonic", context.modeTonic],
+          ["tetra-degre", String(context.lowerIndex)]);
+      }
+    } else if (state.catalog === "intervalles") {
+      entries.push(["intervalle", state.intervalSelection || "aucun"]);
+    } else if (state.catalog === "accords") {
+      entries.push(["accord", state.selectedChordName || ALL_SELECTION_ID], ["variante", String(state.selectedVariantIndex)]);
+    } else {
+      entries.push(["mode", addressModeParameter(selectedModeById())]);
+    }
+  }
+  const open = addressWindowSlugs().filter(([, selector]) => document.querySelector(selector)?.checked).map(([slug]) => slug);
+  entries.push(["fenetres", open.join(",")]);
+  return entries;
+}
+
+let addressWriteTimer = null;
+let addressWritingReady = false;
+
+/** Adresse que le site écrirait maintenant (aussi lue par les tests). */
+function currentStateAddress() {
+  const target = addressTargetWindow();
+  const url = new URL(target.location.href);
+  const managed = new Set(addressManagedKeys());
+  const kept = [...url.searchParams.entries()].filter(([key]) => !managed.has(key));
+  const query = [...addressStateEntries(), ...kept]
+    .map(([key, value]) => `${encodeURIComponent(key)}=${addressEncode(value)}`).join("&");
+  return `${url.pathname}?${query}${url.hash}`;
+}
+
+function writeStateToAddress() {
+  addressWriteTimer = null;
+  if (!addressWritingReady) return;
+  try {
+    const target = addressTargetWindow();
+    const next = currentStateAddress();
+    const current = `${target.location.pathname}${target.location.search}${target.location.hash}`;
+    if (next !== current) target.history.replaceState(target.history.state, "", next);
+  } catch {
+    // Une page hôte qui refuse qu'on change son adresse : le site fonctionne comme avant.
+  }
+}
+
+function scheduleAddressWrite() {
+  if (!addressWritingReady) return;
+  clearTimeout(addressWriteTimer);
+  addressWriteTimer = setTimeout(writeStateToAddress, 120);
+}
+
+{
+  const baseRender = render;
+  render = (...args) => {
+    const result = baseRender(...args);
+    scheduleAddressWrite();
+    return result;
+  };
+  const baseSelectPageTab = selectPageTab;
+  selectPageTab = (...args) => {
+    const result = baseSelectPageTab(...args);
+    scheduleAddressWrite();
+    return result;
+  };
+  addressWindowSlugs().forEach(([, selector]) => {
+    document.querySelector(selector)?.addEventListener("change", scheduleAddressWrite);
+  });
+  // La touche du Frettier change sans repasser par l'affichage de Modes : le Frettier l'annonce par message.
+  window.addEventListener("message", () => scheduleAddressWrite());
+  // Le démarrage (partie 20) a déjà lu l'adresse et ouvert les fenêtres demandées : l'adresse peut maintenant suivre.
+  addressWritingReady = true;
+  scheduleAddressWrite();
+}

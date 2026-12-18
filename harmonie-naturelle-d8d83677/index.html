@@ -35,7 +35,12 @@ iframe{display:block;border:0;width:100%;height:100%}
     if (started) return;
     started = true;
     document.getElementById('chargement').remove();
-    frame.src = 'apps/modes/index.html?vue=' + vue + '&onglet=' + tab + '&v=b4245a8e54e9';
+    // Lot v168 : toute l'adresse passe au site (réseau, tonique, mode, fenêtres…), qui la tient ensuite à jour.
+    var forward = new URLSearchParams(location.search);
+    forward.delete('v');
+    forward.set('vue', vue);
+    forward.set('onglet', tab);
+    frame.src = 'apps/modes/index.html?' + forward.toString() + '&v=6658f9666c06';
   }
 
   var STAMPS = 'hn-durable-stamps-v1';
