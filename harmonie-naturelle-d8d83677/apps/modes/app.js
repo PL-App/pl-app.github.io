@@ -29028,6 +29028,13 @@ function parkSummaryContent() {
  *  assez, et le tableau avec elle; une colonne n'est jamais plus étroite que dans le Word. */
 function widenTraiteOverflowingColumns(article) {
   if (!article.isConnected || article.closest("[hidden]")) return;
+  // Lot v170 : mesures prises sans le zoom du Traité (partie 55), qui est remis ensuite.
+  const zoom = article.style.zoom;
+  article.style.zoom = "";
+  try { widenTraiteColumnsAtFullSize(article); } finally { article.style.zoom = zoom; }
+}
+
+function widenTraiteColumnsAtFullSize(article) {
   article.querySelectorAll("table.tw.fx").forEach((table) => {
     const cols = [...table.querySelectorAll(":scope > colgroup > col")];
     if (!cols.length) return;
@@ -31874,3 +31881,123 @@ function scheduleAddressWrite() {
   addressWritingReady = true;
   scheduleAddressWrite();
 }
+// ---------- Traité : zoom du document seul et position de lecture (lot v170, Simon, 16 et 19 décembre 2026) ----------
+// Le réglage − 100 % + (et Ctrl + molette sur le texte) agrandit le Traité seul, comme dans Word : la barre du haut et
+// la table des matières gardent leur taille. Le zoom est gardé dans ce navigateur. À chaque zoom, du site ou du
+// navigateur, le passage lu reste à la même place dans la fenêtre (avant : la lecture remontait au début).
+var traiteZoomLevel; // var sans valeur : peut être lu avant que cette partie s'exécute
+var traiteReadingAnchor;
+
+const TRAITE_ZOOM_STEPS = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200];
+const TRAITE_ZOOM_KEY = "harmonie-naturelle.traite.zoom";
+
+function traiteViewport() {
+  return document.querySelector("#traite-panel .summary-document-viewport");
+}
+
+/** Le premier bloc du Traité (paragraphe, titre ou tableau) visible en haut de la fenêtre, et sa distance au haut. */
+function captureTraiteReadingAnchor() {
+  const viewport = traiteViewport();
+  const article = document.querySelector("#traite-document");
+  if (!viewport || !article || article.dataset.ready !== "true" || viewport.closest("[hidden]")) return null;
+  const top = viewport.getBoundingClientRect().top;
+  if (viewport.scrollTop < 2) return { top: true };
+  const blocks = (article.querySelector(".traite-contenu") ?? article).querySelectorAll(":scope > *");
+  let low = 0;
+  let high = blocks.length - 1;
+  while (low < high) { // recherche par moitiés : les blocs sont dans l'ordre de la page
+    const middle = (low + high) >> 1;
+    if (blocks[middle].getBoundingClientRect().bottom <= top + 1) low = middle + 1; else high = middle;
+  }
+  const element = blocks[low];
+  if (!element) return null;
+  const rect = element.getBoundingClientRect();
+  return { element, offset: (rect.top - top) / Math.max(rect.height, 1), height: rect.height, gap: rect.top - top };
+}
+
+function restoreTraiteReadingAnchor(anchor) {
+  const viewport = traiteViewport();
+  if (!viewport || !anchor) return;
+  const previous = viewport.style.scrollBehavior;
+  viewport.style.scrollBehavior = "auto";
+  if (anchor.top) viewport.scrollTop = 0;
+  else if (anchor.element?.isConnected) {
+    const rect = anchor.element.getBoundingClientRect();
+    // Même fraction du bloc au même endroit : un grand tableau agrandi garde sa ligne lue en haut.
+    const wanted = anchor.height > viewport.clientHeight / 2 ? anchor.offset * rect.height : anchor.gap;
+    viewport.scrollTop += rect.top - viewport.getBoundingClientRect().top - wanted;
+  }
+  viewport.style.scrollBehavior = previous;
+}
+
+function readTraiteZoom() {
+  if (traiteZoomLevel) return traiteZoomLevel;
+  let stored = 100;
+  try { stored = Number(localStorage.getItem(TRAITE_ZOOM_KEY)) || 100; } catch { /* stockage indisponible */ }
+  traiteZoomLevel = TRAITE_ZOOM_STEPS.includes(stored) ? stored : 100;
+  return traiteZoomLevel;
+}
+
+function showTraiteZoom() {
+  const level = readTraiteZoom();
+  const article = document.querySelector("#traite-document");
+  if (article) article.style.zoom = level === 100 ? "" : String(level / 100);
+  const value = document.querySelector("#traite-zoom-value");
+  if (value) value.textContent = `${level} %`;
+  const out = document.querySelector("#traite-zoom-out");
+  const inside = document.querySelector("#traite-zoom-in");
+  if (out) out.disabled = level <= TRAITE_ZOOM_STEPS[0];
+  if (inside) inside.disabled = level >= TRAITE_ZOOM_STEPS.at(-1);
+}
+
+function setTraiteZoom(level) {
+  if (!TRAITE_ZOOM_STEPS.includes(level) || level === readTraiteZoom()) return;
+  const anchor = captureTraiteReadingAnchor();
+  traiteZoomLevel = level;
+  try { localStorage.setItem(TRAITE_ZOOM_KEY, String(level)); } catch { /* stockage indisponible */ }
+  showTraiteZoom();
+  restoreTraiteReadingAnchor(anchor);
+  const after = captureTraiteReadingAnchor();
+  if (after) traiteReadingAnchor = { ...after, width: traiteViewport().clientWidth };
+}
+
+function stepTraiteZoom(direction) {
+  const level = readTraiteZoom();
+  const index = TRAITE_ZOOM_STEPS.indexOf(level);
+  setTraiteZoom(TRAITE_ZOOM_STEPS[Math.min(TRAITE_ZOOM_STEPS.length - 1, Math.max(0, index + direction))]);
+}
+
+(function setUpTraiteZoom() {
+  const viewport = traiteViewport();
+  if (!viewport) return;
+  showTraiteZoom();
+  document.querySelector("#traite-zoom-out")?.addEventListener("click", () => stepTraiteZoom(-1));
+  document.querySelector("#traite-zoom-in")?.addEventListener("click", () => stepTraiteZoom(1));
+  document.querySelector("#traite-zoom-value")?.addEventListener("click", () => setTraiteZoom(100));
+  viewport.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey || !event.deltaY) return;
+    event.preventDefault(); // le Traité seul, pas toute la page
+    stepTraiteZoom(event.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
+  // Position de lecture tenue à jour pendant la lecture, puis remise après tout changement de taille (zoom du
+  // navigateur, fenêtre agrandie, table des matières repliée).
+  let pending = 0;
+  viewport.addEventListener("scroll", () => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      // Pendant un changement de taille, le navigateur déplace lui-même le texte : ce n'est pas une lecture.
+      if (traiteReadingAnchor && traiteReadingAnchor.width !== viewport.clientWidth) return;
+      const anchor = captureTraiteReadingAnchor();
+      if (anchor) traiteReadingAnchor = { ...anchor, width: viewport.clientWidth };
+    });
+  }, { passive: true });
+  const settle = () => {
+    const width = viewport.clientWidth;
+    if (!width || viewport.closest("[hidden]") || !traiteReadingAnchor || traiteReadingAnchor.width === width) return;
+    restoreTraiteReadingAnchor(traiteReadingAnchor);
+    traiteReadingAnchor = { ...traiteReadingAnchor, width };
+  };
+  new ResizeObserver(settle).observe(viewport);
+  window.addEventListener("resize", () => requestAnimationFrame(settle));
+})();

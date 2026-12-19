@@ -10,7 +10,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=ff2e25d2" />
+    <link rel="stylesheet" href="./styles.css?v=02e3a954" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -1243,7 +1243,7 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
       </section>
       <!-- Lot v164 (Simon, 16 décembre 2026) : onglet Traité. Le texte vient du Word de Simon (scripts/traite/convertir-traite.py),
            chargé à la première ouverture de l'onglet; table des matières à gauche, comme le Sommaire. -->
-      <section id="traite-panel" class="network-summary-shell traite-shell" role="tabpanel" aria-labelledby="traite-tab" data-src="../traite/contenu.html?v=ed563d37" hidden>
+      <section id="traite-panel" class="network-summary-shell traite-shell" role="tabpanel" aria-labelledby="traite-tab" data-src="../traite/contenu.html?v=e77341ed" hidden>
         <button type="button" class="summary-toc-handle" data-toc-tab="traite" aria-controls="traite-toc" aria-expanded="true" aria-label="Replier la table des matières" title="Replier la table des matières"><span class="panel-handle-icon" aria-hidden="true"><svg viewBox="0 0 18 18" focusable="false"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path class="panel-handle-pane" d="M4.5 5.5h2v7h-2z"/><path d="M8 3.5v11"/></svg></span></button>
         <aside class="summary-toc" id="traite-toc" aria-labelledby="traite-toc-title">
           <strong id="traite-toc-title">Table des matières</strong>
@@ -1251,6 +1251,11 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
         </aside>
         <div class="summary-document-viewport">
           <article class="summary-document traite-document" id="traite-document" aria-busy="true"></article>
+        </div>
+        <div class="document-zoom" id="traite-zoom" role="group" aria-label="Zoom du Traité">
+          <button type="button" id="traite-zoom-out" aria-label="Réduire le Traité" title="Réduire (Ctrl + molette)">−</button>
+          <button type="button" id="traite-zoom-value" aria-label="Zoom du Traité : revenir à 100 %" title="Revenir à 100 %">100 %</button>
+          <button type="button" id="traite-zoom-in" aria-label="Agrandir le Traité" title="Agrandir (Ctrl + molette)">+</button>
         </div>
       </section>
       <div id="toc-context-menu" class="toc-context-menu" role="menu" aria-label="Table des matières" hidden>
@@ -1430,6 +1435,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=234820d0" defer></script>
-    <script src="./app.js?v=33f7175d" defer></script>
+    <script src="./app.js?v=0d85c7fb" defer></script>
   </body>
 </html>
