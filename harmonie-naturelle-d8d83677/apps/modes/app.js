@@ -4940,6 +4940,46 @@ function createColorizedRatio(value) {
   return wrapper;
 }
 
+// Lot v169 (Simon, 18 décembre 2026 : « le symbole limite 13 n'est pas suffisamment collé sur le dièse ») : entre deux
+// signes d'une même altération, le même écart d'encre partout. Chaque signe de la police HEJI2Text a sa propre marge
+// (le 13 et le bémol de la limite 11 en ont beaucoup à droite, le dièse à gauche) : à espacement égal, 13/12 et 12/11
+// paraissaient décollés (0,16 em entre les signes) et 11/10 serré (0,05 em). L'écart vient maintenant de l'encre.
+const HEJI_SIGN_INK_GAP_EM = 0.06; // Simon, 18 décembre 2026, 18 h 31 : plus serré; 0,035 em faisait toucher le 13 et le dièse (39/32)
+const hejiSignInkCache = new Map();
+let hejiSignMeasureContext = null;
+
+function hejiSignInk(sign) {
+  if (hejiSignInkCache.has(sign)) return hejiSignInkCache.get(sign);
+  if (!document.fonts?.check?.('100px "HEJI2Text"')) return null; // police pas encore prête : espacement du lot v153
+  hejiSignMeasureContext ??= document.createElement("canvas").getContext?.("2d") ?? null;
+  if (!hejiSignMeasureContext || typeof hejiSignMeasureContext.measureText !== "function") return null;
+  hejiSignMeasureContext.font = '100px "HEJI2Text"';
+  const metrics = hejiSignMeasureContext.measureText(sign);
+  const ink = { advance: metrics.width / 100, left: (metrics.actualBoundingBoxLeft ?? 0) / 100,
+    right: (metrics.actualBoundingBoxRight ?? metrics.width) / 100 };
+  hejiSignInkCache.set(sign, ink);
+  return ink;
+}
+
+/** Un signe par case, rapproché ou écarté de son voisin pour un écart d'encre de HEJI_SIGN_INK_GAP_EM. */
+function spaceStackedHejiSigns(element, accidental) {
+  const signs = [...accidental];
+  const inks = signs.map(hejiSignInk);
+  if (inks.some((ink) => !ink)) return;
+  element.classList.add("is-ink-spaced");
+  element.replaceChildren(...signs.map((sign, index) => {
+    const span = document.createElement("span");
+    span.className = "heji-sign";
+    span.textContent = sign;
+    if (index > 0) {
+      const previous = inks[index - 1];
+      const natural = previous.advance - previous.right - inks[index].left;
+      span.style.marginLeft = `${(HEJI_SIGN_INK_GAP_EM - natural).toFixed(3)}em`;
+    }
+    return span;
+  }));
+}
+
 function createHejiPitch(ratio, includeCents, options = undefined) {
   const notation = ratioToHeji(ratio, options);
   if (!notation) {
@@ -4961,7 +5001,10 @@ function createHejiPitch(ratio, includeCents, options = undefined) {
   accidental.className = "heji-accidental";
   accidental.setAttribute("aria-hidden", "true");
   accidental.textContent = notation.accidental;
-  if ([...notation.accidental].length > 1) accidental.classList.add("is-stacked"); // lot v153
+  if ([...notation.accidental].length > 1) {
+    accidental.classList.add("is-stacked"); // lot v153
+    spaceStackedHejiSigns(accidental, notation.accidental); // lot v169
+  }
   const note = document.createElement("span");
   note.className = "heji-note";
   note.setAttribute("aria-hidden", "true");
@@ -6348,13 +6391,40 @@ function renderSelectedModeTableBody(mode, options = {}) {
   elements.tableContent.append(model);
 }
 
+// Lot v169 : en-tête du tableau « Tous » (une colonne par note) : le degré écrit, rangé sous le nom générique de sa
+// colonne, comme dans les tableaux du Sommaire (♯1 sous ♭2, ♯2 sous ♭3, ♭8 sous 7; ♯4 et ♭5 ensemble).
+const CONCORDANT_GROUP_OF_SPELLED = new Map([["♯1", "♭2"], ["♯2", "♭3"], ["♯4", "♯4/♭5"], ["♭5", "♯4/♭5"], ["♭8", "7"]]);
+const CONCORDANT_GROUP_ORDER = ["1", "♭2", "2", "♭3", "3", "♭4", "4", "♯4/♭5", "5", "♯5", "♭6", "6", "♭7", "7", "8"];
+
+function spelledConcordantDegreeLabel(ratio) {
+  const reduced = octaveReducedRatio(ratio);
+  if (ratio === "2/1") return "8";
+  if (reduced === "1/1") return "1";
+  const spelled = hejiSpelledDegreeLabel(ratio, ratioCents(ratio) >= 600 ? 7 : 1)
+    ?? DEGREE_SPELLING_OVERRIDES.get(ratio) ?? concordantDegreeLabel(ratio);
+  return CONCORDANT_GROUP_OF_SPELLED.get(spelled) ?? spelled;
+}
+
+function concordantGroupOrder(label) {
+  const index = CONCORDANT_GROUP_ORDER.indexOf(label);
+  return index < 0 ? CONCORDANT_GROUP_ORDER.length : index;
+}
+
 function renderConcordantTable(family, explicitRatios = null) {
   const model = document.createElement("div");
   model.className = "concordant-linear";
-  const ratios = (explicitRatios ?? ["1/1", ...family.concordant])
-    .slice()
-    .sort((first, second) => ratioCents(first) - ratioCents(second));
-  const rawDegreeLabels = ratios.map(concordantDegreeLabel);
+  // Lot v169 (Simon, 18 décembre 2026) : les degrés suivent l'écriture de la note, comme le Tableau d'un mode (12/11 :
+  // ♭2; 88/81 : 2). On garde ♭2 et 2 séparés même quand un ♭2 est plus aigu qu'un 2 (12/11 à 151 c, 88/81 à 143 c) :
+  // l'ordre monte à l'intérieur de chaque degré.
+  const unsorted = (explicitRatios ?? ["1/1", ...family.concordant]).slice();
+  const spelled = new Map(unsorted.map((ratio) => [ratio, spelledConcordantDegreeLabel(ratio)]));
+  const labelsPresent = new Set(spelled.values());
+  // ♯5 et ♭6 réunis sous un même en-tête quand les deux sont là : un seul groupe, en ordre montant.
+  const groupKey = (ratio) => (labelsPresent.has("♯5") && labelsPresent.has("♭6") && spelled.get(ratio) === "♯5"
+    ? "♭6" : spelled.get(ratio));
+  const ratios = unsorted.sort((first, second) => concordantGroupOrder(groupKey(first))
+    - concordantGroupOrder(groupKey(second)) || ratioCents(first) - ratioCents(second));
+  const rawDegreeLabels = ratios.map((ratio) => spelled.get(ratio));
   const mergeSharpFiveAndFlatSix = rawDegreeLabels.includes("♯5") && rawDegreeLabels.includes("♭6");
   const degreeLabels = rawDegreeLabels.map((label) => (
     mergeSharpFiveAndFlatSix && (label === "♯5" || label === "♭6")
@@ -6395,7 +6465,8 @@ function renderConcordantTable(family, explicitRatios = null) {
   ratios.forEach((ratio) => {
     const ratioCell = document.createElement("div");
     ratioCell.className = "concordant-cell concordant-ratio-cell";
-    ratioCell.append(createColorizedRatio(ratio));
+    // Lot v169 : écarlate des notes discordantes avec la tonique (88/81, 128/117…), comme le Tableau d'un mode.
+    ratioCell.append(createTableRatioContent(ratio));
     ratioRow.append(ratioCell);
 
     const absolute = absoluteRatio(ratio);
@@ -20981,7 +21052,6 @@ optionsPersistenceReady = true;
 document.body.dataset.pageTab = INITIAL_PAGE_TAB;
 render();
 selectPageTab(INITIAL_PAGE_TAB);
-applyWindowsFromAddress(); // lot v168 : fenêtres ouvertes
 // Au chargement, une sauvegarde personnelle absente reste silencieuse : le message
 // n'apparaît que si l'on tente réellement de sauvegarder une touche.
 void loadPersonalTfeNetworks().catch((error) => {
@@ -23664,15 +23734,22 @@ function renderScore() {
   const notes = placed.map((note) => ({ ...note, position: note.diatonic - SCORE_CLEFS[clefsInUse[note.staffIndex]].bottom }));
   const yOf = (note) => staffBottom(note.staffIndex) - note.position * SCORE_GAP / 2;
   // Rondes : à la seconde (positions voisines sur la même portée), la note du dessus passe à droite.
+  // Lot v169 (Simon, 18 décembre 2026 : notes d'un amas serré qui se chevauchaient, « pas acceptable en notation ») :
+  // chaque ronde prend la première colonne, de gauche à droite, où aucune ronde n'est à l'unisson ou à la seconde
+  // (même position ou position voisine). Un accord ordinaire reste dans une colonne, une seconde dans deux comme
+  // avant; un amas (ex. 22/21, 28/27, 21/20 : un E et deux F) prend une troisième colonne au lieu de se superposer.
   const heads = [];
   [0, 1].forEach((staffIndex) => {
-    let previous = null;
-    notes.filter((note) => note.staffIndex === staffIndex).sort((a, b) => a.position - b.position).forEach((note) => {
-      note.shifted = Boolean(previous && note.position - previous.position <= 1 && !previous.shifted);
-      note.x = headX + (note.shifted ? SCORE_HEAD_WIDTH : 0);
-      heads.push(note);
-      previous = note;
-    });
+    notes.filter((note) => note.staffIndex === staffIndex)
+      .sort((a, b) => a.position - b.position || ratioCents(a.value) - ratioCents(b.value)).forEach((note) => {
+        let column = 0;
+        while (heads.some((other) => other.staffIndex === staffIndex && other.headColumn === column
+          && Math.abs(other.position - note.position) <= 1)) column += 1;
+        note.headColumn = column;
+        note.shifted = column > 0;
+        note.x = headX + column * SCORE_HEAD_WIDTH;
+        heads.push(note);
+      });
   });
   // Altérations : du haut vers le bas, chacune dans la première colonne (vers la gauche) où elle ne chevauche rien.
   const offset = scoreAccidentalOffset();
@@ -23697,9 +23774,9 @@ function renderScore() {
   // Cents : collés à droite des rondes, à la hauteur de leur note. Lot v92 (Simon, 10 novembre 2026, 0 h 01) : une
   // pastille qui en toucherait une autre se range juste après celle-là seulement (et non après la plus large de toute
   // une colonne, qui pouvait venir de l'autre portée et la repousser loin, hors de la portée).
-  const anyShifted = heads.some((note) => note.shifted);
+  const headColumns = Math.max(1, ...heads.map((note) => note.headColumn + 1));
   // Lot v87 (Simon, 9 novembre 2026, 12 h 56) : première colonne de cents un peu plus loin de la ronde.
-  const headsRight = headX + SCORE_HEAD_WIDTH * (anyShifted ? 2 : 1);
+  const headsRight = headX + SCORE_HEAD_WIDTH * headColumns;
   const centsStart = headsRight + 7;
   const placedCents = [];
   if (scoreState.cents) {
@@ -28946,6 +29023,40 @@ function parkSummaryContent() {
   parkDocumentPanel("summary", elements.summaryDocument, elements.summaryTocLinks);
 }
 
+/** Lot v169 (Simon, 17 et 18 décembre 2026) : dans un tableau à largeurs fixes du Word, une case qui n'a pas le droit
+ *  de passer à la ligne (ex. « Phrygien 3 enh. », « 256/243 ») débordait sur sa voisine. Sa colonne s'élargit juste
+ *  assez, et le tableau avec elle; une colonne n'est jamais plus étroite que dans le Word. */
+function widenTraiteOverflowingColumns(article) {
+  if (!article.isConnected || article.closest("[hidden]")) return;
+  article.querySelectorAll("table.tw.fx").forEach((table) => {
+    const cols = [...table.querySelectorAll(":scope > colgroup > col")];
+    if (!cols.length) return;
+    const extra = new Array(cols.length).fill(0);
+    const taken = [];
+    [...table.rows].forEach((row, rowIndex) => {
+      taken[rowIndex] ??= [];
+      let column = 0;
+      [...row.cells].forEach((cell) => {
+        while (taken[rowIndex][column]) column += 1;
+        for (let r = 0; r < cell.rowSpan; r += 1) {
+          taken[rowIndex + r] ??= [];
+          for (let c = 0; c < cell.colSpan; c += 1) taken[rowIndex + r][column + c] = true;
+        }
+        const overflow = cell.scrollWidth - cell.clientWidth;
+        if (cell.colSpan === 1 && overflow > 1 && column < cols.length) extra[column] = Math.max(extra[column], overflow + 1);
+        column += cell.colSpan;
+      });
+    });
+    const added = extra.reduce((sum, value) => sum + value, 0);
+    if (!added) return;
+    cols.forEach((col, index) => {
+      if (!extra[index]) return;
+      col.style.width = `${col.getBoundingClientRect().width + extra[index]}px`;
+    });
+    table.style.width = `${table.getBoundingClientRect().width + added}px`;
+  });
+}
+
 async function renderTraiteTab() {
   if (traiteTabState === "prêt") { restoreDocumentPanel("traite"); return; }
   if (traiteTabState === "chargement") return;
@@ -28964,6 +29075,8 @@ async function renderTraiteTab() {
     });
     traiteTabState = "prêt";
     article.dataset.ready = "true";
+    widenTraiteOverflowingColumns(article);
+    document.fonts?.ready?.then?.(() => widenTraiteOverflowingColumns(article));
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const target = hash.startsWith("traite-") ? article.querySelector(`#${CSS.escape(hash)}`) : null;
     if (target) scrollSummaryHeadingIntoView(article.closest(".summary-document-viewport"), target);
@@ -31666,7 +31779,10 @@ function applyWindowsFromAddress() {
   const wanted = new Set(value.split(",").map((slug) => slug.trim()).filter(Boolean));
   addressWindowSlugs().forEach(([slug, selector]) => {
     const box = document.querySelector(selector);
-    if (!box || box.checked === wanted.has(slug)) return;
+    if (!box) return;
+    // Lot v169 : toujours appliquer, même si la case semble déjà juste. Au démarrage, une case peut ne pas encore
+    // refléter la fenêtre (ex. la Portée, gardée ouverte dans le navigateur : sa case reste décochée jusqu'au premier
+    // affichage); « fenetres=tableau » la laissait alors ouverte.
     box.checked = wanted.has(slug);
     box.dispatchEvent(new Event("change", { bubbles: true }));
   });
@@ -31751,7 +31867,10 @@ function scheduleAddressWrite() {
   });
   // La touche du Frettier change sans repasser par l'affichage de Modes : le Frettier l'annonce par message.
   window.addEventListener("message", () => scheduleAddressWrite());
-  // Le démarrage (partie 20) a déjà lu l'adresse et ouvert les fenêtres demandées : l'adresse peut maintenant suivre.
+  // Lot v169 : les fenêtres de l'adresse s'appliquent ici, après toutes les parties (la Portée, partie 27, relit ses
+  // réglages après le démarrage de la partie 20 et rouvrait la fenêtre fermée par l'adresse).
+  applyWindowsFromAddress();
+  // Le démarrage (partie 20) a déjà lu l'adresse : l'adresse peut maintenant suivre.
   addressWritingReady = true;
   scheduleAddressWrite();
 }

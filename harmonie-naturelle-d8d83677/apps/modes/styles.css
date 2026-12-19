@@ -27,6 +27,18 @@
   font-display: swap;
 }
 
+/* Lot v169 (Simon, 18 décembre 2026) : Inter Light est 14,5 % plus large que la police du Word (moyenne pondérée sur
+   le texte du Traité, largeurs mesurées sur l'ordinateur de Simon). Ramenée à la largeur du Word, elle passe à la
+   ligne aux mêmes endroits dans les cases des tableaux; sa hauteur d'x devient celle de la police du Word. */
+@font-face {
+  font-family: "Inter Light Traité";
+  src: url("../../assets/Inter-Light.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  size-adjust: 87.4%;
+}
+
 @font-face {
   font-family: "Roboto Slab";
   src: url("../../assets/RobotoSlab-Regular.ttf") format("truetype");
@@ -403,7 +415,7 @@ body[data-page-tab="traite"] .tonic-instruction {
 
 .traite-document .traite-contenu {
   color: #000;
-  font-family: "Inter Light", "Inter", Arial, Helvetica, sans-serif;
+  font-family: "Inter Light Traité", "Inter Light", "Inter", Arial, Helvetica, sans-serif;
   font-size: 12pt;
   font-weight: 300;
   line-height: 1.21;
@@ -6712,6 +6724,12 @@ button.network-node {
   /* Lot v163 (Simon, 16 décembre 2026) : l'espacement s'ajoutait aussi après le dernier signe et l'éloignait de la
      lettre; on le retire à droite, pour garder le même écart qu'une altération à un seul signe (-0.02em). */
   margin-right: -0.08em;
+}
+
+/* Lot v169 : signes espacés d'après leur encre (un signe par case, marge calculée); plus d'espacement uniforme. */
+.heji-accidental.is-stacked.is-ink-spaced {
+  letter-spacing: 0;
+  margin-right: 0; /* même écart avec la lettre qu'une altération à un seul signe (test du lot v91) */
 }
 
 .heji-note {
