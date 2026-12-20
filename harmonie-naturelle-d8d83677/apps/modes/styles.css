@@ -1034,6 +1034,10 @@ body[data-page-tab="frettier"] .frettier-save-status:not(:empty) {
   opacity: .55;
 }
 
+/* Lot v172 : nombre de pages sous « Word (.docx) », avant de télécharger. */
+.summary-download-pages { font-size: var(--fs-1, 12px); color: var(--ink); }
+.summary-download-pages:empty { display: none; }
+
 .summary-download-option span {
   font-size: var(--fs-2);
   font-weight: 600;

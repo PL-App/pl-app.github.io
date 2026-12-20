@@ -11811,7 +11811,7 @@ async function downloadNetworkSummaryWord() {
   setSummaryDownloadBusy(true);
   setSummaryDownloadStatus("Préparation du document Word…");
   try {
-    const { createSummaryDocx } = await import("./vendor/document-exports.mjs?v=a91b258f");
+    const { createSummaryDocx } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
     const blob = await createSummaryDocx(summarySnapshot, {
       title,
       onProgress: ({ completed, total, label }) => {
@@ -11831,6 +11831,23 @@ async function downloadNetworkSummaryWord() {
     );
   } finally {
     setSummaryDownloadBusy(false);
+  }
+}
+
+// Lot v172 (idée de Simon, 20 décembre 2026) : nombre de pages du Word estimé à l'ouverture du menu Télécharger, avant de
+// le fabriquer, pour revoir le contenu choisi au besoin. Mêmes hauteurs et même pagination que la fabrication.
+async function showSummaryWordPageEstimate() {
+  const target = document.querySelector("#summary-download-pages");
+  if (!target) return;
+  target.textContent = "";
+  try {
+    restoreDocumentPanel("summary");
+    if (!elements.summaryDocument.childElementCount) renderNetworkSummaryDocument({ force: true });
+    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
+    const pages = estimateSummaryWordPages(elements.summaryDocument);
+    if (pages > 0) target.textContent = `environ ${pages.toLocaleString("fr-CA")} page${pages > 1 ? "s" : ""}`;
+  } catch (error) {
+    console.error("Estimation du nombre de pages impossible", error);
   }
 }
 
@@ -19837,6 +19854,7 @@ document.querySelector("#traite-download-word")?.addEventListener("click", () =>
 });
 elements.summaryDownloadButton.addEventListener("click", () => {
   if (!summaryWordExportInProgress) toggleMenu(elements.summaryDownloadButton, elements.summaryDownloadPopover);
+  if (!elements.summaryDownloadPopover.hidden) showSummaryWordPageEstimate(); // lot v172
 });
 
 elements.summaryDownloadWord.addEventListener("click", downloadNetworkSummaryWord);
@@ -29167,6 +29185,10 @@ function setTraiteWordLink(article, panel) {
   link.download = word.split("/").pop();
   link.title = link.download;
   link.removeAttribute("aria-disabled");
+  // Lot v172 : nombre de pages du Word (mis en pages à la conversion, à quelques pages près de Word).
+  const pages = Number(article.querySelector(".traite-contenu")?.dataset.pages);
+  const pagesLabel = document.querySelector("#traite-download-pages");
+  if (pagesLabel) pagesLabel.textContent = pages > 0 ? `environ ${pages.toLocaleString("fr-CA")} pages` : "";
 }
 // Commande de vitesse commune (lot v107, Simon, 12 novembre 2026, 18 h 04 : « garder la souris appuyée ne fait rien »,
 // « ce contrôle est laid et pas si convivial », « des +10 −10 pour y aller par sauts »).
