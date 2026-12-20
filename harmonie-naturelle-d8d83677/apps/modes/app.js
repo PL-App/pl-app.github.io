@@ -11715,7 +11715,7 @@ function setSummaryDownloadStatus(message = "", state = "") {
 
 function setSummaryDownloadBusy(busy) {
   summaryWordExportInProgress = busy;
-  elements.summaryDownloadWord.disabled = busy;
+  elements.summaryDownloadWord.disabled = busy || summaryWordTooLong;
   elements.summaryDownloadButton.disabled = busy;
 }
 
@@ -11811,6 +11811,14 @@ async function downloadNetworkSummaryWord() {
   setSummaryDownloadBusy(true);
   setSummaryDownloadStatus("Préparation du document Word…");
   try {
+    // Lot v173 : plafond vérifié aussi ici (le menu a pu rester ouvert pendant un changement de contenu).
+    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
+    const pages = estimateSummaryWordPages(elements.summaryDocument);
+    if (pages > SUMMARY_WORD_MAX_PAGES) {
+      summaryWordTooLong = true;
+      setSummaryDownloadStatus(`Plus de ${SUMMARY_WORD_MAX_PAGES} pages (environ ${pages.toLocaleString("fr-CA")}) : réduire le contenu (menu Contenu) avant de télécharger.`, "error");
+      return;
+    }
     const { createSummaryDocx } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
     const blob = await createSummaryDocx(summarySnapshot, {
       title,
@@ -11834,6 +11842,9 @@ async function downloadNetworkSummaryWord() {
   }
 }
 
+const SUMMARY_WORD_MAX_PAGES = 999;
+var summaryWordTooLong = false; // var : lu avant l'exécution de cette partie
+
 // Lot v172 (idée de Simon, 20 décembre 2026) : nombre de pages du Word estimé à l'ouverture du menu Télécharger, avant de
 // le fabriquer, pour revoir le contenu choisi au besoin. Mêmes hauteurs et même pagination que la fabrication.
 async function showSummaryWordPageEstimate() {
@@ -11846,6 +11857,11 @@ async function showSummaryWordPageEstimate() {
     const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
     const pages = estimateSummaryWordPages(elements.summaryDocument);
     if (pages > 0) target.textContent = `environ ${pages.toLocaleString("fr-CA")} page${pages > 1 ? "s" : ""}`;
+    // Lot v173 (décision de Simon, 20 décembre 2026) : au-delà de 999 pages, on n'essaie pas de fabriquer le Word.
+    const tooLong = pages > SUMMARY_WORD_MAX_PAGES;
+    summaryWordTooLong = tooLong;
+    elements.summaryDownloadWord.disabled = tooLong || summaryWordExportInProgress;
+    setSummaryDownloadStatus(tooLong ? `Plus de ${SUMMARY_WORD_MAX_PAGES} pages : réduire le contenu (menu Contenu) avant de télécharger.` : "");
   } catch (error) {
     console.error("Estimation du nombre de pages impossible", error);
   }
@@ -16061,7 +16077,12 @@ function positionModesSidebarToggle() {
   }
   const host = layout.getBoundingClientRect();
   const reset = elements.primarySelection.querySelector("#page-refresh")?.getBoundingClientRect();
-  toggle.style.left = reset ? `${reset.left - host.left - 28}px` : "8px";
+  // Lot v173 : la poignée au-dessus de la flèche « précédent », comme l'actualisation au-dessus de « suivant ».
+  const back = elements.primarySelection.querySelector("#history-back")?.getBoundingClientRect?.();
+  const toggleWidth = toggle.getBoundingClientRect?.().width || 25;
+  toggle.style.left = back && back.width
+    ? `${back.left + back.width / 2 - toggleWidth / 2 - host.left}px`
+    : reset ? `${reset.left - host.left - 28}px` : "8px";
   toggle.style.top = reset ? `${reset.top - host.top}px` : "8px";
 }
 
@@ -32096,4 +32117,17 @@ function stepTraiteZoom(direction) {
   };
   new ResizeObserver(settle).observe(viewport);
   window.addEventListener("resize", () => requestAnimationFrame(settle));
+})();
+// ---------- Hauteur réelle de la barre du haut (lot v173) ----------
+// La barre du haut passe sur deux ou trois lignes quand la fenêtre est étroite. Sa hauteur réelle est gardée dans la
+// variable CSS --app-bar-height, pour que le tableau de l'Analyse aille jusqu'au bas de la fenêtre, ni plus ni moins.
+(function followAppBarHeight() {
+  const bar = document.querySelector(".app-bar");
+  if (!bar || typeof ResizeObserver !== "function") return;
+  const apply = () => {
+    const height = Math.round(bar.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--app-bar-height", `${height}px`);
+  };
+  new ResizeObserver(apply).observe(bar);
+  apply();
 })();

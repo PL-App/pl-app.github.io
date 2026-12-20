@@ -8994,8 +8994,10 @@ body[data-page-tab="frettier"] .audio-toolbar .sound-menu-button { max-width: 76
    Filtre sous la Liste (mêmes bandes que les autres sections). */
 body[data-page-tab="analysis"] .has-selection .analysis-column,
 body[data-page-tab="analysis"] .analysis-column { display: none !important; }
-.network-layout > .network-analysis-shell { grid-column: 2; grid-row: 1; width: 100%; height: calc(100dvh - 44px); }
-body[data-page-tab="analysis"] .network-layout > .network-analysis-shell { height: calc(100dvh - 44px); }
+.network-layout > .network-analysis-shell { grid-column: 2; grid-row: 1; width: 100%; height: calc(100dvh - var(--app-bar-height, 44px)); }
+/* Lot v173 : la hauteur suit la barre du haut réelle (une, deux ou trois lignes selon la largeur de la fenêtre, mesurée par
+   la partie 56); à 44 px fixes, le bas du tableau passait sous le bord de la fenêtre dès que la barre faisait deux lignes. */
+body[data-page-tab="analysis"] .network-layout > .network-analysis-shell { height: calc(100dvh - var(--app-bar-height, 44px)); }
 body:not([data-page-tab="analysis"]) .analysis-filter-section-head,
 body:not([data-page-tab="analysis"]) .analysis-filter-panel { display: none !important; }
 body[data-page-tab="analysis"] .modulation-section-head,
@@ -9028,4 +9030,28 @@ body[data-page-tab="analysis"] #modulation-control { display: none !important; }
 /* Panneau replié dans l'Analyse : le tableau commence sous la commande de réouverture, sans qu'elle le recouvre. */
 body[data-page-tab="analysis"].has-selection .network-layout.is-sidebar-collapsed,
 body[data-page-tab="analysis"] .has-selection .network-layout.is-sidebar-collapsed { padding-top: 38px; }
-body[data-page-tab="analysis"] .network-layout.is-sidebar-collapsed > .network-analysis-shell { height: calc(100dvh - 82px); }
+body[data-page-tab="analysis"] .network-layout.is-sidebar-collapsed > .network-analysis-shell { height: calc(100dvh - var(--app-bar-height, 44px) - 38px); }
+
+/* Lot v173 (Simon, 15 décembre 2026, photo du panneau; go le 20 décembre) : haut du panneau de gauche aligné.
+   Les deux groupes de flèches (tonique et élément) ont les mêmes cases, et occupent toute la colonne de droite, comme le
+   bloc H | M et Filtres en dessous : mêmes bords gauche et droit, même centre. Le bouton d'actualisation est au-dessus
+   de la flèche « suivant », la poignée du panneau au-dessus de la flèche « précédent » (partie 14). */
+.primary-selection .tonic-navigation,
+.primary-selection .selection-navigation {
+  justify-self: stretch;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 18px);
+  justify-items: center;
+  align-items: center;
+}
+.primary-selection .selection-navigation button {
+  display: grid;
+  width: 20px;
+  height: 18px;
+  place-items: center;
+  padding: 0;
+  border-radius: 4px;
+}
+.primary-selection .selection-navigation button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--line); }
+.primary-history-controls .history-navigation { justify-self: end; }
