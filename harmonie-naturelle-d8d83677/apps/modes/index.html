@@ -10,7 +10,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=02e3a954" />
+    <link rel="stylesheet" href="./styles.css?v=1f81ca12" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -133,6 +133,24 @@
                   <span>Word (.docx)</span>
                 </button>
                 <p class="summary-download-status" id="summary-download-status" role="status" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="traite-view-controls summary-toolbar-controls" aria-label="Téléchargement du Traité">
+            <div class="options-control summary-download-control">
+              <button
+                type="button"
+                class="options-button"
+                id="traite-download-button"
+                aria-expanded="false"
+                aria-controls="traite-download-popover"
+              >Télécharger</button>
+              <div class="options-popover summary-download-popover" id="traite-download-popover" role="dialog" aria-labelledby="traite-download-title" hidden>
+                <strong class="options-title" id="traite-download-title">Télécharger le Traité</strong>
+                <a class="summary-download-option" id="traite-download-word" aria-disabled="true">
+                  <span>Word (.docx)</span>
+                </a>
               </div>
             </div>
           </div>
@@ -1243,7 +1261,7 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
       </section>
       <!-- Lot v164 (Simon, 16 décembre 2026) : onglet Traité. Le texte vient du Word de Simon (scripts/traite/convertir-traite.py),
            chargé à la première ouverture de l'onglet; table des matières à gauche, comme le Sommaire. -->
-      <section id="traite-panel" class="network-summary-shell traite-shell" role="tabpanel" aria-labelledby="traite-tab" data-src="../traite/contenu.html?v=e77341ed" hidden>
+      <section id="traite-panel" class="network-summary-shell traite-shell" role="tabpanel" aria-labelledby="traite-tab" data-src="../traite/contenu.html?v=dfdbe27e" hidden>
         <button type="button" class="summary-toc-handle" data-toc-tab="traite" aria-controls="traite-toc" aria-expanded="true" aria-label="Replier la table des matières" title="Replier la table des matières"><span class="panel-handle-icon" aria-hidden="true"><svg viewBox="0 0 18 18" focusable="false"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path class="panel-handle-pane" d="M4.5 5.5h2v7h-2z"/><path d="M8 3.5v11"/></svg></span></button>
         <aside class="summary-toc" id="traite-toc" aria-labelledby="traite-toc-title">
           <strong id="traite-toc-title">Table des matières</strong>
@@ -1435,6 +1453,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=ebf34647" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=234820d0" defer></script>
-    <script src="./app.js?v=0d85c7fb" defer></script>
+    <script src="./app.js?v=e7f44b65" defer></script>
   </body>
 </html>

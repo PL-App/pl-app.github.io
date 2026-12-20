@@ -49,6 +49,27 @@
   size-adjust: 87.4%;
 }
 
+/* Lot v171 (Simon, 16 décembre 2026; go le 20 décembre) : vrais italiques et vrais gras dans le Traité, au lieu d'Inter
+   Light penchée ou épaissie par le navigateur. Même réduction que le romain (largeur du Word). Gras : Inter Medium, comme
+   les sous-titres de la première édition (2021). Pas de gras italique dans le Traité. */
+@font-face {
+  font-family: "Inter Light Traité";
+  src: url("../../assets/Inter-LightItalic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  size-adjust: 87.4%;
+}
+
+@font-face {
+  font-family: "Inter Light Traité";
+  src: url("../../assets/Inter-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 87.4%;
+}
+
 @font-face {
   font-family: "Roboto Slab";
   src: url("../../assets/RobotoSlab-Regular.ttf") format("truetype");
@@ -344,6 +365,12 @@ body[data-page-tab="summary"] .summary-view-controls {
   display: flex;
 }
 
+/* Lot v171 : « Télécharger » du Traité, au même endroit et du même dessin que celui du Sommaire. */
+.traite-view-controls { display: none; }
+body[data-page-tab="traite"] .traite-view-controls { display: flex; }
+a.summary-download-option { text-decoration: none; box-sizing: border-box; }
+a.summary-download-option[aria-disabled="true"] { cursor: wait; opacity: .55; pointer-events: none; }
+
 .summary-options-control {
   display: none;
 }
@@ -411,7 +438,9 @@ body[data-page-tab="traite"] .traite-shell {
   flex: 1 1 auto;
 }
 
-body[data-page-tab="traite"] .app-actions,
+/* Lot v171 : dans l'onglet Traité, la barre du haut ne montre que « Télécharger », à la place de celui du Sommaire. */
+body[data-page-tab="traite"] .app-actions > :not(.tab-toolbar-group),
+body[data-page-tab="traite"] .tab-toolbar-group > :not(.traite-view-controls),
 body[data-page-tab="traite"] .modes-view-controls,
 body[data-page-tab="traite"] .frettier-view-controls,
 body[data-page-tab="traite"] .tonic-instruction {

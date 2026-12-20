@@ -2024,6 +2024,8 @@ const elements = {
   summaryDocument: document.querySelector("#summary-document"),
   summaryDownloadButton: document.querySelector("#summary-download-button"),
   summaryDownloadPopover: document.querySelector("#summary-download-popover"),
+  traiteDownloadButton: document.querySelector("#traite-download-button"), // lot v171
+  traiteDownloadPopover: document.querySelector("#traite-download-popover"),
   summaryDownloadStatus: document.querySelector("#summary-download-status"),
   summaryDownloadWord: document.querySelector("#summary-download-word"),
   summaryOptionsButton: document.querySelector("#summary-options-button"),
@@ -10707,13 +10709,13 @@ const SUMMARY_CHORD_DEGREE_COLUMNS = [
 
 // Lot v167 (Traité, Tableau synthèse des tétracordes) : dans un Phrygien 3 enh., le ♯1 (15/14, 22/21, 33/32) prend la
 // place de la seconde et le ♭4 (14/11) celle de la tierce; sans ces graphies, la note disparaissait du tableau.
+// Lot v171 (Simon, 17 décembre 2026; Traité 261219) : pas de colonnes 1 (1/1) ni 4 (4/3), les mêmes sur toutes les
+// lignes; seules les deux notes intérieures de chaque tétracorde.
 const SUMMARY_TETRACHORD_DEGREE_COLUMNS = [
-  { key: "1", family: "1", spellings: ["1"], fallback: "1" },
   { key: "flat-2", family: "2", spellings: ["♭2", "♯1"], fallback: "♭2" },
   { key: "2", family: "2", spellings: ["2"], fallback: "2" },
   { key: "flat-3", family: "3", spellings: ["♭3"], fallback: "♭3" },
   { key: "3", family: "3", spellings: ["3", "♭4"], fallback: "3" },
-  { key: "4", family: "4", spellings: ["4"], fallback: "4" },
 ];
 
 function summaryDegreeColumnForSlot(slot, columns) {
@@ -15000,6 +15002,7 @@ function allMenus() {
     [elements.optionsButton, elements.optionsPopover],
     [elements.frettierOptionsButton, elements.frettierOptionsPopover],
     [elements.summaryDownloadButton, elements.summaryDownloadPopover],
+    [elements.traiteDownloadButton, elements.traiteDownloadPopover],
     [elements.summaryOptionsButton, elements.summaryOptionsPopover],
     // Lot v150 : menus Sur I et Sur V des modes à vocation mélodique.
     [elements.melodicLowerButton, elements.melodicLowerMenu],
@@ -19760,7 +19763,7 @@ elements.tonicNavigationButtons.forEach((button) => {
 });
 [elements.confirmModulation, elements.cancelModulation, elements.modulationColumnPrevious,
   elements.modulationColumnNext, elements.modulationExpandButton, elements.optionsButton,
-  elements.frettierOptionsButton, elements.summaryDownloadButton,
+  elements.frettierOptionsButton, elements.summaryDownloadButton, elements.traiteDownloadButton,
   elements.summaryOptionsButton].forEach((button) => {
   button.addEventListener("keydown", (event) => {
     // Keep native Space activation for focused controls instead of invoking the global audio stop.
@@ -19827,6 +19830,11 @@ elements.frettierOptionsButton.addEventListener("click", () => {
   toggleMenu(elements.frettierOptionsButton, elements.frettierOptionsPopover);
 });
 
+// Lot v171 : « Télécharger » du Traité (le lien du Word est posé au chargement de l'onglet, partie 40).
+elements.traiteDownloadButton.addEventListener("click", () => toggleMenu(elements.traiteDownloadButton, elements.traiteDownloadPopover));
+document.querySelector("#traite-download-word")?.addEventListener("click", () => {
+  requestAnimationFrame(() => closeMenu(elements.traiteDownloadButton, elements.traiteDownloadPopover));
+});
 elements.summaryDownloadButton.addEventListener("click", () => {
   if (!summaryWordExportInProgress) toggleMenu(elements.summaryDownloadButton, elements.summaryDownloadPopover);
 });
@@ -20881,6 +20889,9 @@ document.addEventListener("click", (event) => {
   }
   if (!elements.summaryDownloadButton.parentElement.contains(event.target)) {
     closeMenu(elements.summaryDownloadButton, elements.summaryDownloadPopover);
+  }
+  if (!elements.traiteDownloadButton.parentElement.contains(event.target)) {
+    closeMenu(elements.traiteDownloadButton, elements.traiteDownloadPopover);
   }
   // composedPath() garde le trajet du clic même si l'élément cliqué a été redessiné entre-temps
   // (cases et boutons du menu Contenu) : un clic dans le menu ne le ferme jamais.
@@ -29034,10 +29045,52 @@ function widenTraiteOverflowingColumns(article) {
   try { widenTraiteColumnsAtFullSize(article); } finally { article.style.zoom = zoom; }
 }
 
+function traiteCellWraps(cell) {
+  return [...cell.querySelectorAll(":scope > p")].some((p) => {
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    // Une nouvelle ligne commence sous la précédente (les notes HEJI, les ♭ ♯ et les exposants d'une même ligne se
+    // chevauchent en hauteur, sans avoir le même haut).
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5).sort((a, b) => a.top - b.top);
+    let lines = 0;
+    let bottom = -Infinity;
+    rects.forEach((r) => {
+      if (r.top >= bottom - 1) { lines += 1; bottom = r.bottom; } else bottom = Math.max(bottom, r.bottom);
+    });
+    return lines > 1;
+  });
+}
+
+/** Ce qui manque à la case pour que chacun de ses paragraphes tienne sur une ligne. */
+function traiteCellOneLineOverflow(cell) {
+  const style = getComputedStyle(cell);
+  const room = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  let needed = 0;
+  cell.querySelectorAll(":scope > p").forEach((p) => {
+    const previous = p.style.whiteSpace;
+    p.style.whiteSpace = "nowrap";
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0.5);
+    if (rects.length) needed = Math.max(needed, Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left)));
+    p.style.whiteSpace = previous;
+  });
+  return Math.ceil(needed - room);
+}
+
 function widenTraiteColumnsAtFullSize(article) {
   article.querySelectorAll("table.tw.fx").forEach((table) => {
     const cols = [...table.querySelectorAll(":scope > colgroup > col")];
     if (!cols.length) return;
+    // Lot v171 : chaque passage repart des largeurs du Word (le premier passage peut se faire avant le chargement des
+    // polices, avec une police de remplacement plus large).
+    if (table.dataset.w0 === undefined) {
+      table.dataset.w0 = table.style.width;
+      cols.forEach((col) => { col.dataset.w0 = col.style.width; });
+    } else {
+      table.style.width = table.dataset.w0;
+      cols.forEach((col) => { col.style.width = col.dataset.w0; });
+    }
     const extra = new Array(cols.length).fill(0);
     const taken = [];
     [...table.rows].forEach((row, rowIndex) => {
@@ -29049,7 +29102,12 @@ function widenTraiteColumnsAtFullSize(article) {
           taken[rowIndex + r] ??= [];
           for (let c = 0; c < cell.colSpan; c += 1) taken[rowIndex + r][column + c] = true;
         }
-        const overflow = cell.scrollWidth - cell.clientWidth;
+        let overflow = cell.scrollWidth - cell.clientWidth;
+        // Lot v171 : une case écrite sur une ligne dans Word (classe l1, posée par la conversion) qui passe à la ligne ici
+        // élargit sa colonne juste assez pour tenir sur une ligne.
+        if (cell.colSpan === 1 && cell.classList.contains("l1") && traiteCellWraps(cell)) {
+          overflow = Math.max(overflow, traiteCellOneLineOverflow(cell));
+        }
         if (cell.colSpan === 1 && overflow > 1 && column < cols.length) extra[column] = Math.max(extra[column], overflow + 1);
         column += cell.colSpan;
       });
@@ -29082,6 +29140,7 @@ async function renderTraiteTab() {
     });
     traiteTabState = "prêt";
     article.dataset.ready = "true";
+    setTraiteWordLink(article, panel);
     widenTraiteOverflowingColumns(article);
     document.fonts?.ready?.then?.(() => widenTraiteOverflowingColumns(article));
     const hash = decodeURIComponent(window.location.hash.slice(1));
@@ -29093,6 +29152,21 @@ async function renderTraiteTab() {
   } finally {
     article.removeAttribute("aria-busy");
   }
+}
+
+// Lot v171 (Simon, 16 décembre 2026; go le 20 décembre) : « Télécharger » donne le Word original de Simon, sous son nom
+// (ex. 261219_TRAITÉ.docx), publié avec l'onglet par la conversion; jamais une reconversion du site.
+function setTraiteWordLink(article, panel) {
+  const link = document.querySelector("#traite-download-word");
+  const word = article.querySelector(".traite-contenu")?.dataset.word;
+  if (!link || !word) return;
+  const contentUrl = new URL(panel.dataset.src, window.location.href);
+  const url = new URL(word.split("/").map(encodeURIComponent).join("/"), contentUrl);
+  url.search = contentUrl.search; // même version que le texte : jamais un ancien Word gardé par le navigateur
+  link.href = url.href;
+  link.download = word.split("/").pop();
+  link.title = link.download;
+  link.removeAttribute("aria-disabled");
 }
 // Commande de vitesse commune (lot v107, Simon, 12 novembre 2026, 18 h 04 : « garder la souris appuyée ne fait rien »,
 // « ce contrôle est laid et pas si convivial », « des +10 −10 pour y aller par sauts »).
