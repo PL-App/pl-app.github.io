@@ -9056,5 +9056,26 @@ body[data-page-tab="analysis"] .network-layout.is-sidebar-collapsed > .network-a
 .primary-selection .selection-navigation button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--line); }
 .primary-history-controls .history-navigation { justify-self: end; }
 
-/* Lot v175 : bouton Enregistrer du Graphique, écrit en noir (règle : noir par défaut). */
-.graph-panel-toolbar .graph-save-button { color: var(--ink); }
+/* Lot v176 (Simon, 21 décembre 2026) : « Enregistrer » est un menu comme Étiquettes et Affichage (même gris);
+   ses deux choix, PNG et SVG, enregistrent tout de suite. */
+.graph-save-menu .window-display-options { right: 0; left: auto; min-width: 110px; }
+.graph-save-menu .graph-save-choice {
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  padding: 3px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.graph-save-menu .graph-save-choice:hover,
+.graph-save-menu .graph-save-choice:focus-visible { background: var(--paper); outline: none; }
+.graph-save-menu .graph-save-choice:disabled { cursor: progress; }
+
+/* Lot v176 : « Toutes » (champ de la tonique) à la taille du nom du mode du champ du dessous. */
+.selection-summary .summary-all-tonics { font-size: var(--selection-menu-font-size, 1rem); }

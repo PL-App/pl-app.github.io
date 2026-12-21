@@ -11809,14 +11809,14 @@ async function downloadNetworkSummaryWord() {
   setSummaryDownloadStatus("Préparation du document Word…");
   try {
     // Lot v173 : plafond vérifié aussi ici (le menu a pu rester ouvert pendant un changement de contenu).
-    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=2d09f116");
+    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=3d745b49");
     const pages = estimateSummaryWordPages(elements.summaryDocument);
     if (pages > SUMMARY_WORD_MAX_PAGES) {
       summaryWordTooLong = true;
       setSummaryDownloadStatus(`Plus de ${SUMMARY_WORD_MAX_PAGES} pages (environ ${pages.toLocaleString("fr-CA")}) : réduire le contenu (menu Contenu) avant de télécharger.`, "error");
       return;
     }
-    const { createSummaryDocx } = await import("./vendor/document-exports.mjs?v=2d09f116");
+    const { createSummaryDocx } = await import("./vendor/document-exports.mjs?v=3d745b49");
     const blob = await createSummaryDocx(summarySnapshot, {
       title,
       figureSources: liveFigures,
@@ -11852,7 +11852,7 @@ async function showSummaryWordPageEstimate() {
   try {
     restoreDocumentPanel("summary");
     if (!elements.summaryDocument.childElementCount) renderNetworkSummaryDocument({ force: true });
-    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=2d09f116");
+    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=3d745b49");
     const pages = estimateSummaryWordPages(elements.summaryDocument);
     if (pages > 0) target.textContent = `environ ${pages.toLocaleString("fr-CA")} page${pages > 1 ? "s" : ""}`;
     // Lot v173 (décision de Simon, 20 décembre 2026) : au-delà de 999 pages, on n'essaie pas de fabriquer le Word.
@@ -12339,8 +12339,12 @@ function renderDiscordanceButton(button, discordanceDisplay = "red") {
 }
 
 function renderAnalysisControls() {
-  const ready = typeof networkAnalysisUiState.matrixStepsAvailable === "boolean";
-  elements.analysisToolbarSteps.disabled = !ready || !networkAnalysisUiState.matrixStepsAvailable;
+  // Lot v176 (Simon, 21 décembre 2026) : les boutons sont actifs dès que le tableau de l'Analyse est prêt, même si son
+  // état n'a pas encore été reçu (ou a été refusé : réseau gardé d'une version antérieure). Avant, ils restaient gris
+  // sur un tableau pourtant affiché.
+  const frameReady = document.querySelector("#network-analysis-frame")?.dataset?.ready === "true";
+  const ready = typeof networkAnalysisUiState.matrixStepsAvailable === "boolean" || frameReady;
+  elements.analysisToolbarSteps.disabled = !ready || networkAnalysisUiState.matrixStepsAvailable === false;
   elements.analysisToolbarIntervals.disabled = !ready;
   elements.analysisToolbarDiscordances.disabled = !ready;
   // Polyvalence (4 novembre 2026) : les statistiques du réseau s'ouvrent dans un petit panneau, à côté de Discordances.
@@ -13067,6 +13071,7 @@ function handleNetworkAnalysisMessage(event) {
     if (event.data?.type === "harmonie:analysis-ready") {
       frame.dataset.ready = "true";
       delete frame.dataset.networkSignature;
+      renderAnalysisControls(); // lot v176
       syncNetworkAnalysis();
       if (typeof syncAnalysisSharedPanel === "function") { analysisSelectionSignature = ""; syncAnalysisSharedPanel(); } // lot v161
     } else if (event.data?.type === "harmonie:analysis-state") {
@@ -13080,7 +13085,16 @@ function handleNetworkAnalysisMessage(event) {
         || reportedNetworkId !== appliedNetworkConfiguration.id
         || networkAnalysisUiState.networkIdentity !== currentNetworkIdentity
         || reportedNetworkIdentity !== currentNetworkIdentity
-      ) return;
+      ) {
+        // Lot v176 : un état d'un autre réseau ne change ni la tonique ni la sélection, mais l'affichage du tableau
+        // (rang ou intervalle, discordances, statistiques) est bien celui qu'on voit : les boutons le suivent.
+        if (typeof event.data.matrixStepsAvailable === "boolean") networkAnalysisUiState.matrixStepsAvailable = event.data.matrixStepsAvailable;
+        if (["steps", "intervals"].includes(event.data.matrixView)) networkAnalysisUiState.matrixView = event.data.matrixView;
+        if (["red", "hidden", "colors"].includes(event.data.discordanceDisplay)) networkAnalysisUiState.discordanceDisplay = event.data.discordanceDisplay;
+        if (typeof event.data.statsOpen === "boolean") networkAnalysisUiState.statsOpen = event.data.statsOpen;
+        renderAnalysisControls();
+        return;
+      }
       if (
         pendingNetworkAnalysisStateNetworkId === appliedNetworkConfiguration.id
         && pendingNetworkAnalysisStateIdentity === currentNetworkIdentity
@@ -13420,6 +13434,8 @@ function fitSelectionMenuTypography() {
     if (everyLabelFits) break;
   }
   button.style.setProperty("--selection-menu-font-size", `${Math.max(minimumSize, fittedSize)}px`);
+  // Lot v176 (Simon, 21 décembre 2026) : « Toutes », dans le champ de la tonique, prend la taille du nom du mode.
+  elements.selectionSummary?.style.setProperty("--selection-menu-font-size", `${Math.max(minimumSize, fittedSize)}px`);
 }
 
 function scheduleSelectionMenuTypography() {
@@ -32140,16 +32156,19 @@ function stepTraiteZoom(direction) {
   new ResizeObserver(apply).observe(bar);
   apply();
 })();
-// Lot v175 (go de Simon, 20 décembre 2026) : bouton Enregistrer du Graphique. Le graphique affiché (Graphique de la
+// Lot v175 (go de Simon, 20 décembre 2026) : menu Enregistrer du Graphique. Le graphique affiché (Graphique de la
 // sélection, ou Réseau des toniques) est dessiné par le fabricant unique (vendor/graph-vector-source.js, le même que
-// pour le Word du Sommaire) et enregistré en image vectorielle SVG : nette à toute taille, signes HEJI compris.
+// pour le Word du Sommaire), puis enregistré.
+// Lot v176 (Simon, 21 décembre 2026) : deux formats. PNG (recommandé pour Word et le courriel : traits fins et signes
+// HEJI nets, fond blanc, environ 4 fois la taille à l'écran) ou SVG (vectoriel, net à toute taille).
+const GRAPH_SAVE_PNG_RATIO = 4;
 
 function graphSaveRoot() {
   if (!elements.tonicNetworkGraphPanel.hidden && elements.tonicMiniMap.childElementCount) return elements.tonicMiniMap;
   return elements.stage;
 }
 
-function graphSaveFilename() {
+function graphSaveFilename(extension = "svg") {
   const tonic = state.selectedTonic ? plainHejiNote(ratioToHeji(state.selectedTonic)) : "";
   const title = elements.title.textContent || "Graphique";
   const name = `Graphique ${tonic} ${title}`
@@ -32157,27 +32176,37 @@ function graphSaveFilename() {
     .replace(/[\\/:*?"<>|]+/g, "-")
     .replace(/\s+/g, " ")
     .trim();
-  return `${name || "Graphique"}.svg`;
+  return `${name || "Graphique"}.${extension}`;
 }
 
-async function saveGraphAsSvg() {
-  const button = document.querySelector("#graph-save-button");
-  if (!button || button.disabled) return null;
-  button.disabled = true;
+async function saveGraphAs(format = "png") {
+  const menu = document.querySelector("#graph-save-menu");
+  const choices = [...document.querySelectorAll(".graph-save-choice")];
+  if (choices.some((choice) => choice.disabled)) return null;
+  choices.forEach((choice) => { choice.disabled = true; });
   try {
-    const { graphToVectorSvg } = await import("./vendor/document-exports.mjs?v=2d09f116");
-    const filename = graphSaveFilename();
-    const { svg } = await graphToVectorSvg(graphSaveRoot(), { padding: 12, title: filename.replace(/\.svg$/, "") });
-    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const { graphToVectorSvg, vectorSvgToPng } = await import("./vendor/document-exports.mjs?v=3d745b49");
+    const extension = format === "svg" ? "svg" : "png";
+    const filename = graphSaveFilename(extension);
+    const { svg, width, height } = await graphToVectorSvg(graphSaveRoot(), { padding: 12, title: filename.replace(/\.(svg|png)$/, "") });
+    const blob = extension === "svg"
+      ? new Blob([svg], { type: "image/svg+xml" })
+      : new Blob([await vectorSvgToPng(svg, width, height, GRAPH_SAVE_PNG_RATIO)], { type: "image/png" });
     await downloadSummaryBlob(blob, filename);
-    return { filename, svg };
+    return { filename, svg, width, height, bytes: blob.size };
   } catch (error) {
     console.error("Échec de l'enregistrement du graphique", error);
-    button.title = error instanceof Error ? error.message : "Enregistrement impossible.";
+    if (menu) menu.title = error instanceof Error ? error.message : "Enregistrement impossible.";
     return null;
   } finally {
-    button.disabled = false;
+    choices.forEach((choice) => { choice.disabled = false; });
+    if (menu) menu.open = false;
   }
 }
 
-document.querySelector("#graph-save-button")?.addEventListener("click", () => { saveGraphAsSvg(); });
+// Gardé pour les essais du lot v175.
+const saveGraphAsSvg = () => saveGraphAs("svg");
+
+document.querySelectorAll(".graph-save-choice").forEach((choice) => {
+  choice.addEventListener("click", () => { saveGraphAs(choice.dataset.format); });
+});

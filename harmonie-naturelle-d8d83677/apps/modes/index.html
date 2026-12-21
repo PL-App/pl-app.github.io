@@ -10,7 +10,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=6e8ce045" />
+    <link rel="stylesheet" href="./styles.css?v=22e277fd" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -615,7 +615,13 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                   </select>
                   <span class="menu-caret" aria-hidden="true"></span>
                 </div>
-                <button type="button" class="options-button graph-save-button" id="graph-save-button" title="Enregistrer le graphique en image (SVG)">Enregistrer</button>
+                <details class="window-display-menu graph-menu graph-save-menu" id="graph-save-menu">
+                  <summary id="graph-save-button" title="Enregistrer le graphique en image">Enregistrer<span class="menu-caret" aria-hidden="true"></span></summary>
+                  <div class="window-display-options" role="group" aria-label="Enregistrer le graphique">
+                    <button type="button" class="graph-save-choice" data-format="png" title="Image PNG haute résolution, fond blanc (Word, courriel)">PNG</button>
+                    <button type="button" class="graph-save-choice" data-format="svg" title="Image vectorielle SVG, nette à toute taille">SVG</button>
+                  </div>
+                </details>
                 <div class="options-control graph-options-control">
                   <button type="button" class="options-button" id="options-button" aria-expanded="false" aria-controls="options-popover">Options</button>
                   <div class="options-popover" id="options-popover" role="dialog" aria-label="Options du graphique" hidden>
@@ -1456,6 +1462,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=07139c71" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=234820d0" defer></script>
-    <script src="./app.js?v=6f6633f5" defer></script>
+    <script src="./app.js?v=9573b263" defer></script>
   </body>
 </html>
