@@ -1,23 +1,23 @@
 {
- "source": "261219_TRAITÉ.docx (Bureau\\Harmonie naturelle), copié le 19 décembre 2026 après la partie Word du lot v170 (tableaux uniformisés, « espèce », tableau des modes non retenus à vocation mélodique déplacé dans la réserve, cases vides des tableaux à la taille de leur rangée, notes réécrites pour l’accordeur alignées du côté de leur degré).",
- "fichier_word": "word/261219_TRAITÉ.docx",
+ "source": "261220_TRAITÉ.docx (Bureau\\Harmonie naturelle), copié le 20 décembre 2026 pour le lot v174 (notes attendues : ♭2 = 16/15 en L5; Mineur harmonique L13m et Napolitain mineur L13m au niveau 1; lettres 120a et 120b L13 inversées).",
+ "fichier_word": "word/261220_TRAITÉ.docx",
  "pages": 154,
- "pages_empreinte": "b91ae085027f4a1614c525ebfd854f3197c77a9bb0ac63ef64a62e27278b6c31",
+ "pages_empreinte": "56e7dd7334ab7383d119681b11b4a84cb21de40558837848be140957eb3450e3",
  "word": {
   "tableaux": 415,
   "images": 75,
   "fiches": 275,
-  "cases_grises": 240,
+  "cases_grises": 231,
   "heji": 2244,
-  "arial": 2351
+  "arial": 2353
  },
  "onglet": {
   "tableaux": 415,
   "images": 75,
   "fiches": 275,
-  "cases_grises": 240,
+  "cases_grises": 231,
   "heji": 2244,
-  "arial": 2351
+  "arial": 2353
  },
- "insecables_ajoutees": 0
+ "insecables_ajoutees": 5
 }
