@@ -11803,25 +11803,23 @@ async function downloadNetworkSummaryWord() {
   const title = summaryExportTitle();
   const filename = summaryExportFilename("docx");
   const summarySnapshot = elements.summaryDocument.cloneNode(true);
+  // Lot v175 : les graphiques du Word sont dessinés d'après les figures affichées (fabricant unique, image vectorielle).
   const liveFigures = [...elements.summaryDocument.querySelectorAll(".summary-network-figure")];
-  summarySnapshot.querySelectorAll(".summary-network-figure").forEach((figure, index) => {
-    const width = liveFigures[index]?.getBoundingClientRect().width;
-    if (width > 0) figure.dataset.exportCaptureWidth = String(width);
-  });
   setSummaryDownloadBusy(true);
   setSummaryDownloadStatus("Préparation du document Word…");
   try {
     // Lot v173 : plafond vérifié aussi ici (le menu a pu rester ouvert pendant un changement de contenu).
-    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
+    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=2d09f116");
     const pages = estimateSummaryWordPages(elements.summaryDocument);
     if (pages > SUMMARY_WORD_MAX_PAGES) {
       summaryWordTooLong = true;
       setSummaryDownloadStatus(`Plus de ${SUMMARY_WORD_MAX_PAGES} pages (environ ${pages.toLocaleString("fr-CA")}) : réduire le contenu (menu Contenu) avant de télécharger.`, "error");
       return;
     }
-    const { createSummaryDocx } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
+    const { createSummaryDocx } = await import("./vendor/document-exports.mjs?v=2d09f116");
     const blob = await createSummaryDocx(summarySnapshot, {
       title,
+      figureSources: liveFigures,
       onProgress: ({ completed, total, label }) => {
         const percentage = total ? Math.round((completed / total) * 100) : 0;
         setSummaryDownloadStatus(`Word : ${label} (${percentage} %)`);
@@ -11854,7 +11852,7 @@ async function showSummaryWordPageEstimate() {
   try {
     restoreDocumentPanel("summary");
     if (!elements.summaryDocument.childElementCount) renderNetworkSummaryDocument({ force: true });
-    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=72bc8a0c");
+    const { estimateSummaryWordPages } = await import("./vendor/document-exports.mjs?v=2d09f116");
     const pages = estimateSummaryWordPages(elements.summaryDocument);
     if (pages > 0) target.textContent = `environ ${pages.toLocaleString("fr-CA")} page${pages > 1 ? "s" : ""}`;
     // Lot v173 (décision de Simon, 20 décembre 2026) : au-delà de 999 pages, on n'essaie pas de fabriquer le Word.
@@ -32142,3 +32140,44 @@ function stepTraiteZoom(direction) {
   new ResizeObserver(apply).observe(bar);
   apply();
 })();
+// Lot v175 (go de Simon, 20 décembre 2026) : bouton Enregistrer du Graphique. Le graphique affiché (Graphique de la
+// sélection, ou Réseau des toniques) est dessiné par le fabricant unique (vendor/graph-vector-source.js, le même que
+// pour le Word du Sommaire) et enregistré en image vectorielle SVG : nette à toute taille, signes HEJI compris.
+
+function graphSaveRoot() {
+  if (!elements.tonicNetworkGraphPanel.hidden && elements.tonicMiniMap.childElementCount) return elements.tonicMiniMap;
+  return elements.stage;
+}
+
+function graphSaveFilename() {
+  const tonic = state.selectedTonic ? plainHejiNote(ratioToHeji(state.selectedTonic)) : "";
+  const title = elements.title.textContent || "Graphique";
+  const name = `Graphique ${tonic} ${title}`
+    .normalize("NFC")
+    .replace(/[\\/:*?"<>|]+/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${name || "Graphique"}.svg`;
+}
+
+async function saveGraphAsSvg() {
+  const button = document.querySelector("#graph-save-button");
+  if (!button || button.disabled) return null;
+  button.disabled = true;
+  try {
+    const { graphToVectorSvg } = await import("./vendor/document-exports.mjs?v=2d09f116");
+    const filename = graphSaveFilename();
+    const { svg } = await graphToVectorSvg(graphSaveRoot(), { padding: 12, title: filename.replace(/\.svg$/, "") });
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    await downloadSummaryBlob(blob, filename);
+    return { filename, svg };
+  } catch (error) {
+    console.error("Échec de l'enregistrement du graphique", error);
+    button.title = error instanceof Error ? error.message : "Enregistrement impossible.";
+    return null;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.querySelector("#graph-save-button")?.addEventListener("click", () => { saveGraphAsSvg(); });

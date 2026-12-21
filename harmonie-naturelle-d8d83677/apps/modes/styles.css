@@ -9055,3 +9055,6 @@ body[data-page-tab="analysis"] .network-layout.is-sidebar-collapsed > .network-a
 }
 .primary-selection .selection-navigation button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--line); }
 .primary-history-controls .history-navigation { justify-self: end; }
+
+/* Lot v175 : bouton Enregistrer du Graphique, écrit en noir (règle : noir par défaut). */
+.graph-panel-toolbar .graph-save-button { color: var(--ink); }
