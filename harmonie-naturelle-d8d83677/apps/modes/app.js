@@ -4407,6 +4407,8 @@ function placeAudioSettingsPopover() {
   else if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
   if (shift) popover.style.transform = `translateX(${Math.round(shift)}px)`;
 }
+// Lot v177 (Simon, 21 décembre 2026) : infobulle d'une orpheline, avec la façon de la retirer.
+const ORPHAN_PITCH_TITLE = "Orpheline : dans un seul registre de la touche\nPour ne plus l'afficher : retirer la note de la touche dans le Frettier";
 
 function greatestCommonDivisor(a, b) {
   let x = a < 0n ? -a : a;
@@ -5013,11 +5015,12 @@ function createHejiPitch(ratio, includeCents, options = undefined) {
   note.textContent = notation.note;
   pitch.append(accidental, note);
   // Orpheline de la touche active (TFE, un seul registre) : lettre barrée, jamais l'altération (Simon, 9 novembre 2026).
+  // Lot v177 : l'infobulle dit où la retirer (le Frettier, seule porte d'entrée de la touche).
   if (options?.applyReference !== false && typeof touchOrphanNetworkPitches === "function") {
     try {
       if (touchOrphanNetworkPitches().has(multiplyAndReduce(ratio, "1/1"))) {
         pitch.classList.add("is-orphan");
-        pitch.title = "Orpheline : dans un seul registre de la touche";
+        pitch.title = ORPHAN_PITCH_TITLE;
       }
     } catch { /* touche pas encore prête */ }
   }
@@ -10098,6 +10101,16 @@ function networkConnectionStats(configuration = appliedNetworkConfiguration) {
   return value;
 }
 
+/** Lot v177 (Simon, 21 décembre 2026) : orphelines de la touche active, en rapports du réseau (comme les notes du
+ *  Graphique), pour que le tableau de l'Analyse les barre comme Modes. Vide si la touche n'est pas une TFE. */
+function networkAnalysisOrphanPitches() {
+  try {
+    return typeof touchOrphanNetworkPitches === "function" ? [...touchOrphanNetworkPitches()].sort() : [];
+  } catch {
+    return [];
+  }
+}
+
 function networkAnalysisData() {
   const ratios = [...new Set(TONIC_RATIOS.map((ratio) =>
     divideAndReduce(ratio, appliedNetworkConfiguration.generatorRatio)).filter(Boolean))];
@@ -10150,6 +10163,8 @@ function networkAnalysisData() {
     displayMode: ["degrees", "none"].includes(selectedDisplayMode()) ? "heji" : selectedDisplayMode(),
     catalog: networkAnalysisCatalog(),
     allowedModeIdsByTonic,
+    // Lot v177 : orphelines de la touche active (TFE), pour les marquer aussi dans le tableau de l'Analyse.
+    orphanPitches: networkAnalysisOrphanPitches(),
     concordances: NETWORK_CONCORDANCE_GROUPS,
     tonicBasins: ratios.map((tonic) => ({ tonic,
       ratios: tonicBasinsByRatio.get(tonic)?.ratios ?? ["1/1", "2/1"],
@@ -13893,7 +13908,9 @@ function renderTonicNavigation() {
     const direction = button.dataset.tonicStep;
     const rawTarget = targets[direction];
     const requestedMode = selectedModeById();
-    const target = rawTarget && state.catalog === "modes" && state.selectedModeId !== ALL_SELECTION_ID
+    // Lot v177 : dans l'Analyse, les flèches vont à toute tonique voisine (tableau vide si le mode n'y est pas).
+    const inAnalysis = typeof analysisTabActive === "function" && analysisTabActive();
+    const target = rawTarget && !inAnalysis && state.catalog === "modes" && state.selectedModeId !== ALL_SELECTION_ID
       && !resolvedModeSelectionForTonic(rawTarget, state.selectedModeId, requestedMode?.label)
       ? null
       : rawTarget;
@@ -14264,6 +14281,9 @@ function ensureCurrentModeSelection() {
   if (state.catalog !== "modes") return;
   if (state.selectedModeId === ALL_SELECTION_ID) return;
   const requestedMode = selectedModeById();
+  // Lot v177 : dans l'Analyse, un mode gardé par le filtre reste choisi même s'il ne se construit pas sur la tonique
+  // choisie (tableau vide). En revenant dans Modes, il s'ajuste au plus proche, comme avant.
+  if (requestedMode && modeLevelIsActive(requestedMode) && typeof analysisTabActive === "function" && analysisTabActive()) return;
   // Lot v157 : un mode à vocation mélodique retiré par le filtre (gamme ou tétracorde) laisse la place au premier mode
   // gardé, dans l'ordre des gammes du Traité (Ionien, Mixolydien…), plutôt qu'à un mode pris au hasard.
   if (requestedMode?.melodic && !modeLevelIsActive(requestedMode)) {
@@ -18972,8 +18992,11 @@ function selectTonic(ratio) {
   const requestedVariantIndex = state.selectedVariantIndex;
   const requestedModeId = state.selectedModeId;
   const requestedMode = selectedModeById(requestedModeId);
+  // Lot v177 (Simon, 21 décembre 2026) : dans l'Analyse, la tonique choisie garde le mode choisi, même s'il ne s'y
+  // construit pas (le tableau est alors vide). Dans Modes, le mode s'ajuste au plus proche qui s'y construit.
+  const keepModeInAnalysis = Boolean(requestedMode) && typeof analysisTabActive === "function" && analysisTabActive();
   const nextMode = state.catalog === "modes" && requestedModeId !== ALL_SELECTION_ID
-    ? resolvedModeSelectionForTonic(ratio, requestedModeId, requestedMode?.label)
+    ? (keepModeInAnalysis ? requestedMode : resolvedModeSelectionForTonic(ratio, requestedModeId, requestedMode?.label))
     : null;
   if (state.catalog === "modes" && requestedModeId !== ALL_SELECTION_ID && !nextMode) return;
   if (state.catalog === "accords") clearModeOriginContext();
@@ -31668,7 +31691,12 @@ function renderAnalysisPanelExceptions() {
   popover?.querySelectorAll(".tonic-menu-option").forEach((option) => {
     const all = option.dataset.tonicRatio === ANALYSIS_ALL_TONICS;
     option.setAttribute("aria-selected", String(all ? analysisAllTonics : !analysisAllTonics && option.dataset.tonicRatio === state.selectedTonic));
-    if (analysisAllTonics && !all) option.disabled = false;
+    // Lot v177 (Simon, 21 décembre 2026) : dans l'Analyse, toutes les toniques restent cliquables. Si le mode choisi ne
+    // s'y construit pas, le tableau est vide (aucun résultat compatible); le mode n'est pas changé.
+    if (!all && option.disabled) {
+      option.disabled = false;
+      option.title = "Le mode choisi ne se construit pas sur cette tonique : tableau vide.";
+    }
   });
   renderAnalysisFilterPanel();
 }
