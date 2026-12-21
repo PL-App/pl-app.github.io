@@ -1463,6 +1463,7 @@ const FACTORY_OPTIONS = Object.freeze({
   tableShowDiscordances: true,
   connectionLevel: 1,
   connectionLevelManual: false,
+  dashedLinesColored: true, // lot v178 : pointillés à la couleur de leur dimension (Simon, 21 décembre 2026)
   textSize: 2,
   textOffset: 2,
   targetedLabelMask: false,
@@ -1678,6 +1679,7 @@ const state = {
   catalog: INITIAL_CATALOG,
   connectionLevel: 1,
   connectionLevelManual: false,
+  dashedLinesColored: true,
   displayMode: "heji",
   showTableCents: false,
   showGraphPanel: true,
@@ -1887,6 +1889,7 @@ const elements = {
   confirmModulation: document.querySelector("#confirm-modulation"),
   cancelModulation: document.querySelector("#cancel-modulation"),
   connectionButtons: [...document.querySelectorAll("[data-connection-level]")],
+  dashedColorButtons: [...document.querySelectorAll("[data-dashed-lines]")],
   displaySelect: document.querySelector("#display-select"),
   activeNetworkButton: document.querySelector("#active-network-button"),
   activeNetworkLabel: document.querySelector("#active-network-label"),
@@ -4427,13 +4430,30 @@ function simplify(fraction) {
   };
 }
 
+// Lot v178 (Sommaire plus rapide) : les mêmes rapports sont lus des milliers de fois en construisant le Sommaire; on
+// garde le résultat de chaque lecture et de chaque produit réduit (calculs purs, mêmes résultats).
+// « var » : des parties précédentes lisent déjà des rapports au chargement, avant cette ligne.
+var PARSED_FRACTION_CACHE;
+var REDUCED_PRODUCT_CACHE;
+var FRACTION_CACHE_LIMIT = 50000;
+
 function parseFraction(value) {
-  const match = value.trim().match(/^(\d+)\s*\/\s*(\d+)$/);
-  if (!match) return null;
-  const numerator = BigInt(match[1]);
-  const denominator = BigInt(match[2]);
-  if (numerator === 0n || denominator === 0n) return null;
-  return simplify({ numerator, denominator });
+  const key = String(value);
+  PARSED_FRACTION_CACHE ??= new Map();
+  let cached = PARSED_FRACTION_CACHE.get(key);
+  if (cached === undefined) {
+    const match = key.trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+    cached = null;
+    if (match) {
+      const numerator = BigInt(match[1]);
+      const denominator = BigInt(match[2]);
+      if (numerator !== 0n && denominator !== 0n) cached = simplify({ numerator, denominator });
+    }
+    if (PARSED_FRACTION_CACHE.size > (FRACTION_CACHE_LIMIT ?? 50000)) PARSED_FRACTION_CACHE.clear();
+    PARSED_FRACTION_CACHE.set(key, cached);
+  }
+  // Copie : les appelants peuvent modifier l'objet reçu.
+  return cached ? { numerator: cached.numerator, denominator: cached.denominator } : null;
 }
 
 function fractionToString(fraction) {
@@ -4452,6 +4472,16 @@ function reduceToOctave(fraction) {
 }
 
 function multiplyAndReduce(firstValue, secondValue) {
+  const cacheKey = `${firstValue}*${secondValue}`;
+  REDUCED_PRODUCT_CACHE ??= new Map();
+  if (REDUCED_PRODUCT_CACHE.has(cacheKey)) return REDUCED_PRODUCT_CACHE.get(cacheKey);
+  const result = multiplyAndReduceUncached(firstValue, secondValue);
+  if (REDUCED_PRODUCT_CACHE.size > (FRACTION_CACHE_LIMIT ?? 50000)) REDUCED_PRODUCT_CACHE.clear();
+  REDUCED_PRODUCT_CACHE.set(cacheKey, result);
+  return result;
+}
+
+function multiplyAndReduceUncached(firstValue, secondValue) {
   const first = parseFraction(firstValue);
   const second = parseFraction(secondValue);
   if (!first || !second) return null;
@@ -9482,6 +9512,7 @@ function renderNetworkPreview() {
       state.connectionLevel,
       state.simonAxis5Length,
       state.simon1Axis5Length,
+      state.dashedLinesColored !== false, // lot v178
     ]);
     if (signature !== networkPreviewSignature || !elements.networkPreviewGraph.childElementCount) {
       const figure = createSummaryNetworkFigure({
@@ -10922,7 +10953,7 @@ function createSummaryNetworkFigure(data, labelMode = "heji") {
     line.setAttribute("y1", String(first.y));
     line.setAttribute("x2", String(second.x));
     line.setAttribute("y2", String(second.y));
-    line.style.stroke = edge.supplemental ? "var(--ink)" : colorForPrime(edge.prime);
+    line.style.stroke = edge.supplemental && state.dashedLinesColored === false ? "var(--ink)" : colorForPrime(edge.prime); // lot v178
     // D8 : axe de la liaison (filtre des axes par limite dans le panneau Réseau).
     if (edge.prime !== undefined && edge.prime !== null) line.dataset.prime = String(edge.prime);
     svg.append(line);
@@ -11523,6 +11554,7 @@ function renderNetworkSummaryDocument({ force = false } = {}) {
     state.connectionLevel,
     state.simonAxis5Length,
     state.simon1Axis5Length,
+    state.dashedLinesColored !== false, // lot v178
     state.textSize,
     state.textOffset,
     tonicBasins.map((basin) => basin.tonic),
@@ -12609,6 +12641,7 @@ function normalizedOptionsConfiguration(value) {
       ? inRange(source.connectionLevel, 1, 2, FACTORY_OPTIONS.connectionLevel)
       : FACTORY_OPTIONS.connectionLevel,
     connectionLevelManual: source.connectionLevelManual === true,
+    dashedLinesColored: source.dashedLinesColored !== false,
     textSize: inRange(source.textSize, 0.5, 4, FACTORY_OPTIONS.textSize),
     textOffset: inRange(source.textOffset, 0, 6, FACTORY_OPTIONS.textOffset),
     targetedLabelMask: source.targetedLabelMask === true,
@@ -15556,7 +15589,10 @@ function renderLines(layout) {
     line.setAttribute("x2", String(second.x));
     line.setAttribute("y1", String(first.y));
     line.setAttribute("y2", String(second.y));
-    line.style.stroke = edge.supplemental ? "var(--ink)" : colorForPrime(edge.prime);
+    // Lot v178 : un pointillé (lien qui passe par une position sans note) prend la couleur de sa dimension, sauf si
+    // l'option « Pointillés : gris » est choisie (apparence d'avant).
+    line.style.stroke = edge.supplemental && state.dashedLinesColored === false ? "var(--ink)" : colorForPrime(edge.prime);
+    if (edge.prime !== undefined && edge.prime !== null) line.dataset.prime = String(edge.prime);
     elements.lines.append(line);
   }
 }
@@ -16618,6 +16654,9 @@ function render() {
   syncGraphOptions();
   elements.targetedLabelMask.checked = state.targetedLabelMask;
   if (document.body.dataset.pageTab === "summary") renderNetworkSummaryDocument();
+  elements.dashedColorButtons?.forEach((button) => { // lot v178
+    button.setAttribute("aria-pressed", String((button.dataset.dashedLines === "colored") === (state.dashedLinesColored !== false)));
+  });
   elements.connectionButtons.forEach((button) => {
     button.setAttribute(
       "aria-pressed",
@@ -19592,6 +19631,15 @@ elements.connectionButtons.forEach((button) => {
   button.addEventListener("click", () => {
     state.connectionLevel = Number(button.dataset.connectionLevel);
     state.connectionLevelManual = true;
+    setOptionsDefaultStatus();
+    render();
+  });
+});
+
+// Lot v178 (Simon, 21 décembre 2026) : pointillés colorés (défaut) ou gris.
+elements.dashedColorButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    state.dashedLinesColored = button.dataset.dashedLines !== "gray";
     setOptionsDefaultStatus();
     render();
   });

@@ -10,7 +10,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=22e277fd" />
+    <link rel="stylesheet" href="./styles.css?v=4051ef8b" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -662,6 +662,13 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
                       <div class="level-switch" role="group" aria-label="Niveau de connexion du réseau">
                         <button type="button" data-connection-level="1" aria-pressed="true">1</button>
                         <button type="button" data-connection-level="2" aria-pressed="false">2</button>
+                      </div>
+                    </div>
+                    <div class="option-row">
+                      <span>Pointillés</span>
+                      <div class="level-switch" role="group" aria-label="Couleur des pointillés">
+                        <button type="button" data-dashed-lines="colored" aria-pressed="true" title="À la couleur de leur dimension (3, 5, 7, 11, 13)">Colorés</button>
+                        <button type="button" data-dashed-lines="gray" aria-pressed="false" title="Tous à la couleur de l'encre">Gris</button>
                       </div>
                     </div>
                   </div>
@@ -1319,15 +1326,15 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
         <div class="network-config-heading">
           <div class="network-config-tools" role="group" aria-label="Gestion des réseaux">
             <button type="button" id="network-new-button" aria-label="Nouveau réseau" title="Nouveau réseau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-            <button type="button" id="network-duplicate-button" aria-label="Dupliquer ce réseau" title="Dupliquer ce réseau"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="12" height="12" rx="1"/><path d="M5 15H4V4h11v1M15 12v6m-3-3h6"/></svg></button>
+            <button type="button" id="network-duplicate-button" class="is-word" title="Dupliquer ce réseau">Dupliquer</button>
             <button type="button" id="network-rename-button" aria-label="Renommer ce réseau" title="Renommer ce réseau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.2L16 4.8l3.2 3.2L8.7 18.5l-4.2 1zM13.8 7l3.2 3.2"/></svg></button>
             <button type="button" id="network-save-button" class="is-primary" aria-label="Enregistrer et quitter" title="Enregistrer et quitter" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-7h8v7"/></svg></button>
-            <button type="button" id="network-delete-button" class="is-danger" aria-label="Supprimer ce réseau" title="Supprimer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 10v7m4-7v7"/></svg></button>
+            <button type="button" id="network-delete-button" class="is-danger is-word" title="Supprimer ce réseau">Supprimer</button>
           </div>
           <div class="network-config-history" role="group" aria-label="Historique de la configuration">
             <button type="button" id="network-config-undo" aria-label="Annuler la dernière modification" title="Annuler" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg></button>
             <button type="button" id="network-config-redo" aria-label="Rétablir la modification" title="Rétablir" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
-            <button type="button" id="network-config-reset" aria-label="Rétablir la configuration à l’ouverture du panneau" title="Rétablir à l’ouverture" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M17.5 3.6v3.7h-3.7"/></svg></button>
+            <button type="button" id="network-config-reset" class="is-word" title="Rétablir la configuration à l’ouverture du panneau" disabled>Restaurer</button>
           </div>
         </div>
         <!-- Diapason et tonique par défaut sous les outils, toujours visibles (Simon, 4 novembre 2026, 22 h 38); les noms
@@ -1462,6 +1469,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=07139c71" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=234820d0" defer></script>
-    <script src="./app.js?v=2ceb84b7" defer></script>
+    <script src="./app.js?v=1d13d326" defer></script>
   </body>
 </html>

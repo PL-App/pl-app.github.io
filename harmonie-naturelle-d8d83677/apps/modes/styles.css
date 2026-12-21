@@ -9079,3 +9079,12 @@ body[data-page-tab="analysis"] .network-layout.is-sidebar-collapsed > .network-a
 
 /* Lot v176 : « Toutes » (champ de la tonique) à la taille du nom du mode du champ du dessous. */
 .selection-summary .summary-all-tonics { font-size: var(--selection-menu-font-size, 1rem); }
+
+/* Lot v178 (étude des interfaces, point retenu par Simon le 18 décembre 2026) : Dupliquer, Supprimer et Restaurer
+   écrits en toutes lettres dans le panneau Réseau; la rangée passe à la ligne s'il manque de place. */
+.network-config-heading { flex-wrap: wrap; row-gap: 5px; }
+.network-config-tools button.is-word,
+.network-config-history button.is-word { width: auto; padding: 0 8px; font-size: var(--fs-2, .875rem); white-space: nowrap; }
+/* Lot v178 : l'historique (←, →, Restaurer) se range à droite, sur la même ligne s'il y a la place, sinon dessous;
+   plus de filet de séparation qui resterait seul en début de ligne. */
+.network-config-history { margin-left: auto; padding-left: 0; border-left: 0; }
