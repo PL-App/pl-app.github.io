@@ -784,6 +784,8 @@ const ACTIVE_TOUCH_STORE_KEY = "harmonie-naturelle-touche-active-v1";
 const PRELOADED_TOUCH_STORE_KEY = "harmonie-naturelle-modeles-precharges-v1";
 // TFP cochées « Réseau » dans le menu des touches (Simon, 27 octobre 2026) : elles seules figurent dans le menu des
 // réseaux des autres onglets. Au départ, les dix de sa liste.
+// TFP ajoutées à la liste des réseaux sous un nom choisi, un ton plus bas ou construites à la main (lot v181, partie 58).
+const NAMED_TFP_STORE_KEY = "harmonie-naturelle-tfp-nommees-v1";
 const TFP_NETWORK_LISTED_STORE_KEY = "harmonie-naturelle-tfp-reseaux-v1";
 const DEFAULT_TFP_NETWORK_LISTED_IDS = ["tfp-l5c-g5-a", "tfp-l5-d5g5-e", "tfp-l5-diesis-a", "tfp-l7c-d7g7-e", "tfp-l7-a",
   "tfp-l7-sh7-d5g5-cs", "tfp-l7-sh7-e7b7-b", "tfp-l13d-d7g7-e", "tfp-l13-14-9-11-6-a7d7g7-b", "tfp-l13-14-9-11-6-g7-a"];
@@ -7788,6 +7790,7 @@ function activeNetworkPreset() {
 }
 
 function saveNetworkStore() {
+  if (typeof syncNamedTfpRecords === "function") syncNamedTfpRecords(); // lot v181, partie 58
   try {
     localStorage.setItem(NETWORK_STORE_KEY, JSON.stringify({
       activeId: networkManager.activeId,
@@ -7921,6 +7924,7 @@ function loadNetworkStore() {
     networkManager.presets.push(normalizeNetworkConfiguration(configuration, configuration.id));
   });
   // Touche active (27 octobre 2026) : redevient un réseau avant le choix du réseau actif.
+  if (typeof injectNamedTfpPresets === "function") injectNamedTfpPresets(); // lot v181, partie 58
   if (typeof injectActiveTouchPreset === "function") injectActiveTouchPreset();
   // Modèles préchargés (27 octobre 2026) : déposés une seule fois comme modèles sauvegardés.
   if (typeof seedPreloadedTouchModels === "function") seedPreloadedTouchModels();
@@ -8252,28 +8256,36 @@ function frettierSaveDescription(snapshot) {
 }
 
 function openFrettierSaveDialog() {
-  // Seules les TFE se sauvegardent (27 octobre 2026) : une TFP est un modèle du catalogue, cochée ou non « Réseau ».
-  if (frettierUiState.fretboardType !== "tfe" || !frettierUiState.savedSnapshot) {
-    setFrettierSaveStatus("Sélectionne d’abord une touche TFE.");
+  // Lot v181 : une TFP s'ajoute par la même fenêtre (partie 58).
+  if (frettierUiState.fretboardType === "tfp") { openTfpListDialog(); return; }
+  if (!frettierUiState.savedSnapshot) {
+    setFrettierSaveStatus("Sélectionne d’abord une touche.");
     return;
   }
   const snapshot = structuredClone(frettierUiState.savedSnapshot);
   if (snapshot.invalidFrets || !snapshot.allFrets?.length) {
-    setFrettierSaveStatus("Corrige les rapports invalides avant de sauvegarder.");
+    setFrettierSaveStatus("Corrige les rapports invalides avant d’ajouter cette touche.");
     return;
   }
   const description = frettierSaveDescription(snapshot);
   snapshot.scordatura = description.scordatura;
   pendingFrettierSave = { snapshot, replacement: null, busy: false };
-  const dialog = document.querySelector("#frettier-save-dialog");
   // Fenêtre réduite au nom (Simon, 27 octobre 2026) : modèle, scordatura et tonique sont déjà dans le nom.
   // Nom proposé : le nom calculé de la touche active.
-  document.querySelector("#frettier-save-name").value = activeTouchTfeName(snapshot);
+  showFrettierSaveDialog(activeTouchTfeName(snapshot));
+}
+
+/** Fenêtre du nom, commune aux TFE et aux TFP : le nom d'office est déjà inscrit et sélectionné; Entrée l'accepte. */
+function showFrettierSaveDialog(name) {
+  const dialog = document.querySelector("#frettier-save-dialog");
+  const input = document.querySelector("#frettier-save-name");
+  input.value = name;
   document.querySelector("#frettier-save-feedback").textContent = "";
-  document.querySelector("#frettier-save-confirm").textContent = "Sauvegarder";
+  document.querySelector("#frettier-save-confirm").textContent = "Ajouter";
   setFrettierSaveStatus("");
   dialog.showModal();
-  document.querySelector("#frettier-save-name").focus();
+  input.focus();
+  input.select?.();
 }
 
 async function saveCurrentTfeNetwork() {
@@ -8282,6 +8294,7 @@ async function saveCurrentTfeNetwork() {
   const name = input.value.trim();
   if (!name) { input.reportValidity(); return; }
   const pending = pendingFrettierSave;
+  if (pending.tfp) { saveTfpToList(name); return; } // lot v181, partie 58
   const confirm = document.querySelector("#frettier-save-confirm");
   const cancel = document.querySelector("#frettier-save-cancel");
   const feedback = document.querySelector("#frettier-save-feedback");
@@ -8338,7 +8351,7 @@ async function saveCurrentTfeNetwork() {
     }
   } catch (error) {
     pending.replacement = null;
-    confirm.textContent = "Sauvegarder";
+    confirm.textContent = "Ajouter";
     feedback.textContent = error instanceof Error ? error.message : "Sauvegarde impossible.";
   } finally {
     pending.busy = false;
@@ -12137,7 +12150,7 @@ function tfpScordaturaForNetwork(configuration) {
     const referenceRatioToA = networkGeneratorPitchRatio(configuration);
     const ratios = new Set(parsed.ratios);
     const inScale = (ratioToA) => ratios.has(divideAndReduce(ratioToA, referenceRatioToA));
-    const fixed = TFP_SCORDATURA_OVERRIDES[configuration.id];
+    const fixed = TFP_SCORDATURA_OVERRIDES[typeof namedTfpModelId === "function" ? namedTfpModelId(configuration.id) : configuration.id];
     if (fixed && !TFP_STRING_VARIANTS.every((variants, index) => [TFP_BASE_STRINGS_TO_A[index], ...variants.keys()]
       .includes(TFP_SCORDATURA_CONFIGURATIONS.find((preset) => preset.label === fixed)?.stringsToA[index]))) {
       return tfpFixedScordatura(fixed, referenceRatioToA, inScale);
@@ -13404,7 +13417,7 @@ function closeNetworkOnOutsideClick(event) {
 function persistNetworkDraft() {
   if (!networkManager.draft) return false;
   if (networkManager.draft.savedFrettierSnapshot) {
-    renderNetworkConfigurator("Modifie la touche dans Frettier, puis utilise Sauvegarder.");
+    renderNetworkConfigurator("Modifie la touche dans Frettier, puis utilise « Réseau ».");
     return false;
   }
   if (networkConfiguratorMethod === "scala" && networkManager.draft.sourceMethod !== "scala") {
@@ -20380,7 +20393,7 @@ document.querySelector("#network-method-touch")?.addEventListener("click", () =>
   closeNetworkConfigurator({ restoreFocus: false });
   selectPageTab("frettier");
   if (frettierUiState.fretboardType !== "tfe") switchFretboardType("tfe");
-  setFrettierSaveStatus("Construis la touche, puis « Sauvegarder » : elle deviendra un réseau.");
+  setFrettierSaveStatus("Construis la touche, puis « Réseau » : elle sera dans la liste des réseaux.");
 });
 // Réseau d'une touche (4 novembre 2026) : il se modifie dans le Frettier seulement.
 document.querySelector("#network-edit-in-frettier")?.addEventListener("click", () => {
@@ -20391,7 +20404,7 @@ document.querySelector("#network-edit-in-frettier")?.addEventListener("click", (
   // Une touche se construit en TFE seulement (Simon, 27 octobre 2026) : une TFP du catalogue s'ouvre en TFP, telle quelle.
   const type = tfp ? "tfp" : "tfe";
   if (frettierUiState.fretboardType !== type) switchFretboardType(type);
-  if (!tfp) setFrettierSaveStatus("Modifie la touche, puis « Sauvegarder » : le réseau suivra.");
+  if (!tfp) setFrettierSaveStatus("Modifie la touche, puis « Réseau » pour ajouter la nouvelle version à la liste.");
 });
 elements.networkConfigUndo.addEventListener("click", () => travelNetworkDraftHistory("undo"));
 elements.networkConfigRedo.addEventListener("click", () => travelNetworkDraftHistory("redo"));
@@ -20722,7 +20735,7 @@ elements.networkNameInput.addEventListener("blur", () => {
   renderNetworkConfigurator();
 });
 elements.networkSaveButton.addEventListener("click", () => commitNetworkDraftAndContinue());
-elements.frettierSaveButton.addEventListener("click", openFrettierSaveDialog);
+elements.frettierSaveButton.addEventListener("click", () => toggleFrettierTouchListing()); // lot v181, partie 58
 document.querySelector("#top-toolbar-toggle").addEventListener("click", toggleTopToolbar);
 document.querySelector("#fullscreen-toggle")?.addEventListener("click", toggleFullscreen);
 document.querySelector("#fullscreen-toggle")?.addEventListener("keydown", (event) => event.stopPropagation());
@@ -20745,7 +20758,7 @@ document.querySelector("#frettier-save-dialog").addEventListener("close", () => 
 });
 document.querySelector("#frettier-save-name").addEventListener("input", () => {
   if (pendingFrettierSave) pendingFrettierSave.replacement = null;
-  document.querySelector("#frettier-save-confirm").textContent = "Sauvegarder";
+  document.querySelector("#frettier-save-confirm").textContent = "Ajouter";
   document.querySelector("#frettier-save-feedback").textContent = "";
 });
 elements.networkDeleteButton.addEventListener("click", () => guardNetworkDraft(() => {
@@ -20756,6 +20769,7 @@ elements.networkDeleteButton.addEventListener("click", () => guardNetworkDraft((
     void deletePersonalTfeNetwork(preset);
     return;
   }
+  if (isNamedTfpId(preset.id)) removeNamedTfpRecord(preset.id); // lot v181
   networkManager.presets = networkManager.presets.filter((candidate) => candidate.id !== preset.id);
   if (networkManager.defaultId === preset.id) networkManager.defaultId = networkManager.presets[0].id;
   networkManager.activeId = networkManager.defaultId;
@@ -21449,6 +21463,11 @@ function touchMenuEntries(scope) {
       && !catalogNames.has(preset.name.normalize("NFC"))).forEach((preset) => {
       entries.push({ id: preset.id, preset, name: preset.name, limit: touchPickerLimit(preset), rank: "", width: null, saved: true });
     });
+  } else {
+    // Lot v181 : TFP ajoutées sous un nom choisi, un ton plus bas ou construites à la main.
+    presets.filter((preset) => isNamedTfpId(preset.id)).forEach((preset) => {
+      entries.push({ id: preset.id, preset, name: preset.name, limit: touchPickerLimit(preset), rank: "", width: null, saved: true });
+    });
   }
   return entries;
 }
@@ -21462,7 +21481,7 @@ function builtInNetworkId(id) {
 function touchMenuCurrentId(scope = frettierUiState.fretboardType === "tfp" ? "tfp" : "tfe") {
   if (networkManager.activeId === ACTIVE_TOUCH_ID) {
     const active = activeNetworkPreset();
-    if (scope === "tfp" && active.loweredFrom) return active.loweredFrom; // un ton plus bas : toujours le même modèle
+    if (scope === "tfp" && active.loweredFrom) return namedTfpLike(active)?.id ?? active.loweredFrom; // un ton plus bas : toujours le même modèle
     const entries = touchMenuEntries(scope);
     // TFE : d'abord une touche enregistrée identique (frettes, scordatura, capo), puis une configuration du catalogue.
     if (scope === "tfe" && active.savedFrettierSnapshot) {
@@ -21612,7 +21631,7 @@ function renderTouchMenuFilters() {
   const box = document.createElement("input");
   box.type = "checkbox";
   box.setAttribute("aria-label", "Réseau : toutes les touches affichées");
-  const shown = () => touchMenuVisibleEntries().filter((entry) => !entry.current).map((entry) => entry.id);
+  const shown = () => touchMenuVisibleEntries().filter((entry) => !entry.current && !entry.saved).map((entry) => entry.id);
   const sync = () => {
     // Case maîtresse dans la colonne des cases : la barre de défilement de la liste décale les lignes.
     const list = touchPicker.menu.querySelector(".touch-menu-list");
@@ -21692,11 +21711,12 @@ function renderTouchMenuList() {
       label.title = "Afficher dans le menu des réseaux (onglets Modes, Analyse, Sommaire)";
       const box = document.createElement("input");
       box.type = "checkbox";
-      box.checked = tfeSaved ? !touchHiddenFromNetworks(entry.id) : tfpNetworkListed(entry.id);
+      const hideable = tfeSaved || isNamedTfpId(entry.id); // lot v181 : une touche nommée se retire sans être effacée
+      box.checked = hideable ? !touchHiddenFromNetworks(entry.id) : tfpNetworkListed(entry.id);
       box.setAttribute("aria-label", `Afficher ${entry.name} dans le menu des réseaux`);
       box.addEventListener("click", (event) => event.stopPropagation());
       box.addEventListener("change", () => {
-        if (tfeSaved) { setTouchHiddenFromNetworks(entry.id, !box.checked); renderActiveNetworkSelector(); return; }
+        if (hideable) { setTouchHiddenFromNetworks(entry.id, !box.checked); renderActiveNetworkSelector(); return; }
         setTfpNetworkListed([entry.id], box.checked); touchPicker.syncNetworkAll?.();
       });
       label.addEventListener("click", (event) => event.stopPropagation());
@@ -22500,18 +22520,23 @@ function activeTouchFingerprint(snapshot) {
     localTfeCapoStrings(snapshot)]);
 }
 
+/** Suite du nom d'une TFE : scordatura, puis capo s'il y en a un. */
+function activeTouchTfeSuffix(snapshot) {
+  return ` · ${activeTouchScordaturaText(snapshot)}${snapshot.capoFret ? ` · capo ${snapshot.capoFret}${capoStringsSuffix(snapshot)}` : ""}`;
+}
+
 /** Nom d'une TFE : modèle connu s'il a les mêmes frettes, sinon le nom calculé (section « Nom des touches » du Traité). */
 function activeTouchTfeName(snapshot) {
   const frets = activeTouchFrets(snapshot);
   const key = frets.join(" ");
-  const suffix = ` · ${activeTouchScordaturaText(snapshot)}${snapshot.capoFret ? ` · capo ${snapshot.capoFret}${capoStringsSuffix(snapshot)}` : ""}`;
+  const suffix = activeTouchTfeSuffix(snapshot);
   const saved = activeTouchSavedTfe();
   const exact = saved.find((preset) => activeTouchFingerprint(preset.savedFrettierSnapshot) === activeTouchFingerprint(snapshot));
   if (exact) return exact.name;
   const builtIn = DEFAULT_TOUCH_NETWORK_CONFIGURATIONS.find((preset) => activeTouchRatios(preset).join(" ") === key);
   if (builtIn) return `${builtIn.name}${suffix}`;
   const sameFrets = saved.find((preset) => activeTouchFrets(preset.savedFrettierSnapshot).join(" ") === key);
-  if (sameFrets) return `${sameFrets.name.split(" · ")[0]}${suffix}`;
+  if (sameFrets && touchNameBase(sameFrets.name)) return `${sameFrets.name.split(" · ")[0]}${suffix}`;
   return `${touchShortBase("tfe", frets)}${suffix}`;
 }
 
@@ -22618,7 +22643,10 @@ function touchFullName(preset, name = preset?.name ?? "") {
     if (!ratios.length || (preset.scope === "tfp" && ratios.length !== 11)) return name;
     const full = touchFullBase(preset.scope, ratios);
     const base = touchNameBase(name);
-    return base ? `${full}${name.slice(base.length)}` : `${name} — ${full}`;
+    if (base) return `${full}${name.slice(base.length)}`;
+    // Lot v181 : une touche au nom choisi garde son code au survol, avec sa scordatura (TFE) ou sa tonique (TFP).
+    const code = preset.savedFrettierSnapshot ? `${full}${activeTouchTfeSuffix(preset.savedFrettierSnapshot)}` : activeTouchTfpName(preset);
+    return `${name} — ${code}`;
   } catch { return name; }
 }
 
@@ -22881,7 +22909,8 @@ function setTfpNetworkListed(ids, listed, { keepOpen = false } = {}) {
 /** Modèles TFP du menu des réseaux : ceux du catalogue cochés « Réseau », dans l'ordre du catalogue. */
 function listedTfpModels() {
   const listed = new Set(readTfpNetworkListedIds());
-  return touchMenuEntries("tfp").filter((entry) => listed.has(entry.id)).map((entry) => entry.preset);
+  return touchMenuEntries("tfp").filter((entry) => (entry.saved ? !touchHiddenFromNetworks(entry.id) : listed.has(entry.id)))
+    .map((entry) => entry.preset);
 }
 
 function savedTouchEmptyNotice(text) {
@@ -23036,7 +23065,7 @@ async function deleteSavedTouch(preset) {
 
 // Le × de chaque touche enregistrée est maintenant une commande de ligne (partie 26, 5 novembre 2026).
 
-// ---------- Sauvegarder (TFE) ----------
+// ---------- « Réseau » (TFE) ----------
 
 // Lot v179 : plus de nom « libre »; le nom calculé est toujours unique et se propose tel quel.
 
@@ -23705,7 +23734,7 @@ function setTouchHiddenFromNetworks(id, hidden) {
 
 /** Ce réseau figure-t-il dans les menus des réseaux ? Une touche retirée n'y figure que si elle est active. */
 function networkListedInMenus(preset) {
-  if (!preset?.savedFrettierSnapshot || preset.scope !== "tfe") return true;
+  if (!isNamedTfpId(preset?.id) && (!preset?.savedFrettierSnapshot || preset.scope !== "tfe")) return true;
   return !touchHiddenFromNetworks(preset.id) || preset.id === networkManager.activeId;
 }
 
@@ -23753,7 +23782,7 @@ function networkSelectedChoice(kind) {
 
 function networkRemovableTouch(preset) {
   if (!preset) return false;
-  if (preset.scope === "tfe" && preset.savedFrettierSnapshot) return true;
+  if (isNamedTfpId(preset.id) || (preset.scope === "tfe" && preset.savedFrettierSnapshot)) return true;
   return preset.scope === "tfp" && !preset.savedFrettierSnapshot && typeof tfpNetworkListed === "function" && tfpNetworkListed(preset.id);
 }
 
@@ -23931,7 +23960,7 @@ function handleNetworkOrganizeClick(event, kind) {
   if (action === "remove") {
     const preset = networkManager.presets.find((candidate) => candidate.id === networkOrganizeMode.selectedId);
     if (!networkRemovableTouch(preset)) return;
-    if (preset.scope === "tfp") setTfpNetworkListed([preset.id], false);
+    if (preset.scope === "tfp" && !isNamedTfpId(preset.id)) setTfpNetworkListed([preset.id], false);
     else setTouchHiddenFromNetworks(preset.id, true);
     networkOrganizeMode.selectedId = null;
     setTimeout(() => reopenOrganizedMenu(kind), 0);
@@ -32612,3 +32641,157 @@ const saveGraphAsSvg = () => saveGraphAs("svg");
 document.querySelectorAll(".graph-save-choice").forEach((choice) => {
   choice.addEventListener("click", () => { saveGraphAs(choice.dataset.format); });
 });
+// ---------- « Réseau » dans la barre du Frettier (lot v181; Simon, 22 décembre 2026, 9 h 18 – 9 h 26) ----------
+// Une seule règle, en TFE comme en TFP : le bouton ajoute à la liste des réseaux la touche telle qu'elle est sur le manche
+// (TFE : frettes, cordes, 1/1, capo; TFP : modèle, un ton plus bas ou non), par la fenêtre du nom. Il est enfoncé quand la
+// touche affichée est dans la liste; un clic l'en retire, sans fenêtre et sans l'effacer du menu des touches. Dès qu'on
+// change la touche, il se relâche : ce nouvel état n'est pas dans la liste. Une TFP du catalogue ajoutée sous son nom
+// d'office est simplement cochée; sous un autre nom, un ton plus bas ou construite à la main, elle est gardée à part.
+
+function isNamedTfpId(id) {
+  return String(id ?? "").startsWith(USER_TFP_ID_PREFIX);
+}
+
+function readNamedTfpRecords() {
+  try {
+    const records = JSON.parse(localStorage.getItem(NAMED_TFP_STORE_KEY) || "[]");
+    return Array.isArray(records) ? records.filter((record) => isNamedTfpId(record?.id) && typeof record.name === "string"
+      && typeof record.scalaText === "string" && typeof record.generatorRatio === "string") : [];
+  } catch { return []; }
+}
+
+function writeNamedTfpRecords(records) {
+  localStorage.setItem(NAMED_TFP_STORE_KEY, JSON.stringify(records));
+}
+
+function removeNamedTfpRecord(id) {
+  try { writeNamedTfpRecords(readNamedTfpRecords().filter((record) => record.id !== id)); } catch { /* facultatif */ }
+}
+
+/** Une TFP nommée modifiée dans le panneau Réseau (nom, rapports, tonique) reste modifiée au prochain chargement. */
+function syncNamedTfpRecords() {
+  const records = readNamedTfpRecords();
+  if (!records.length) return;
+  const next = records.map((record) => {
+    const preset = networkManager.presets.find((candidate) => candidate.id === record.id);
+    return preset ? { ...record, name: preset.name, generatorRatio: preset.generatorRatio, scalaText: preset.scalaText } : record;
+  });
+  if (JSON.stringify(next) === JSON.stringify(records)) return;
+  try { writeNamedTfpRecords(next); } catch { /* facultatif */ }
+}
+
+/** Modèle du catalogue d'une TFP nommée (scordatura imposée par le nom du modèle, partie 11). */
+function namedTfpModelId(id) {
+  return isNamedTfpId(id) ? readNamedTfpRecords().find((record) => record.id === id)?.model ?? id : id;
+}
+
+function namedTfpPreset(record) {
+  return normalizeNetworkConfiguration({ ...DEFAULT_NETWORK_CONFIGURATION, id: record.id, name: record.name, scope: "tfp",
+    sourceMethod: "scala", referenceRatio: "1/1", generatorRatio: record.generatorRatio, scalaText: record.scalaText,
+    ...(record.loweredFrom ? { loweredFrom: record.loweredFrom } : {}) }, record.id);
+}
+
+/** Au chargement (partie 07) : les TFP nommées redeviennent des réseaux. */
+function injectNamedTfpPresets() {
+  readNamedTfpRecords().forEach((record) => {
+    if (networkManager.presets.some((preset) => preset.id === record.id)) return;
+    try { networkManager.presets.push(namedTfpPreset(record)); } catch { /* touche illisible : ignorée */ }
+  });
+}
+
+function tfpTouchKey(preset) {
+  return `${preset.generatorRatio}|${activeTouchRatios(preset).join(" ")}|${preset.loweredFrom ? "un ton plus bas" : ""}`;
+}
+
+function namedTfpLike(preset) {
+  const key = tfpTouchKey(preset);
+  return networkManager.presets.find((candidate) => isNamedTfpId(candidate.id) && tfpTouchKey(candidate) === key) ?? null;
+}
+
+/** La touche affichée dans le Frettier, et sa place dans la liste des réseaux. null : aucune touche lisible. */
+function frettierTouchListing() {
+  if (frettierUiState.fretboardType === "tfp") {
+    const active = activeNetworkPreset();
+    if (active?.scope !== "tfp") return null;
+    const key = tfpTouchKey(active);
+    const saved = namedTfpLike(active);
+    const model = DEFAULT_TFP_NETWORK_CONFIGURATIONS.find((preset) => tfpTouchKey(preset) === key) ?? null;
+    return { scope: "tfp", active, saved, model,
+      listed: Boolean((saved && !touchHiddenFromNetworks(saved.id)) || (model && tfpNetworkListed(model.id))) };
+  }
+  const touch = readActiveTouch();
+  const snapshot = touch?.type === "tfe" && networkManager.activeId === ACTIVE_TOUCH_ID ? touch.snapshot
+    : activeNetworkPreset()?.savedFrettierSnapshot ?? frettierUiState.savedSnapshot;
+  if (!snapshot?.allFrets?.length) return null;
+  const fingerprint = activeTouchFingerprint(snapshot);
+  const saved = activeTouchSavedTfe().find((preset) => activeTouchFingerprint(preset.savedFrettierSnapshot) === fingerprint) ?? null;
+  return { scope: "tfe", saved, listed: Boolean(saved && !touchHiddenFromNetworks(saved.id)) };
+}
+
+function renderFrettierListButton() {
+  const button = elements.frettierSaveButton;
+  if (!button || document.body.dataset.pageTab !== "frettier") return;
+  const listed = Boolean(frettierTouchListing()?.listed);
+  button.setAttribute("aria-pressed", String(listed));
+  button.title = listed ? "Retirer de la liste des réseaux" : "Ajouter à la liste des réseaux";
+}
+
+function toggleFrettierTouchListing() {
+  const touch = frettierTouchListing();
+  if (touch?.listed) {
+    if (touch.saved) setTouchHiddenFromNetworks(touch.saved.id, true);
+    if (touch.model && tfpNetworkListed(touch.model.id)) setTfpNetworkListed([touch.model.id], false);
+  } else if (touch?.saved) setTouchHiddenFromNetworks(touch.saved.id, false); // déjà nommée : elle revient dans la liste
+  else { openFrettierSaveDialog(); return; }
+  setFrettierSaveStatus("");
+  renderActiveNetworkSelector();
+}
+
+// ---------- TFP : même fenêtre du nom ----------
+
+function openTfpListDialog() {
+  const touch = frettierTouchListing();
+  if (touch?.scope !== "tfp") { setFrettierSaveStatus("Sélectionne d’abord une touche."); return; }
+  pendingFrettierSave = { tfp: touch, busy: false, defaultName: touch.model?.name ?? touch.active.name };
+  showFrettierSaveDialog(pendingFrettierSave.defaultName);
+}
+
+function saveTfpToList(name) {
+  const { tfp: { active, model }, defaultName } = pendingFrettierSave;
+  const feedback = document.querySelector("#frettier-save-feedback");
+  const wanted = name.normalize("NFC");
+  if (wanted.length > NETWORK_NAME_MAX_LENGTH || /[\u0000-\u001f\u007f<>]/.test(wanted)) {
+    feedback.textContent = "Donne un nom de 1 à 140 caractères à cette touche.";
+    return;
+  }
+  if (model && wanted === defaultName.normalize("NFC")) {
+    document.querySelector("#frettier-save-dialog").close();
+    setTfpNetworkListed([model.id], true);
+    return;
+  }
+  if (networkManager.presets.some((preset) => preset.id !== ACTIVE_TOUCH_ID && preset.name.normalize("NFC") === wanted)) {
+    feedback.textContent = `« ${wanted} » existe déjà. Choisis un autre nom ou annule.`;
+    return;
+  }
+  const record = { id: `${USER_TFP_ID_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, name: wanted,
+    generatorRatio: active.generatorRatio, scalaText: active.scalaText,
+    model: active.loweredFrom || model?.id || active.id, ...(active.loweredFrom ? { loweredFrom: active.loweredFrom } : {}) };
+  try { writeNamedTfpRecords([...readNamedTfpRecords(), record]); } catch {
+    feedback.textContent = "Ce navigateur refuse l’enregistrement (navigation privée ou stockage plein).";
+    return;
+  }
+  networkManager.presets.push(namedTfpPreset(record));
+  document.querySelector("#frettier-save-dialog").close();
+  activateNetworkPreset(record.id, { confirmed: true });
+}
+
+{
+  // L'état du bouton suit chaque changement de touche (le champ se redessine alors aussi).
+  const baseRender = renderActiveNetworkSelector;
+  renderActiveNetworkSelector = () => {
+    baseRender();
+    renderFrettierListButton();
+  };
+  const baseLowered = setTfpLowered;
+  setTfpLowered = (lowered) => { baseLowered(lowered); renderFrettierListButton(); };
+}

@@ -10,7 +10,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=6b814cec" />
+    <link rel="stylesheet" href="./styles.css?v=bd15dcb8" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -42,6 +42,12 @@
               >Réseau</button>
               <span class="frettier-touch-label" id="frettier-touch-label" aria-hidden="true" title="Un réseau de touche se modifie ici, dans le Frettier">Réseau</span>
 
+              <!-- Lot v181 (Simon, 22 décembre 2026) : le type de touche vient avant la touche. -->
+              <div class="toolbar-toggle frettier-type-toggle" role="group" aria-label="Type de touche">
+                <button type="button" id="frettier-tfe-button" aria-pressed="true" title="Touche à frettes entières">TFE</button>
+                <button type="button" id="frettier-tfp-button" aria-pressed="false" title="Touche à frettes partielles">TFP</button>
+              </div>
+
               <div class="network-active-control">
                 <button
                   type="button"
@@ -56,8 +62,6 @@
                 </button>
                 <div class="active-network-menu" id="active-network-menu" role="menu" hidden></div>
                 <select id="active-network-select" class="visually-hidden" aria-hidden="true" tabindex="-1"></select>
-                <button type="button" class="frettier-save-button" id="frettier-save-button" aria-label="Sauvegarder cette touche"
-                  title="Sauvegarder cette touche (TFE) : elle devient un modèle, dans le menu des touches et dans le menu des réseaux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-7h8v7"/></svg></button>
               </div>
 
             </div>
@@ -188,10 +192,6 @@
           </details>
 
           <div class="frettier-view-controls" id="frettier-view-controls" aria-label="Options du frettier">
-            <div class="toolbar-toggle" role="group" aria-label="Type de touche">
-              <button type="button" id="frettier-tfe-button" aria-pressed="true" title="Touche à frettes entières">TFE</button>
-              <button type="button" id="frettier-tfp-button" aria-pressed="false" title="Touche à frettes partielles">TFP</button>
-            </div>
             <button type="button" class="toolbar-control discordance-button" id="frettier-discordance-button" data-state="red"
               aria-label="Discordances : rouges" title="Discordances rouges">Discordances</button>
             <button type="button" class="toolbar-control frettier-flexibility-option" id="frettier-flexibility-button" aria-pressed="false"
@@ -222,6 +222,9 @@
                 </section>
               </div>
             </div>
+            <!-- Lot v181 : ajoute à la liste des réseaux la touche telle qu'elle est sur le manche, ou l'en retire (partie 58). -->
+            <button type="button" class="toolbar-control frettier-network-button" id="frettier-save-button" aria-pressed="false"
+              title="Ajouter à la liste des réseaux">Réseau</button>
             <div class="frettier-history-controls" role="group" aria-label="Historique du frettier">
               <button type="button" class="page-refresh" id="frettier-reset" aria-label="Réinitialiser le frettier" title="Réinitialiser le frettier"><svg class="history-arrow-glyph refresh-glyph" aria-hidden="true" viewBox="0 0 20 20"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M15.2 2.4v3.4h-3.4"/></svg></button>
               <div class="history-navigation" role="group" aria-label="Annuler ou rétablir une modification du frettier">
@@ -1420,13 +1423,13 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
 
     <dialog id="frettier-save-dialog" class="network-unsaved-dialog frettier-save-dialog" aria-labelledby="frettier-save-title">
       <form id="frettier-save-form">
-        <h2 id="frettier-save-title">Sauvegarder cette touche ?</h2>
+        <h2 id="frettier-save-title">Ajouter à la liste des réseaux</h2>
         <label class="frettier-save-name-label" for="frettier-save-name">Nom</label>
         <input id="frettier-save-name" name="name" type="text" maxlength="140" required autocomplete="off" />
         <p id="frettier-save-feedback" role="status" aria-live="polite"></p>
         <div class="network-unsaved-actions">
           <button type="button" id="frettier-save-cancel">Annuler</button>
-          <button type="submit" id="frettier-save-confirm" class="is-primary">Sauvegarder</button>
+          <button type="submit" id="frettier-save-confirm" class="is-primary">Ajouter</button>
         </div>
       </form>
     </dialog>
@@ -1469,6 +1472,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=07139c71" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=234820d0" defer></script>
-    <script src="./app.js?v=c5afa9bf" defer></script>
+    <script src="./app.js?v=c9e3ef61" defer></script>
   </body>
 </html>

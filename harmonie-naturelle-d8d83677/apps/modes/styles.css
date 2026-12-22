@@ -568,32 +568,13 @@ body[data-page-tab="traite"] .tonic-instruction {
   border-left: 1px solid var(--line);
 }
 
-.frettier-save-button,
-.frettier-save-status {
-  display: none;
-}
+.frettier-save-status { display: none; }
 
-/* 💾 à côté du champ de la touche (Simon, 27 octobre 2026), même dessin que dans le panneau Réseau; TFE seulement. */
-body[data-page-tab="frettier"] .frettier-save-button {
-  display: inline-flex;
-  flex: none;
-  width: 26px;
-  height: 28px;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-body[data-page-tab="frettier"] .frettier-save-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-body[data-page-tab="frettier"] .frettier-save-button:hover,
-body[data-page-tab="frettier"] .frettier-save-button:focus-visible { background: var(--paper); }
-body[data-page-tab="frettier"][data-fretboard-type="tfp"] .frettier-save-button { visibility: hidden; } /* la place reste : le champ garde sa largeur */
-/* Le champ fait 360 px partout : dans le Frettier, le groupe compte en plus ⓘ (22 px) et 💾 (26 px). */
-@media (min-width: 1600px) { body[data-page-tab="frettier"] .network-active-control { width: 408px; } }
+/* Lot v181 (Simon, 22 décembre 2026) : TFE | TFP avant le champ de la touche; « Réseau » dans la barre, enfoncé quand la
+   touche affichée est dans la liste des réseaux. Le champ a la même largeur en TFE et en TFP. */
+body:not([data-page-tab="frettier"]) .frettier-type-toggle { display: none; }
+body[data-page-tab="frettier"] .frettier-type-toggle { display: inline-flex; flex: none; }
+.frettier-network-button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
 
 body[data-page-tab="frettier"] .frettier-save-status:not(:empty) {
   position: fixed;
@@ -7241,7 +7222,7 @@ body.has-selection:has(.app-bar.is-settings-collapsed) .network-layout.is-sideba
 /* Frettier : Oct. revient dans la barre (16 octobre 2026); commandes un peu resserrées pour tenir à 1600 px. */
 body[data-page-tab="frettier"] .tab-toolbar-group .toolbar-control,
 body[data-page-tab="frettier"] .tab-toolbar-group .options-button { padding-left: 7px; padding-right: 7px; }
-body[data-page-tab="frettier"] .frettier-view-controls .toolbar-toggle button { padding-left: 7px; padding-right: 7px; }
+.frettier-type-toggle button { padding-left: 7px; padding-right: 7px; }
 body[data-page-tab="frettier"] .display-select-control { width: 86px; }
 body[data-page-tab="frettier"] .sound-octave-control { gap: 2px; }
 body[data-page-tab="frettier"] .frettier-history-controls { padding-left: 2px; }
@@ -7298,6 +7279,9 @@ body[data-page-tab="frettier"] .frettier-touch-label { display: inline-flex; ali
 
 body[data-page-tab="frettier"] .frettier-view-controls .toolbar-control { padding-left: 4px; padding-right: 4px; }
 body[data-page-tab="frettier"] .display-select-control { width: 80px; }
+/* Lot v181 : champ de la touche, même largeur en TFE et en TFP; barre sur une ligne dès 1440 px (lot26, lot181). */
+@media (min-width: 1181px) { body[data-page-tab="frettier"] .network-active-control { width: 216px; } }
+@media (min-width: 1600px) { body[data-page-tab="frettier"] .network-active-control { width: 382px; } }
 body[data-page-tab="frettier"] .frettier-history-controls button { width: 22px; }
 @media (max-width: 1500px) {
   body[data-page-tab="frettier"] .frettier-view-controls .toolbar-control { font-size: var(--fs-1); }
