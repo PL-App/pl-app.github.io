@@ -10,7 +10,7 @@
     />
     <title>Modes — harmonie naturelle</title>
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=4051ef8b" />
+    <link rel="stylesheet" href="./styles.css?v=6b814cec" />
     <link rel="stylesheet" href="../accords/styles.css?v=a07db6f5" />
   </head>
   <body>
@@ -417,14 +417,25 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
           <aside class="primary-selection" id="primary-selection" hidden aria-label="Tonique et sélection harmonique">
             <div class="selection-controls-row">
             <div class="mode-control" id="mode-control" hidden>
-              <div class="tonic-control-row">
-                <div class="primary-history-controls">
-                  <button type="button" class="page-refresh" id="page-refresh" aria-label="Actualiser la page et revenir à son état initial" title="Actualiser la page — revenir à l’état initial"><svg class="history-arrow-glyph refresh-glyph" aria-hidden="true" viewBox="0 0 20 20"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M15.2 2.4v3.4h-3.4"/></svg></button>
-                  <div class="history-navigation" role="group" aria-label="Historique de navigation">
-                    <button type="button" id="history-back" aria-label="Revenir à la sélection précédente" title="Précédent — Ctrl+Z" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="M7 2 2 6.5 7 11M2.5 6.5H20" /></svg></button>
-                    <button type="button" id="history-forward" aria-label="Rétablir la sélection suivante" title="Suivant — Ctrl+Y" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="m15 2 5 4.5-5 4.5M2 6.5h17.5" /></svg></button>
+              <!-- Lot v180 (Simon, 22 décembre 2026, 9 h 14, proposition C) : une rangée fine en tête du panneau, avec les
+                   choix rares : coin du bouton du panneau (posé par la partie 14), type en menu déroulant, H | M, Filtres. -->
+              <div class="panel-choice-row" id="panel-choice-row">
+                <span class="panel-choice-corner" id="panel-choice-corner" aria-hidden="true"></span>
+                <div class="selection-kind-menu">
+                  <button type="button" class="selection-kind-button" id="selection-kind-button" aria-haspopup="true" aria-expanded="false" aria-controls="selection-kind-switch" aria-label="Type : Modes"><span id="selection-kind-label">Modes</span><span class="menu-caret" aria-hidden="true">▾</span></button>
+                  <div class="selection-kind-switch" id="selection-kind-switch" role="group" aria-label="Choisir le menu des intervalles, des accords, des tétracordes ou des modes" hidden>
+                    <button type="button" data-harmonic-view="intervalles" aria-pressed="true">Intervalles</button>
+                    <button type="button" data-harmonic-view="accords" aria-pressed="false">Accords</button>
+                    <button type="button" data-harmonic-view="tetracordes" aria-pressed="false">Tétracordes</button>
+                    <button type="button" data-harmonic-view="modes" aria-pressed="false">Modes</button>
                   </div>
                 </div>
+                <div class="mode-category-switch" id="mode-category-switch" role="group" aria-label="Vocation harmonique ou mélodique" hidden>
+                  <button type="button" data-mode-category="harmonic" aria-pressed="true" title="Vocation harmonique">H</button><button type="button" data-mode-category="melodic" aria-pressed="false" title="Vocation mélodique">M</button>
+                </div>
+                <button type="button" class="mode-filter-button" id="mode-filter-button" aria-haspopup="dialog" aria-controls="mode-filter-dialog" hidden>Filtres</button>
+              </div>
+              <div class="tonic-control-row">
                 <div class="tonic-choice">
                   <button
                     type="button"
@@ -473,22 +484,11 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
               </div>
               <div class="mode-limits-row">
               <div class="mode-variant-selector" id="mode-variant-selector" role="group" aria-label="Limite harmonique"></div>
-              <!-- Lot v159 (Simon, 14 décembre 2026, 22 h 07 – 22 h 15) : en haut, tout ce qui sert à choisir. Sous les flèches,
-                   le bloc H | M avec Filtres collé dessous; sous les limites, la barre des types (plus de section Type). -->
-              <div class="mode-category-block" id="mode-category-block">
-                <div class="mode-category-switch" id="mode-category-switch" role="group" aria-label="Vocation harmonique ou mélodique" hidden>
-                  <button type="button" data-mode-category="harmonic" aria-pressed="true" title="Vocation harmonique">H</button><button type="button" data-mode-category="melodic" aria-pressed="false" title="Vocation mélodique">M</button>
-                </div>
-                <button type="button" class="mode-filter-button" id="mode-filter-button" aria-haspopup="dialog" aria-controls="mode-filter-dialog" hidden>Filtres</button>
+              <div class="primary-history-controls" role="group" aria-label="Historique de navigation">
+                <button type="button" id="history-back" aria-label="Revenir à la sélection précédente" title="Précédent — Ctrl+Z" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="M7 2 2 6.5 7 11M2.5 6.5H20" /></svg></button>
+                <button type="button" class="page-refresh" id="page-refresh" aria-label="Actualiser la page et revenir à son état initial" title="Actualiser la page — revenir à l’état initial"><svg class="history-arrow-glyph refresh-glyph" aria-hidden="true" viewBox="0 0 20 20"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M15.2 2.4v3.4h-3.4"/></svg></button>
+                <button type="button" id="history-forward" aria-label="Rétablir la sélection suivante" title="Suivant — Ctrl+Y" disabled><svg class="history-arrow-glyph" aria-hidden="true" viewBox="0 0 22 13"><path d="m15 2 5 4.5-5 4.5M2 6.5h17.5" /></svg></button>
               </div>
-              </div>
-              <!-- Lot v160 (proposition approuvée par Simon, 15 décembre 2026, 11 h 02) : les types en onglets, comme ceux du haut du
-                   site; le bloc H | M et Filtres à la hauteur de la rangée des limites; écarts égaux de 8 px. -->
-              <div class="selection-kind-switch" id="selection-kind-switch" role="group" aria-label="Choisir le menu des intervalles, des accords, des tétracordes ou des modes">
-                <button type="button" data-harmonic-view="intervalles" data-label="Intervalles" aria-pressed="true">Intervalles</button>
-                <button type="button" data-harmonic-view="accords" data-label="Accords" aria-pressed="false">Accords</button>
-                <button type="button" data-harmonic-view="tetracordes" data-label="Tétracordes" aria-pressed="false">Tétracordes</button>
-                <button type="button" data-harmonic-view="modes" data-label="Modes" aria-pressed="false">Modes</button>
               </div>
             </div>
 
@@ -1469,6 +1469,6 @@ Les autres timbres (dont l’analogique, l’harmonium, l’orgue à tuyaux et l
     <script src="./mode-chords.js?v=07139c71" defer></script>
     <script src="./network-model.js?v=d7cbfef8" defer></script>
     <script src="./mode-tetrachords.js?v=234820d0" defer></script>
-    <script src="./app.js?v=6ad59f3d" defer></script>
+    <script src="./app.js?v=c5afa9bf" defer></script>
   </body>
 </html>

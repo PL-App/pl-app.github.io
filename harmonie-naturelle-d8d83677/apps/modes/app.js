@@ -2097,6 +2097,8 @@ const elements = {
   networkSaveButton: document.querySelector("#network-save-button"),
   nodes: document.querySelector("#network-nodes"),
   pageRefresh: document.querySelector("#page-refresh"),
+  selectionKindButton: document.querySelector("#selection-kind-button"),
+  selectionKindMenu: document.querySelector("#selection-kind-switch"),
   primarySelection: document.querySelector("#primary-selection"),
   modesSidebarToggle: document.querySelector("#modes-sidebar-toggle"),
   modesLayout: document.querySelector("#modes-page-panel .network-layout"),
@@ -15212,6 +15214,7 @@ function allMenus() {
   return [
     [elements.selectionSummary, elements.tonicMenuPopover],
     [elements.modeMenuButton, elements.modeMenuPopover],
+    [elements.selectionKindButton, elements.selectionKindMenu], // lot v180
     [elements.activeNetworkButton, elements.activeNetworkMenu],
     [elements.optionsButton, elements.optionsPopover],
     [elements.frettierOptionsButton, elements.frettierOptionsPopover],
@@ -16260,14 +16263,11 @@ function positionModesSidebarToggle() {
     return;
   }
   const host = layout.getBoundingClientRect();
-  const reset = elements.primarySelection.querySelector("#page-refresh")?.getBoundingClientRect();
-  // Lot v173 : la poignée au-dessus de la flèche « précédent », comme l'actualisation au-dessus de « suivant ».
-  const back = elements.primarySelection.querySelector("#history-back")?.getBoundingClientRect?.();
-  const toggleWidth = toggle.getBoundingClientRect?.().width || 25;
-  toggle.style.left = back && back.width
-    ? `${back.left + back.width / 2 - toggleWidth / 2 - host.left}px`
-    : reset ? `${reset.left - host.left - 28}px` : "8px";
-  toggle.style.top = reset ? `${reset.top - host.top}px` : "8px";
+  // Lot v180 : la poignée au milieu du coin que la rangée du haut lui réserve.
+  const corner = elements.primarySelection.querySelector("#panel-choice-corner")?.getBoundingClientRect();
+  const size = toggle.getBoundingClientRect?.().width || 28;
+  toggle.style.left = corner?.width ? `${corner.left + (corner.width - size) / 2 - host.left}px` : "8px";
+  toggle.style.top = corner?.width ? `${corner.top + (corner.height - size) / 2 - host.top}px` : "8px";
 }
 
 function renderModesSidebar() {
@@ -16788,6 +16788,12 @@ function render() {
     const noChords = button.dataset.harmonicView === "accords" && modeCategory() === "melodic";
     button.disabled = noChords;
     button.title = noChords ? "Pas d'accords en vocation mélodique" : "";
+    // Lot v180 : le type courant, écrit dans le bouton du menu.
+    if (button.dataset.harmonicView === state.catalog && elements.selectionKindButton) {
+      const label = document.querySelector("#selection-kind-label");
+      if (label) label.textContent = button.textContent;
+      elements.selectionKindButton.setAttribute("aria-label", `Type : ${button.textContent}`);
+    }
   });
   refreshSoundingIndicators();
   if (typeof syncAnalysisSharedPanel === "function") syncAnalysisSharedPanel(); // lot v161, partie 52
@@ -21127,6 +21133,9 @@ document.addEventListener("click", (event) => {
   if (!elements.modeMenuButton.parentElement.contains(event.target)) {
     closeMenu(elements.modeMenuButton, elements.modeMenuPopover);
   }
+  if (elements.selectionKindButton && !elements.selectionKindButton.parentElement?.contains(event.target)) {
+    closeMenu(elements.selectionKindButton, elements.selectionKindMenu);
+  }
   if (!elements.selectionSummary.parentElement.contains(event.target)) {
     closeMenu(elements.selectionSummary, elements.tonicMenuPopover);
   }
@@ -21189,7 +21198,25 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.querySelectorAll("[data-harmonic-view]").forEach((button) => {
-  button.addEventListener("click", () => switchHarmonicView(button.dataset.harmonicView));
+  button.addEventListener("click", () => {
+    if (elements.selectionKindMenu && !elements.selectionKindMenu.hidden) {
+      closeMenu(elements.selectionKindButton, elements.selectionKindMenu);
+      elements.selectionKindButton.focus?.({ preventScroll: true });
+    }
+    switchHarmonicView(button.dataset.harmonicView);
+  });
+});
+// Lot v180 : type en menu déroulant; flèches haut et bas pour parcourir les types offerts.
+elements.selectionKindButton?.addEventListener("click", () => toggleMenu(elements.selectionKindButton, elements.selectionKindMenu));
+elements.selectionKindMenu?.parentElement?.addEventListener("keydown", (event) => {
+  if (!["ArrowDown", "ArrowUp"].includes(event.key) || elements.selectionKindMenu.hidden) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const choices = [...elements.selectionKindMenu.querySelectorAll("button:not(:disabled)")];
+  const current = choices.indexOf(document.activeElement);
+  const next = current < 0 ? choices.findIndex((button) => button.getAttribute("aria-pressed") === "true")
+    : current + (event.key === "ArrowDown" ? 1 : -1);
+  choices[(next + choices.length) % choices.length]?.focus();
 });
 
 function selectGraphView(choice) {
