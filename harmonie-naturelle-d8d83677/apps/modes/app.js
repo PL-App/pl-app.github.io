@@ -459,6 +459,13 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
     abstractFretPlanId: "tfe-13-13-11-16-9",
     ratios: ["13/12", "9/8", "13/11", "16/13", "81/64", "4/3", "11/8", "3/2", "21/13", "27/16", "16/9", "81/44", "2/1"],
   },
+  // Lot v182 (Simon, 22 décembre 2026) : touche arabe à 27/22, d'après al-Fārābī (pas encore au Traité).
+  {
+    id: "tfe-l13-13f-27-22-81-44",
+    name: "TFE-L13-13F-(27/22–81/44)",
+    abstractFretPlanId: "tfe-13-27-22-81-44",
+    ratios: ["13/12", "9/8", "32/27", "27/22", "4/3", "11/8", "3/2", "14/9", "13/8", "27/16", "16/9", "81/44", "2/1"],
+  },
 ].map(({ id, name, ratios, abstractFretPlanId = null, note = "" }) => {
   if (note) TFP_MODEL_NOTES.set(id, { note });
   return {
@@ -511,6 +518,7 @@ const TFE_FRET_PLAN_PRESETS = [
   { id: "tfe-13-13-12-24-13", name: "TFE-L13-13F-(v13/12–v24/13)" },
   { id: "tfe-13-13-11-21-13", name: "TFE-L13-13F-(13/11–21/13)" },
   { id: "tfe-13-13-11-16-9", name: "TFE-L13-13F-(13/11–v16/9)" },
+  { id: "tfe-13-27-22-81-44", name: "TFE-L13-13F-(27/22–81/44)" },
 ];
 
 function tfeFretPlanPreset(id) {
@@ -774,8 +782,8 @@ const DEFAULT_TFP_NETWORK_CONFIGURATIONS = [
 });
 
 // Menu de choix des touches (Simon, 27 octobre 2026) : ordre de la liste, par limite. Dans chaque limite, la touche de
-// référence d'abord, puis les rangs du classement (intertitres « spécialisées », « transpositions », « autres »,
-// « cases à la limite »). « mm » : largeur de la plus petite case quand elle est sous 9,67 mm (classements 261026).
+// référence d'abord, puis les rangs du classement. Lot v182 : les rangs ne s'affichent plus; ils donnent les étoiles de
+// départ (rang « » : deux; « spécialisées » : une; les autres : aucune), que chacun change dans le menu. « mm » : largeur de la plus petite case quand elle est sous 9,67 mm (classements 261026).
 // Touche active (demande de Simon, 27 octobre 2026) : une seule touche partagée par tous les onglets, gardée dans
 // le navigateur (donc recopiée dans l'espace durable sur la page Claude), comme les modèles sauvegardés.
 const ACTIVE_TOUCH_ID = "touche-active";
@@ -794,60 +802,13 @@ const USER_TFP_ID_PREFIX = "tfp-perso-";
 const ACTIVE_TOUCH_TFE_REFERENCES = { 5: "touche-l5-defaut", 7: "touche-l7-defaut", 11: "touche-l11-defaut", 13: "touche-l13-defaut" };
 const ACTIVE_TOUCH_TFP_REFERENCES = { 5: "tfp-l5c-g5-a", 7: "tfp-l7-a", 11: "tfp-l11-21-20-propose-a", 13: "tfp-l13-g7-a" };
 
-// Notes sommaires des classements (Simon : Bureau\\Guitares\\Phase 3\\261026_Classement_TFE.docx et 261026_Classement_TFP.docx),
-// en deuxième ligne de l'infobulle de chaque touche du menu (28 octobre 2026). Sans les anciennes lettres du Système
-// ni les modèles retirés.
-const TOUCH_TOOLTIP_NOTES = new Map([
-  ["tfe-l5-15f-25-24-75-64-25-16", "La L5 retenue : le diésis 128/125 trois fois, sans aucune note de la famille 32/25* (25/24 : 16/15, 75/64 : 6/5, 25/16 : 8/5) ; 4 orphelines et le plus de modes à plusieurs positions des touches L5 (105)."],
-  ["tfe-l7-15f-15-14-6-5-9-7", "La L7 la plus complète pour les toniques septimales : seule 15F jouable à donner les triades majeures sur la famille 8/7* (B-sh7, F♯-sh7, C♯-sh7, G♯-sh7) et mineures sur la famille 10/7* (D♯, G♯, A♯, E♯), et le plus de tétracordes jouables. Les (16/15–35/32–6/5) et (49/48–35/32–6/5) sont plus idiomatiques."],
-  ["tfe-l13-15f-16-15-11-10-6-5", "La 15F de référence en limite 13 : tout le catalogue, et elle domine les autres 15F L13 sur l'essentiel. Si une seule 15F L13 équipe le trio, c'est celle-là."],
-  ["tfe-l5-14f-32-25-36-25", "Version sous-harmonique de la L5 retenue, pour des cas exceptionnels : le diésis sur la famille 32/25* (5/4 : 32/25, 45/32 : 36/25), utile surtout avec des cordes à vide en 5/4* (sur do♯-h5, la frette 32/25 donne 8/5). Case de 10,83 mm."],
-  ["tfe-l7-15f-49-48-35-32-6-5", "Seule touche à donner 48:49. Avec la (16/15–35/32–6/5), la L7 la plus idiomatique (171 accords en main). 35/32 donne l'harmonique 7 de la famille 5/4* (accords mineurs avec 7/4 sur 10/9, 5/3, 5/4, 15/8, 45/32) et l'harmonique 5 de la famille 7/4*."],
-  ["tfe-l7-15f-16-15-35-32-6-5", "La L7 la plus idiomatique (172 accords en main), sans les familles 8/7* et 10/7*. 35/32 donne l'harmonique 7 de la famille 5/4* (accords mineurs avec 7/4 sur 10/9, 5/3, 5/4, 15/8, 45/32) et l'harmonique 5 de la famille 7/4*."],
-  ["tfe-l7-13f-8-7-10-7", "Triades majeures sur la famille 8/7* (A-sh7, E-sh7, B-sh7, F♯-sh7) et mineures sur la famille 10/7* (C♯, G♯, D♯, A♯), réseau L5 + L7 complet en 13 frettes."],
-  ["tfe-l13-13f-11-10", "12F plus 11/10 : aucun neutre de plus que la 12F (sans 6/5, pas de Bayati 11/10 sur les toniques h3)."],
-  ["tfe-l13-13f-13-12", "12F plus 13/12 : plus de positions, Hicaz et Bayati 13/12 sur les toniques h3."],
-  ["tfe-l13-15f-11-10-6-5-13-10", "La 15F de couleur, sœur de la (16/15–11/10–6/5) : mêmes modes, mais plus de neutres (44, Saba compris, le plus jusqu'à 15 frettes) et seule 15F avec 13/10 sur toutes les toniques h3. Point faible : moins jouable (132 accords en main contre 147, 90 modes à plusieurs positions contre 125, 18 orphelines contre 14)."],
-  ["tfe-l13-15f-16-15-11-10-6-5-11-6", "La touche du plan avec 11/6 au lieu de 15/8 : septième neutre au lieu de la sensible, et Rast sur la quinte de chaque corde (3/2 5/3 11/6 2). Mêmes 36 neutres, Rast sur 10 toniques au lieu de 9 ; perd la sensible, 22 modes et un Bayati complet (D♯-h5)."],
-  ["tfe-l13-16f-16-15-11-10-6-5-14-9-11-6", "La précédente plus 14/9 : même couleur (septième neutre 11/6, Rast sur la quinte de chaque corde), 37 neutres, 28/27–11/9 sur 8 toniques et 10 modes de plus (271)."],
-  ["tfe-l13-19f-21-20-defaut", "9/8 : 8/7 = 9,03 mm. Le solo le plus complet : seule touche à réunir la limite 13 complète et les triades des familles 8/7* (A-sh7, E-sh7, B-sh7, F♯-sh7, C♯-sh7) et 10/7*, avec le plus d'accords en main de la liste (181)."],
-  ["tfe-l5-15f-75-64-32-25-36-25", "Le diésis 128/125 trois fois (75/64 : 6/5, 5/4 : 32/25, 45/32 : 36/25), dont deux sur la famille 32/25*."],
-  ["tfe-l5-diesis-14f-defaut", "La 15F-(25/24–75/64–25/16) sans 75/64 : le diésis deux fois (25/24 : 16/15, 25/16 : 8/5)."],
-  ["tfe-l5-14f-75-64-32-25", "Le diésis 128/125 deux fois (75/64 : 6/5, 5/4 : 32/25), case de 12,19 mm."],
-  ["tfe-l7-12f-21-20-7-5-propose", "12F pont entre limite 5 et limite 7 : 13 modes L5 et 11 L7."],
-  ["tfe-l7-14f-35-32-6-5", "Tous les modes L5 et L7 en 14 frettes, avec 35/32 (harmonique 7 de la famille 5/4*) et la case la plus large de la liste (15,48 mm)."],
-  ["tfe-l13-15f-defaut", "La plus guitaristique des 15F L13 (151 accords en main), 25 neutres."],
-  ["tfe-l13-15f-16-15-defaut", "Bayati (Éolien L11) complet sur chaque tonique h3, comme la (16/15–11/10–6/5) ; la case la plus large des 15F L13 (12,50 mm)."],
-  ["tfe-3-5-7-13-12f-defaut", "La 12F de jeu (positions, 2 orphelines), sans 11/8 ni 15/8 ; fragile sur Orkney."],
-  ["tfe-l13-12f-14-9", "La 12F L13 confortable : 14/9 au lieu de 5/3."],
-  ["tfe-l7-15f-8-7-6-5-10-7", "9/8 : 8/7 = 9,03 mm. Intéressante quand même : mêmes accords des familles 8/7* et 10/7* que la 13F-(v8/7–v10/7), un peu plus dense."],
-  ["tfe-l13-18f-defaut", "13/12 : 11/10 = 9,09 mm. Intéressante quand même : solo dense (299 modes, 151 accords en main)."],
-  ["tfe-l13-15f-13-12-11-10-6-5", "13/12 : 11/10 = 9,09 mm. Seule 15F avec 13/12 et 11/10 ensemble ; sinon dominée par la 15F-(16/15–11/10–6/5)."],
-  ["tfe-l13-19f-25-24-defaut", "11/8 : 7/5 = 8,44 mm. Plus d'accords et de neutres que la 19F-(9/7)."],
-  ["tfe-l13-21f-defaut", "13/12 : 11/10 = 9,09 mm. Le plus de neutres de la liste (49)."],
-  ["tfe-l13-20f-defaut", "13/12 : 11/10 = 9,09 mm. Dominée par la 21F."],
-  ["tfp-l5c-g5-a", "La TFP la plus riche en accords (80, dont 59 en main)."],
-  ["tfp-l5-diesis-a", "Seule TFP avec 25/24 et 25/16 : 3 modes et 15 accords absents des autres ; le réseau L5 élargi. Le diésis enharmonique en combinant deux guitares."],
-  ["tfp-l7-a", "La référence septimale, un des réseaux les plus denses."],
-  ["tfp-l7c-d7g7-e", "La référence septimale, un des réseaux les plus denses."],
-  ["tfp-l13d-d7g7-e", "La TFP la plus riche en neutres (Bayati, Rast) ; la paire 11/8–11/6 voyage à la quinte."],
-  ["tfp-l7-16-15-6-5-8-5-a", "Très jouable (70 accords), mais l'apport le plus faible des spécialisées."],
-  ["tfp-l13-13-12-4-3-a", "Seule double 13 praticable ; la limite 13 pure (6 neutres)."],
-  ["tfp-l5-h5-b5-fs", "La L5 décalée d'un comma vers les toniques h5 : majeures et mineures sur B-h5, F♯-h5, C♯-h5. E n'y est pas tonique ; loup entre B et E aigu. Remplacée en partie par TFP-L5-(25/24–25/16)-G5 (A)."],
-  ["tfp-l5-h5-e5b5-b", "Trois cordes ajustées. Accords à vide de E-h5 majeur, mineur et lydien ; quatre cordes aiguës justes, loup entre E grave et A. Remplacée en partie par TFP-L5-(25/24–25/16)-G5 (A)."],
-  ["tfp-l7-sh7-e7b7-b", "Trois cordes ajustées. Majeurs 8/7* sur B-sh7, E-sh7, F♯-sh7 ; mineurs 10/7* sur D♯ et G♯, à 10/7 au-dessus de A et D à vide (A♯ est aussi à 10/7 de E). Accords à vide sur E-sh7 et B-sh7. Combinée à la D5G5, couvre cinq majeurs 8/7* et quatre mineurs 10/7* sans doublon."],
-  ["tfp-l7-sh7-g5b7-fs", "Majeurs 8/7* sur B-sh7, F♯-sh7, C♯-sh7 ; mineurs 10/7* sur D♯ et A♯, à 10/7 au-dessus de A et E à vide. Le moins d'avantages des trois sh7 : double en partie la E7B7, cordes à vide peu consonantes (loups D–G et B–E)."],
-  ["tfp-l7-sh7-d5g5-cs", "Majeurs 8/7* sur F♯-sh7, C♯-sh7, G♯-sh7 ; mineurs 10/7* sur A♯ et E♯, sans lien simple avec les cordes à vide. La meilleure scordatura : cordes à vide les plus consonantes (un seul loup, A–D), E et B à vide en fonction 7 de la tonique (7/6 et 7/4). Combinée à la E7B7, couvre cinq majeurs 8/7* et quatre mineurs 10/7* sans doublon. Même scordatura que la L11-(33/32)-sh5-D5G5."],
-  ["tfp-l11-33-32-sh5-d5g5-c", "Bayati et Maj-9L11 sur D, Min-30L11 sur E et B. Même scordatura que la L7-sh7-D5G5."],
-  ["tfp-l13-13-12-27-16-sh7-e7g13b7-b", "Quatre cordes ajustées. Le 12L13 (Phryg et Phryg3) sur B-sh7 et F♯-sh7, avec 7 modes L13 ; donne aussi les majeurs 8/7* sur B-sh7 et F♯-sh7 et le mineur 10/7* sur D♯."],
-  ["tfp-l13-14-9-11-6-sh7-e7b7-b", "Trois cordes ajustées. Seule à donner quatre modes L13, 7♭13 et add♭6 sur E-sh7, et le Phrygien ♭4 L13 sur 40/21 ; donne aussi les majeurs 8/7* sur E-sh7 et B-sh7 et le mineur 10/7* sur G♯. Ses deux harmoniques 11 (33/32, 11/8) donnent du matériau 8/7* peu utile."],
-  ["tfp-l11-21-20-propose-a", "Référence L11 en TFP, un des réseaux les plus denses (21 modes, 38 modulations, 52 accords), mais seulement deux modes qui lui sont propres par rapport aux TFP retenues (Lydien dominant ♭6 L11 et Éolien ♯4 L11 sur A)."],
-  ["tfp-l7-septimal-a", "35/24 : 3/2 = 9,29 mm. Un seul mode, aucune modulation."],
-  ["tfp-l13-g7-a", "13/8 : 5/3 = 8,75 mm. Intéressante quand même : 21 modes, 50 accords. 21/20, 11/8 et 13/8 n'ont ni quinte ni quarte dans l'échelle."],
-  ["tfp-l13e-d7g7-e", "13/8 : 5/3 = 8,75 mm. Aucune note isolée : 13/12 a sa quinte, 11/8 sa quarte."],
-  ["tfp-l13-13-12-4-3-13-9-5-3-a", "13/8 : 5/3 = 8,75 mm. Chaîne de quintes 13/9–13/12–13/8."],
-]);
-const TOUCH_MENU_RANKS = ["", "spécialisées", "transpositions", "autres", "cases à la limite"];
+// Étoiles des touches (Simon, 22 décembre 2026, 9 h 25) : deux aussi pour les modèles turcs, arabes et persans.
+const TOUCH_STARS_STORE_KEY = "harmonie-naturelle-etoiles-touches-v1";
+const TOUCH_RANK_STARS = { "": 2, "spécialisées": 1 };
+const TOUCH_MAQAM_MODELS = ["tfe-l13-15f-12-11-16-9", "tfe-l13-13f-13-12-11-9", "tfe-l13-13f-27-22-81-44", "tfe-l13-13f-13-11-16-9",
+  "tfp-l11-12-11-18-11-g5-e", "tfp-l13-13-12-11-9-e", "tfp-l13-21-13-11-6-e"];
+// Scordatura TFE accordée un ton plus bas : ses six cordes, pour savoir que l'interrupteur est allumé.
+const TFE_LOWERED_STORE_KEY = "harmonie-naturelle-tfe-un-ton-plus-bas-v1";
 const TOUCH_MENU_CATALOG = {
   tfp: [
     [5, "", ["tfp-l5c-g5-a", "tfp-l5-d5g5-e", "tfp-l5-diesis-a"]],
@@ -883,6 +844,7 @@ const TOUCH_MENU_CATALOG = {
     [13, "autres", ["tfe-l13-14f-16-15-11-10", "tfe-l13-15f-defaut", "tfe-l13-15f-16-15-11-10-6-5-11-6", "tfe-l13-15f-16-15-defaut", "tfe-3-5-7-13-12f-defaut",
       "tfe-l13-12f-14-9",
       "tfe-l13-13f-13-12-11-9", "tfe-l13-13f-13-12-24-13", "tfe-l13-13f-13-11-21-13", "tfe-l13-13f-13-11-16-9",
+      "tfe-l13-13f-27-22-81-44",
       "tfe-l13-15f-12-11-18-11", "tfe-l13-15f-12-11-16-9"]],
     [13, "cases à la limite", [["tfe-l13-18f-defaut", 9.09], ["tfe-l13-15f-13-12-11-10-6-5", 9.09], ["tfe-l13-19f-25-24-defaut", 8.44],
       ["tfe-l13-21f-defaut", 9.09], ["tfe-l13-20f-defaut", 9.09]]],
@@ -21363,13 +21325,12 @@ sizeTimbreSelect();
 document.fonts?.ready.then(sizeTimbreSelect).catch(() => {});
 renderFullscreenToggle();
 // ---------- Menu des touches du Frettier (Simon, 27 et 28 octobre 2026) ----------
-// Un menu déroulant ancré sous le champ (étiquette « Touche », à la place du bouton Réseau) : une seule liste, rangée
-// par limite (titres en couleur) puis par rang du classement (TOUCH_MENU_CATALOG), largeurs sous le seuil en rouge.
-// Infobulle sur deux lignes : les rapports, puis la note sommaire du classement (TOUCH_TOOLTIP_NOTES). Filtres : trois
-// petits menus nommés sur une ligne, « Limite », « Tonique », « Scordatura » (TFE : Limite seulement), « Toutes » par
-// défaut, mémorisés. En tête, toujours, la dernière touche travaillée. En TFE, « Touches enregistrées » à la fin (sauf
-// celles qui portent le nom d'une touche du catalogue). En TFP, une case « Réseau » par touche (menu des réseaux des
-// autres onglets), sous une case maîtresse « Réseau » qui coche ou décoche les touches affichées.
+// Un menu déroulant ancré sous le champ : une seule liste, rangée par limite (titres en couleur), les plus étoilées
+// d'abord, puis l'ordre de l'annexe G; largeurs sous le seuil en rouge. Lot v182 (Simon, 22 décembre 2026) : des boutons
+// allumés ou éteints filtrent la liste (limites en couleur, étoiles, cases étroites, touches enregistrées); en TFP, les menus
+// Tonique et Scordatura restent. « Un ton plus bas » vaut pour la touche en cours, pour celle qu'on choisit et, en TFP, pour
+// la case « Réseau ». Infobulle : les rapports et la plus petite case, avec le code d'une touche au nom choisi. « Réseau » :
+// une case par TFP et par touche enregistrée; plus de case qui coche tout.
 
 let touchPickerScordaturas = []; // scordaturas du Frettier (message du cadre)
 const TOUCH_MENU_STORE_KEY = "harmonie-naturelle-menu-touches-v2";
@@ -21378,16 +21339,43 @@ const TOUCH_MENU_LIMITS = [5, 7, 11, 13];
 // une transposée (décalée d'un comma).
 const TOUCH_MENU_TONICS = [["la", "1/1"], ["mi", "3/2"], ["ré", "4/3"], ["si", "9/8"], ["transposées", null]];
 const touchPicker = {
-  scope: "tfe", open: false, menu: null, opener: null, highlighted: null, filters: { limit: "", tonic: "", scordatura: "" },
+  scope: "tfe", open: false, menu: null, opener: null, highlighted: null, order: null,
+  filters: { off: [], tonic: "", scordatura: "" },
 };
+// Filtres éteints (tout est allumé au départ) : limites, étoiles, cases étroites, touches enregistrées.
+const TOUCH_MENU_CHIPS = ["L5", "L7", "L11", "L13", "e2", "e1", "e0", "etroites", "enregistrees"];
+
+// ---------- Étoiles (0, 1 ou 2), gardées dans le navigateur ----------
+
+function readTouchStars() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(TOUCH_STARS_STORE_KEY) || "{}");
+    return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+  } catch { return {}; }
+}
+
+function defaultTouchStars(entry) {
+  if (entry.saved) return 0;
+  return TOUCH_MAQAM_MODELS.includes(entry.id) ? 2 : TOUCH_RANK_STARS[entry.rank] ?? 0;
+}
+
+function touchStars(entry, stored = readTouchStars()) {
+  return [0, 1, 2].includes(stored[entry.id]) ? stored[entry.id] : defaultTouchStars(entry);
+}
+
+function setTouchStars(entry, stars) {
+  const stored = readTouchStars();
+  if (stars === defaultTouchStars(entry)) delete stored[entry.id]; else stored[entry.id] = stars;
+  try { localStorage.setItem(TOUCH_STARS_STORE_KEY, JSON.stringify(stored)); } catch { /* facultatif */ }
+}
 
 function touchMenuLoadFilters(scope) {
-  const defaults = { limit: "", tonic: "", scordatura: "" };
+  const defaults = { off: [], tonic: "", scordatura: "" };
   try {
     const stored = JSON.parse(localStorage.getItem(TOUCH_MENU_STORE_KEY) || "{}")?.[scope];
     if (stored && typeof stored === "object") {
       return {
-        limit: TOUCH_MENU_LIMITS.includes(Number(stored.limit)) ? Number(stored.limit) : "",
+        off: Array.isArray(stored.off) ? TOUCH_MENU_CHIPS.filter((chip) => stored.off.includes(chip)) : [],
         tonic: scope === "tfp" && TOUCH_MENU_TONICS.some(([name]) => name === stored.tonic) ? stored.tonic : "",
         scordatura: scope === "tfp" && typeof stored.scordatura === "string" ? stored.scordatura : "",
       };
@@ -21502,52 +21490,99 @@ function touchMenuCurrentId(scope = frettierUiState.fretboardType === "tfp" ? "t
   return networkManager.activeId;
 }
 
-/** Infobulle d'une touche : les rapports, puis (s'il y en a une) la note sommaire du classement, précédée de la source. */
+/** Infobulle : le code d'une touche au nom choisi, les rapports, la plus petite case avec ses deux frettes ou ses deux notes;
+ *  l'auteur de l'échelle quand elle n'est pas de Simon. */
 function touchMenuTooltip(entry) {
-  const ratios = touchMenuRatios(entry.preset).join(" ");
-  const scope = entry.preset.scope === "tfp" ? "tfp" : "tfe";
-  // Touche enregistrée ou dernière touche travaillée : la note du modèle du catalogue aux mêmes frettes (même échelle).
-  let id = entry.id;
-  if (entry.saved || entry.current) {
-    const key = scope === "tfe" ? activeTouchFrets(entry.preset.savedFrettierSnapshot ?? {}).join(" ")
-      : `${entry.preset.generatorRatio}|${touchMenuRatios(entry.preset).join(" ")}`;
-    id = touchMenuEntries(scope).find((candidate) => !candidate.saved && (scope === "tfe"
-      ? activeTouchRatios(candidate.preset).join(" ") === key
-      : `${candidate.preset.generatorRatio}|${touchMenuRatios(candidate.preset).join(" ")}` === key))?.id ?? id;
-  }
-  // Deuxième ligne : la note sommaire des Word de classement 261026; en TFP, la source (auteurs) devant. Une TFE sans
-  // note de classement garde sa remarque de modèle, sans la mention « Ajoutée à l'essai … » (ancienne règle).
-  const model = typeof TFP_MODEL_NOTES !== "undefined" ? TFP_MODEL_NOTES.get(id)?.note ?? "" : "";
-  const summary = TOUCH_TOOLTIP_NOTES.get(id) ?? "";
-  const note = scope === "tfp" ? [model, summary].filter(Boolean).join(" ")
-    : summary || model.replace(/Ajoutée à l['’]essai[^.;]*[.;]?\s*(à confirmer à l['’]audit des modèles\.)?\s*/gi, "").trim();
-  // Lot v179 (Simon, 20 décembre 2026) : nom complet en tête quand il dit plus que le nom; plus petit pas et case.
-  const fullName = touchFullName(entry.preset, entry.name);
-  return [fullName === entry.name ? "" : fullName, ratios, touchSmallestText(entry.preset), note].filter(Boolean).join("\n");
+  const personal = !touchNameBase(entry.name);
+  return [personal ? touchFullName(entry.preset, entry.name) : "", touchMenuRatios(entry.preset).join(" "),
+    touchSmallestCellText(entry.preset), touchMenuAuthor(entry)].filter(Boolean).join("\n");
+}
+
+function touchMenuAuthor(entry) {
+  const note = TFP_MODEL_NOTES.get(namedTfpModelId(entry.id))?.note ?? "";
+  return entry.preset.scope === "tfp" && /^\S+(?: \S+)? (?:de |d’)\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+\.$/u.test(note) ? note : "";
 }
 
 function touchMenuWidthLabel(width) {
   return `${width.toFixed(2).replace(".", ",")} mm`;
 }
 
-/** Plus de tête « Dernière touche travaillée » (Simon, 4 novembre 2026) : le champ la montre déjà; la touche en cours
- *  est marquée à sa place dans la liste (touchMenuCurrentId). */
-function touchMenuCurrentEntry() {
-  return null;
+function touchMenuFretCount(entry) {
+  return Number(/^TFE-L\d+-(\d+)F/.exec(entry.name)?.[1] ?? 0);
+}
+
+/** Ordre de la liste, fixé à l'ouverture (une étoile changée ne fait pas sauter la ligne sous la souris) : par limite, les
+ *  plus étoilées d'abord, puis l'annexe G (TFE : nombre de frettes); les touches enregistrées à la fin. */
+function touchMenuOrder(scope) {
+  const stored = readTouchStars();
+  return touchMenuEntries(scope).map((entry, index) => ({ entry, index, stars: touchStars(entry, stored) }))
+    .sort((first, second) => Number(Boolean(first.entry.saved)) - Number(Boolean(second.entry.saved))
+      || (first.entry.saved ? 0 : first.entry.limit - second.entry.limit) || second.stars - first.stars
+      || (first.entry.saved ? 0 : touchMenuFretCount(first.entry) - touchMenuFretCount(second.entry)) || first.index - second.index)
+    .map(({ entry, stars }) => ({ id: entry.id, stars }));
 }
 
 function touchMenuVisibleEntries() {
-  const { limit, tonic, scordatura } = touchPicker.filters;
-  const current = touchMenuCurrentEntry(touchPicker.scope);
-  return [...(current ? [current] : []), ...touchMenuEntries(touchPicker.scope).filter((entry) => {
-    if (limit && entry.limit !== limit) return false;
-    if (touchPicker.scope === "tfp" && tonic && touchMenuTonic(entry.preset) !== tonic) return false;
-    if (touchPicker.scope === "tfp" && scordatura && touchMenuScordatura(entry.preset) !== scordatura) return false;
-    return true;
-  })];
+  const { off, tonic, scordatura } = touchPicker.filters;
+  const lit = (chip) => !off.includes(chip);
+  const byId = new Map(touchMenuEntries(touchPicker.scope).map((entry) => [entry.id, entry]));
+  if (!touchPicker.order) touchPicker.order = touchMenuOrder(touchPicker.scope);
+  // Étoiles prises à l'ouverture : la ligne qu'on vient de changer ne disparaît pas aussitôt.
+  return touchPicker.order.flatMap(({ id, stars }) => {
+    const entry = byId.get(id);
+    if (!entry) return [];
+    if (TOUCH_MENU_LIMITS.includes(entry.limit) && !lit(`L${entry.limit}`)) return [];
+    if (entry.saved ? !lit("enregistrees") : !lit(`e${stars}`)) return [];
+    if (entry.width && !lit("etroites")) return [];
+    if (touchPicker.scope === "tfp" && tonic && touchMenuTonic(entry.preset.loweredFrom ? { ...entry.preset, loweredFrom: null,
+      generatorRatio: multiplyAndReduce(entry.preset.generatorRatio, "9/8") } : entry.preset) !== tonic) return [];
+    if (touchPicker.scope === "tfp" && scordatura && touchMenuScordatura(entry.preset) !== scordatura) return [];
+    return [entry];
+  });
 }
 
-/** Petit menu nommé (« Limite », « Tonique », « Scordatura ») : « Toutes » puis les valeurs. */
+/** Filtre à cliquer : allumé, ses touches sont dans la liste; éteint, elles en sont retirées. */
+function touchMenuChip(chip, text, title) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "touch-menu-chip";
+  button.dataset.touchChip = chip;
+  const lit = !touchPicker.filters.off.includes(chip);
+  button.setAttribute("aria-pressed", String(lit));
+  button.title = `${title} : ${lit ? "affichées" : "masquées"}`;
+  if (/^L\d+$/.test(chip)) appendColorizedNetworkLabel(button, text); else button.textContent = text;
+  button.addEventListener("click", () => {
+    const off = new Set(touchPicker.filters.off);
+    if (off.has(chip)) off.delete(chip); else off.add(chip);
+    touchPicker.filters.off = TOUCH_MENU_CHIPS.filter((name) => off.has(name));
+    touchPicker.order = null;
+    touchMenuSaveFilters();
+    renderTouchMenuFilters();
+    renderTouchMenuList();
+    touchPicker.menu.querySelector(`[data-touch-chip="${chip}"]`)?.focus();
+  });
+  return button;
+}
+
+/** Interrupteur « Un ton plus bas » : toute la guitare accordée 9/8 plus bas; les frettes ne changent pas. */
+function touchMenuLoweredSwitch() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "touch-menu-chip touch-menu-lowered";
+  const lowered = touchLowered();
+  button.setAttribute("aria-pressed", String(lowered));
+  button.textContent = "Un ton plus bas";
+  button.title = lowered ? "Revenir à l’accord d’origine" : "Accorder toute la guitare un ton (9/8) plus bas";
+  button.addEventListener("click", () => {
+    setTouchLowered(!lowered);
+    renderTouchMenuFilters();
+    renderTouchMenuList();
+    touchPicker.menu.querySelector(".touch-menu-lowered")?.focus();
+  });
+  return button;
+}
+
+/** Petit menu nommé (« Tonique », « Scordatura ») : « Toutes » puis les valeurs. */
 function touchMenuFilterSelect(name, key, options) {
   const label = document.createElement("label");
   label.className = "touch-menu-filter";
@@ -21564,7 +21599,8 @@ function touchMenuFilterSelect(name, key, options) {
   });
   select.value = String(touchPicker.filters[key] ?? "");
   select.addEventListener("change", () => {
-    touchPicker.filters[key] = key === "limit" && select.value ? Number(select.value) : select.value;
+    touchPicker.filters[key] = select.value;
+    touchPicker.order = null;
     touchMenuSaveFilters();
     renderTouchMenuFilters();
     renderTouchMenuList();
@@ -21582,10 +21618,11 @@ function ensureTouchMenu() {
   menu.setAttribute("aria-label", "Choisir une touche");
   menu.innerHTML = `<div class="touch-menu-filters">
       <div class="touch-menu-chips" role="group" aria-label="Filtres"></div>
+      <div class="touch-menu-line"></div>
     </div>
     <div class="touch-menu-list" role="listbox" tabindex="-1" aria-label="Touches"></div>`;
   menu.addEventListener("keydown", handleTouchMenuKey);
-  // Échap ferme le menu même quand le focus a quitté la liste (case cochée redessinée).
+  // Échap ferme le menu même quand le focus a quitté la liste.
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !touchPicker.open || menu.contains(event.target)) return;
     event.preventDefault(); event.stopPropagation(); closeTouchPicker();
@@ -21604,7 +21641,7 @@ function ensureTouchMenu() {
 function positionTouchMenu() {
   const menu = touchPicker.menu;
   const anchor = elements.activeNetworkButton.getBoundingClientRect();
-  const width = Math.min(touchPicker.scope === "tfp" ? 480 : 400, window.innerWidth - 16); // TFP : trois filtres entiers (28 octobre 2026)
+  const width = Math.min(520, window.innerWidth - 16);
   menu.style.width = `${width}px`;
   menu.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8))}px`;
   menu.style.top = `${anchor.bottom + 4}px`;
@@ -21612,44 +21649,46 @@ function positionTouchMenu() {
 }
 
 function renderTouchMenuFilters() {
-  const container = touchPicker.menu.querySelector(".touch-menu-chips");
-  const filters = [touchMenuFilterSelect("Limite", "limit", TOUCH_MENU_LIMITS.map((limit) => [limit, `L${limit}`]))];
-  if (touchPicker.scope === "tfp") {
-    filters.push(touchMenuFilterSelect("Tonique", "tonic", TOUCH_MENU_TONICS.map(([name]) => [name, name])));
+  const tfp = touchPicker.scope === "tfp";
+  const separator = () => Object.assign(document.createElement("span"), { className: "touch-menu-separator" });
+  touchPicker.menu.querySelector(".touch-menu-chips").replaceChildren(
+    ...TOUCH_MENU_LIMITS.map((limit) => touchMenuChip(`L${limit}`, `L${limit}`, `Touches de limite ${limit}`)), separator(),
+    touchMenuChip("e2", "★★", "Touches à deux étoiles"), touchMenuChip("e1", "★", "Touches à une étoile"),
+    touchMenuChip("e0", "☆", "Touches sans étoile"), separator(),
+    touchMenuChip("etroites", "< 9,67 mm", "Touches qui ont une case sous 9,67 mm"),
+    touchMenuChip("enregistrees", "Enregistrées", "Touches enregistrées"));
+  const line = [];
+  if (tfp) {
+    line.push(touchMenuFilterSelect("Tonique", "tonic", TOUCH_MENU_TONICS.map(([name]) => [name, name])));
     const order = TFP_SCORDATURA_CONFIGURATIONS.map((item) => item.label);
     const present = [...new Set(touchMenuEntries("tfp").map((entry) => touchMenuScordatura(entry.preset)))]
       .sort((first, second) => (first === "sans") - (second === "sans") || order.indexOf(first) - order.indexOf(second));
-    filters.push(touchMenuFilterSelect("Scordatura", "scordatura", present.map((label) => [label, label])));
+    line.push(touchMenuFilterSelect("Scordatura", "scordatura", present.map((label) => [label, label])));
   }
-  container.replaceChildren(...filters);
-  touchPicker.menu.querySelector(".touch-menu-network-all")?.remove();
-  if (touchPicker.scope !== "tfp") return;
-  // « Réseau » : titre de la colonne des cases, avec une case maîtresse pour les touches affichées.
-  const all = document.createElement("label");
-  all.className = "touch-menu-network-all";
-  all.title = "Cocher ou décocher « Réseau » pour toutes les touches affichées";
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.setAttribute("aria-label", "Réseau : toutes les touches affichées");
-  const shown = () => touchMenuVisibleEntries().filter((entry) => !entry.current && !entry.saved).map((entry) => entry.id);
-  const sync = () => {
-    // Case maîtresse dans la colonne des cases : la barre de défilement de la liste décale les lignes.
-    const list = touchPicker.menu.querySelector(".touch-menu-list");
-    if (list) all.style.marginRight = `${2 + list.offsetWidth - list.clientWidth}px`;
-    const ids = shown();
-    const listed = ids.filter((id) => tfpNetworkListed(id)).length;
-    box.checked = Boolean(ids.length) && listed === ids.length;
-    box.indeterminate = listed > 0 && listed < ids.length;
+  line.push(touchMenuLoweredSwitch());
+  touchPicker.menu.querySelector(".touch-menu-line").replaceChildren(...line);
+}
+
+/** Étoiles d'une ligne : un clic passe de aucune à une, à deux, puis à aucune. */
+function touchMenuStarButton(entry) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "touch-menu-stars";
+  const draw = () => {
+    const stars = touchStars(entry);
+    button.dataset.stars = String(stars);
+    button.textContent = ["☆", "★", "★★"][stars];
+    const text = ["Aucune étoile", "Une étoile", "Deux étoiles"][stars];
+    button.title = `${text} (cliquer pour changer)`;
+    button.setAttribute("aria-label", `${entry.name} : ${text.toLowerCase()}`);
   };
-  box.addEventListener("change", () => {
-    setTfpNetworkListed(shown(), box.checked);
-    renderTouchMenuList();
-    sync();
+  draw();
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setTouchStars(entry, (touchStars(entry) + 1) % 3);
+    draw();
   });
-  all.append("Réseau", box);
-  touchPicker.syncNetworkAll = sync;
-  sync();
-  container.after(all);
+  return button;
 }
 
 function touchMenuHeading(className, text, colorized = false) {
@@ -21661,40 +21700,73 @@ function touchMenuHeading(className, text, colorized = false) {
   return heading;
 }
 
+/** Case « Réseau » d'une ligne : état et effet, selon la touche (TFP du catalogue, un ton plus bas, ou touche enregistrée). */
+function touchMenuListed(entry) {
+  if (entry.saved) return !touchHiddenFromNetworks(entry.id);
+  return touchLowered() ? tfpLoweredListed(entry.preset) : tfpNetworkListed(entry.id);
+}
+
+function setTouchMenuListed(entry, listed) {
+  if (entry.saved) setTouchHiddenFromNetworks(entry.id, !listed);
+  else if (touchLowered()) setTfpLoweredListed(entry.preset, listed);
+  else { setTfpNetworkListed([entry.id], listed); renderFrettierListButton(); return; }
+  renderActiveNetworkSelector();
+}
+
+function touchMenuNetworkBox(entry) {
+  const label = document.createElement("label");
+  label.className = "touch-menu-network";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  const draw = () => {
+    box.checked = touchMenuListed(entry);
+    label.title = box.checked ? "Retirer de la liste des réseaux" : "Ajouter à la liste des réseaux";
+  };
+  box.setAttribute("aria-label", `${entry.name} : dans la liste des réseaux`);
+  draw();
+  box.addEventListener("click", (event) => event.stopPropagation());
+  box.addEventListener("change", () => { setTouchMenuListed(entry, box.checked); draw(); });
+  label.addEventListener("click", (event) => event.stopPropagation());
+  label.append(box);
+  return label;
+}
+
 function renderTouchMenuList() {
   const list = touchPicker.menu.querySelector(".touch-menu-list");
   const entries = touchMenuVisibleEntries();
   const currentId = touchMenuCurrentId(touchPicker.scope);
+  const tfp = touchPicker.scope === "tfp";
+  const lowered = tfp && touchLowered();
   if (!entries.some((entry) => entry.id === touchPicker.highlighted)) {
     touchPicker.highlighted = entries.find((entry) => entry.id === currentId)?.id ?? entries[0]?.id ?? null;
   }
   list.replaceChildren();
   let group = null;
-  let rank = null;
   entries.forEach((entry) => {
-    const key = entry.current ? "current" : entry.saved ? "saved" : entry.limit;
+    const key = entry.saved ? "saved" : entry.limit;
     if (key !== group) {
+      const heading = touchMenuHeading("touch-menu-limit", entry.saved ? "Touches enregistrées" : `L${entry.limit}`, !entry.saved);
+      // « Réseau » : titre de la colonne des cases, une fois : en tête (TFP), aux touches enregistrées (TFE).
+      if (tfp ? group === null : entry.saved) {
+        const column = document.createElement("span");
+        column.className = "touch-menu-column";
+        column.textContent = "Réseau";
+        heading.append(column);
+      }
       group = key;
-      rank = "";
-      list.append(touchMenuHeading(`touch-menu-limit${entry.current ? " is-head" : ""}`,
-        entry.current ? "Dernière touche travaillée" : entry.saved ? "Touches enregistrées" : `L${entry.limit}`,
-        !entry.current && !entry.saved));
-    }
-    if (!entry.saved && !entry.current && entry.rank !== rank) {
-      rank = entry.rank;
-      if (rank) list.append(touchMenuHeading("touch-menu-rank", rank));
+      list.append(heading);
     }
     const option = document.createElement("div");
-    option.className = `touch-menu-option${entry.current ? " is-head" : ""}`;
+    option.className = "touch-menu-option";
     option.id = `touch-menu-${entry.id}`;
     option.dataset.touchId = entry.id;
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", String(entry.id === touchPicker.highlighted));
-    option.classList.toggle("is-current", entry.current || entry.id === currentId);
+    option.classList.toggle("is-current", entry.id === currentId);
     option.title = touchMenuTooltip(entry);
     const name = document.createElement("span");
     name.className = "touch-menu-name";
-    appendColorizedNetworkLabel(name, entry.name);
+    appendColorizedNetworkLabel(name, lowered && !entry.saved ? `${entry.name} · un ton plus bas` : entry.name);
     option.append(name);
     if (entry.width) {
       const width = document.createElement("span");
@@ -21702,34 +21774,14 @@ function renderTouchMenuList() {
       width.textContent = touchMenuWidthLabel(entry.width);
       option.append(width);
     }
-    // TFP, et touches enregistrées TFE (5 novembre 2026) : case « Réseau » — cochée, la touche figure dans le menu des
-    // réseaux des autres onglets; décochée (ou « Retirer de la liste » dans ce menu), elle reste ici.
-    const tfeSaved = touchPicker.scope === "tfe" && entry.saved;
-    if ((touchPicker.scope === "tfp" || tfeSaved) && !entry.current) {
-      const label = document.createElement("label");
-      label.className = "touch-menu-network";
-      label.title = "Afficher dans le menu des réseaux (onglets Modes, Analyse, Sommaire)";
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      const hideable = tfeSaved || isNamedTfpId(entry.id); // lot v181 : une touche nommée se retire sans être effacée
-      box.checked = hideable ? !touchHiddenFromNetworks(entry.id) : tfpNetworkListed(entry.id);
-      box.setAttribute("aria-label", `Afficher ${entry.name} dans le menu des réseaux`);
-      box.addEventListener("click", (event) => event.stopPropagation());
-      box.addEventListener("change", () => {
-        if (hideable) { setTouchHiddenFromNetworks(entry.id, !box.checked); renderActiveNetworkSelector(); return; }
-        setTfpNetworkListed([entry.id], box.checked); touchPicker.syncNetworkAll?.();
-      });
-      label.addEventListener("click", (event) => event.stopPropagation());
-      label.append(box);
-      option.append(label);
-    }
+    option.append(touchMenuStarButton(entry));
+    if (tfp || entry.saved) option.append(touchMenuNetworkBox(entry));
     option.addEventListener("mousemove", () => { if (touchPicker.highlighted !== entry.id) highlightTouchMenu(entry.id); });
     option.addEventListener("click", () => chooseTouchMenuEntry(entry));
     list.append(option);
   });
-  if (entries.length <= 1) list.append(touchMenuHeading("touch-menu-empty", "Aucune touche pour ces filtres"));
+  if (!entries.length) list.append(touchMenuHeading("touch-menu-empty", "Aucune touche pour ces filtres"));
   list.setAttribute("aria-activedescendant", touchPicker.highlighted ? `touch-menu-${touchPicker.highlighted}` : "");
-  if (touchPicker.scope === "tfp") touchPicker.syncNetworkAll?.();
 }
 
 function highlightTouchMenu(id, { scroll = false } = {}) {
@@ -21741,6 +21793,7 @@ function highlightTouchMenu(id, { scroll = false } = {}) {
 }
 
 function handleTouchMenuKey(event) {
+  if (event.key !== "Escape" && event.target.closest?.("button, select, input")) return; // filtres, étoiles, cases
   const entries = touchMenuVisibleEntries();
   const index = entries.findIndex((entry) => entry.id === touchPicker.highlighted);
   if (event.key === "Escape") {
@@ -21765,6 +21818,7 @@ function openTouchPicker(scope = frettierUiState.fretboardType === "tfp" ? "tfp"
   menu.dataset.scope = scope;
   touchPicker.filters = touchMenuLoadFilters(scope);
   touchPicker.highlighted = null;
+  touchPicker.order = null;
   touchPicker.open = true;
   menu.hidden = false;
   elements.activeNetworkButton.setAttribute("aria-expanded", "true");
@@ -21773,6 +21827,9 @@ function openTouchPicker(scope = frettierUiState.fretboardType === "tfp" ? "tfp"
   renderTouchMenuList();
   menu.querySelector(".touch-menu-list").focus({ preventScroll: true });
   if (touchPicker.highlighted) highlightTouchMenu(touchPicker.highlighted, { scroll: true });
+  // La première touche : le titre de sa limite (et de la colonne « Réseau ») reste visible.
+  const list = menu.querySelector(".touch-menu-list");
+  if (list.querySelector(".touch-menu-option")?.dataset.touchId === touchPicker.highlighted) list.scrollTop = 0;
 }
 
 function closeTouchPicker({ restoreFocus = true } = {}) {
@@ -21787,12 +21844,16 @@ function toggleTouchPicker() {
   if (touchPicker.open) closeTouchPicker(); else openTouchPicker();
 }
 
-/** Sélection → fermeture → mise à jour du Frettier. */
+/** Sélection → fermeture → mise à jour du Frettier. « Un ton plus bas » allumé : la touche choisie est baissée aussi. */
 function chooseTouchMenuEntry(entry) {
   const scope = touchPicker.scope;
+  const lowered = !entry.saved && touchLowered();
   closeTouchPicker();
-  if (entry.current) return; // déjà la touche en cours
-  if (scope === "tfp") { activateNetworkPreset(entry.id, { confirmed: true }); return; }
+  if (scope === "tfp") {
+    activateNetworkPreset(entry.id, { confirmed: true });
+    if (lowered) setTfpLowered(true);
+    return;
+  }
   const plan = entry.preset.abstractFretPlanId;
   activateNetworkPreset(plan && tfeFretPlanPreset(plan) && document.body.dataset.pageTab === "frettier" ? plan : entry.id,
     { confirmed: true });
@@ -22650,17 +22711,12 @@ function touchFullName(preset, name = preset?.name ?? "") {
   } catch { return name; }
 }
 
-/** Plus petit pas et plus petite case d'une touche, avec les deux frettes (TFE) ou les deux notes (TFP) en cause. */
+/** Plus petite case d'une touche, avec les deux frettes (TFE) ou les deux notes (TFP) en cause. */
 function touchSmallest(preset) {
   const unit = preset.scope === "tfp" ? "notes" : "frettes";
   const ratios = preset.savedFrettierSnapshot ? activeTouchFrets(preset.savedFrettierSnapshot) : activeTouchRatios(preset);
   const scale = ["1/1", ...ratios, "2/1"];
   const value = activeTouchValue;
-  let step = null;
-  scale.slice(1).forEach((ratio, index) => {
-    const size = value(ratio) / value(scale[index]);
-    if (!step || size < step.size - 1e-12) step = { size, ratio: divideAndReduce(ratio, scale[index]), from: scale[index], to: ratio };
-  });
   let cell = null;
   const strings = preset.scope === "tfp" ? tfpScordaturaForNetwork(preset)?.openStringRatios ?? [] : ["1/1"];
   strings.forEach((open) => {
@@ -22669,24 +22725,18 @@ function touchSmallest(preset) {
     ["1/1", ...row].slice(0, -1).forEach((previous, index) => {
       const width = 650 * (1 / value(previous) - 1 / value(row[index]));
       if (cell && width >= cell.width - 1e-9) return;
-      const note = (fret) => { const pitch = multiplyAndReduce(open, fret); return pitch; };
+      const note = (fret) => multiplyAndReduce(open, fret);
       cell = { width, from: preset.scope === "tfp" ? note(previous) : previous,
         to: preset.scope === "tfp" ? (note(row[index]) === "1/1" ? "2/1" : note(row[index])) : row[index] };
     });
   });
-  return step && cell ? { unit, step, cell } : null;
+  return cell ? { unit, cell } : null;
 }
 
-function touchSmallestText(preset) {
+function touchSmallestCellText(preset) {
   try {
-    const smallest = touchSmallest(preset);
-    if (!smallest) return "";
-    const { unit, step, cell } = smallest;
-    const [high, low] = step.ratio.split("/");
-    const place = ({ from, to }) => `${unit} ${from} et ${to}`;
-    const samePlace = step.from === cell.from && step.to === cell.to;
-    return `Plus petit pas : ${low}:${high} (${Math.round(1200 * Math.log2(step.size))}\u00a0c)${samePlace ? "" : `, ${place(step)}`}`
-      + ` · plus petite case : ${cell.width.toFixed(2).replace(".", ",")}\u00a0mm, ${place(cell)}`;
+    const { unit, cell } = touchSmallest(preset);
+    return `Plus petite case : ${cell.width.toFixed(2).replace(".", ",")}\u00a0mm, ${unit} ${cell.from} et ${cell.to}`;
   } catch { return ""; }
 }
 
@@ -32719,9 +32769,7 @@ function frettierTouchListing() {
     return { scope: "tfp", active, saved, model,
       listed: Boolean((saved && !touchHiddenFromNetworks(saved.id)) || (model && tfpNetworkListed(model.id))) };
   }
-  const touch = readActiveTouch();
-  const snapshot = touch?.type === "tfe" && networkManager.activeId === ACTIVE_TOUCH_ID ? touch.snapshot
-    : activeNetworkPreset()?.savedFrettierSnapshot ?? frettierUiState.savedSnapshot;
+  const snapshot = currentTfeSnapshot();
   if (!snapshot?.allFrets?.length) return null;
   const fingerprint = activeTouchFingerprint(snapshot);
   const saved = activeTouchSavedTfe().find((preset) => activeTouchFingerprint(preset.savedFrettierSnapshot) === fingerprint) ?? null;
@@ -32745,6 +32793,70 @@ function toggleFrettierTouchListing() {
   else { openFrettierSaveDialog(); return; }
   setFrettierSaveStatus("");
   renderActiveNetworkSelector();
+}
+
+/** Garde une TFP à part (nom choisi, un ton plus bas, construite à la main) et l'ajoute aux réseaux. */
+function addNamedTfp({ generatorRatio, scalaText, loweredFrom = "", model }, name) {
+  const record = { id: `${USER_TFP_ID_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, name,
+    generatorRatio, scalaText, model, ...(loweredFrom ? { loweredFrom } : {}) };
+  writeNamedTfpRecords([...readNamedTfpRecords(), record]);
+  networkManager.presets.push(namedTfpPreset(record));
+  return record;
+}
+
+// ---------- Un ton plus bas (lot v182) : un seul interrupteur, en TFE comme en TFP ----------
+
+function tfpLoweredVersion(preset) {
+  return { ...preset, loweredFrom: preset.id, generatorRatio: multiplyAndReduce(preset.generatorRatio, "8/9") };
+}
+
+function tfpLoweredListed(preset) {
+  const saved = namedTfpLike(tfpLoweredVersion(preset));
+  return Boolean(saved && !touchHiddenFromNetworks(saved.id));
+}
+
+function setTfpLoweredListed(preset, listed) {
+  const lowered = tfpLoweredVersion(preset);
+  const saved = namedTfpLike(lowered);
+  if (saved) setTouchHiddenFromNetworks(saved.id, !listed);
+  else if (listed) {
+    try { addNamedTfp({ ...lowered, model: preset.id }, activeTouchTfpName(lowered)); } catch { /* stockage refusé */ }
+  }
+}
+
+/** Les six cordes à vide, rapportées à la : la mémoire de l'interrupteur en TFE. */
+function tfeOpenStrings(snapshot) {
+  return snapshot.strings.map((ratio) => multiplyAndReduce(snapshot.referenceRatioToA ?? "1/1", ratio)).join(" ");
+}
+
+function currentTfeSnapshot() {
+  const touch = readActiveTouch();
+  if (touch?.type === "tfe" && networkManager.activeId === ACTIVE_TOUCH_ID) return touch.snapshot;
+  return activeNetworkPreset()?.savedFrettierSnapshot ?? frettierUiState.savedSnapshot;
+}
+
+function touchLowered() {
+  if (frettierUiState.fretboardType === "tfp") return Boolean(activeNetworkPreset()?.loweredFrom);
+  const snapshot = currentTfeSnapshot();
+  if (!snapshot?.strings) return false;
+  try { return localStorage.getItem(TFE_LOWERED_STORE_KEY) === tfeOpenStrings(snapshot); } catch { return false; }
+}
+
+/** TFE : les six cordes et le 1/1 descendent (ou remontent) d'un ton; les frettes et le capo ne changent pas. */
+function setTouchLowered(lowered) {
+  if (frettierUiState.fretboardType === "tfp") { setTfpLowered(lowered); return; }
+  const current = currentTfeSnapshot();
+  if (!current?.strings || touchLowered() === lowered) return;
+  const snapshot = { ...structuredClone(current),
+    referenceRatioToA: multiplyAndReduce(current.referenceRatioToA ?? "1/1", lowered ? "8/9" : "9/8") };
+  try {
+    if (lowered) localStorage.setItem(TFE_LOWERED_STORE_KEY, tfeOpenStrings(snapshot));
+    else localStorage.removeItem(TFE_LOWERED_STORE_KEY);
+  } catch { /* facultatif */ }
+  const touch = { type: "tfe", snapshot };
+  writeActiveTouch(touch);
+  upsertActiveTouchPreset(activeTouchPreset(touch));
+  activateNetworkPreset(ACTIVE_TOUCH_ID, { confirmed: true });
 }
 
 // ---------- TFP : même fenêtre du nom ----------
@@ -32773,14 +32885,11 @@ function saveTfpToList(name) {
     feedback.textContent = `« ${wanted} » existe déjà. Choisis un autre nom ou annule.`;
     return;
   }
-  const record = { id: `${USER_TFP_ID_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, name: wanted,
-    generatorRatio: active.generatorRatio, scalaText: active.scalaText,
-    model: active.loweredFrom || model?.id || active.id, ...(active.loweredFrom ? { loweredFrom: active.loweredFrom } : {}) };
-  try { writeNamedTfpRecords([...readNamedTfpRecords(), record]); } catch {
+  let record;
+  try { record = addNamedTfp({ ...active, model: active.loweredFrom || model?.id || active.id }, wanted); } catch {
     feedback.textContent = "Ce navigateur refuse l’enregistrement (navigation privée ou stockage plein).";
     return;
   }
-  networkManager.presets.push(namedTfpPreset(record));
   document.querySelector("#frettier-save-dialog").close();
   activateNetworkPreset(record.id, { confirmed: true });
 }

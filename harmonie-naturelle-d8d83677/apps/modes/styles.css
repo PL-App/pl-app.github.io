@@ -7333,36 +7333,36 @@ body[data-fret-template="true"] :is(#modes-page-panel, #network-analysis-panel, 
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 10px 28px rgba(0, 0, 0, .12); }
 .touch-menu[hidden] { display: none; }
 .touch-menu-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 10px 7px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.touch-menu-chips { display: flex; flex-wrap: nowrap; gap: 10px; align-items: center; min-width: 0; }
+.touch-menu-chips, .touch-menu-line { display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; min-width: 0; }
+.touch-menu-line { gap: 10px; }
+.touch-menu[data-scope="tfp"] .touch-menu-lowered { margin-left: auto; }
 .touch-menu-filter { display: inline-flex; min-width: 0; align-items: center; gap: 5px; color: var(--muted); font-size: var(--fs-1); white-space: nowrap; }
 .touch-menu-filter select { min-width: 0; max-width: 118px; height: 24px; padding: 0 20px 0 7px; border: 1px solid var(--line); border-radius: 4px;
   appearance: none; -webkit-appearance: none; color: var(--ink); font: inherit; font-size: var(--fs-1); cursor: pointer;
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23171716' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 6px center / 9px 6px; }
 .touch-menu-filter select:hover, .touch-menu-filter select:focus-visible { border-color: var(--line-strong); }
-.touch-menu-chip { flex: none; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink);
-  font: inherit; font-size: var(--fs-1); line-height: 1.55; cursor: pointer; white-space: nowrap; }
-.touch-menu-chip:hover { border-color: var(--line-strong); }
-.touch-menu-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
-.touch-menu-chip[aria-pressed="true"] * { color: inherit !important; }
-.touch-menu-separator { flex: none; width: 1px; height: 16px; margin: 0 3px; background: var(--line); }
-.touch-menu-network-all { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-right: 2px; color: var(--muted);
-  font-size: var(--fs-1); white-space: nowrap; cursor: pointer; }
-.touch-menu-network-all input { margin: 0; width: 13px; height: 13px; accent-color: var(--ink); cursor: pointer; }
-.touch-menu-network-all button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline;
-  text-underline-offset: 2px; cursor: pointer; }
+/* Lot v182 : filtres allumés (bordés) ou éteints (pâles, sans bordure); limites dans leur couleur. */
+.touch-menu-chip { flex: none; box-sizing: border-box; height: 24px; padding: 0 7px; border: 1px solid var(--ink); border-radius: 5px; background: var(--surface);
+  color: var(--ink); cursor: pointer; font: inherit; font-size: var(--fs-1); line-height: 1; white-space: nowrap; }
+.touch-menu-chip[aria-pressed="false"] { border-color: var(--line); opacity: .4; }
+.touch-menu-chip:hover { border-color: #000; opacity: 1; }
+.touch-menu-chip:focus-visible, .touch-menu-stars:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.touch-menu-lowered[aria-pressed="false"] { border-color: var(--line); opacity: 1; }
+.touch-menu-lowered[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.touch-menu-separator { flex: none; width: 1px; height: 16px; margin: 0 2px; background: var(--line); }
+.touch-menu-column { float: right; font-weight: 400; letter-spacing: 0; }
+.touch-menu-stars { flex: none; width: 34px; padding: 2px 0; border: 0; border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer;
+  font: inherit; font-size: 13px; line-height: 1; text-align: center; }
+.touch-menu-stars[data-stars="0"] { opacity: .35; }
+.touch-menu-stars:hover { box-shadow: inset 0 0 0 1px var(--line); opacity: 1; }
 .touch-menu-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 0 6px; outline: none; }
-.touch-menu-limit, .touch-menu-rank, .touch-menu-empty { color: var(--muted); font-size: var(--fs-1); }
-.touch-menu-limit, .touch-menu-rank { color: var(--ink); } /* Lot v136 : information, pas en gris. */
+.touch-menu-limit, .touch-menu-empty { color: var(--muted); font-size: var(--fs-1); }
 .touch-menu-limit { margin: 0; padding: 9px 12px 3px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 500; letter-spacing: .02em; }
 .touch-menu-list > .touch-menu-limit:first-child { border-top: 0; }
-.touch-menu-limit.is-head { color: var(--muted); font-weight: 400; }
-.touch-menu-rank { margin: 5px 12px 1px 20px; font-size: 0.68rem; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
 .touch-menu-empty { padding: 8px 12px; }
 .touch-menu-option { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 12px 2px 20px; color: var(--ink);
   font-size: var(--fs-2); line-height: 1.35; cursor: pointer; white-space: nowrap; }
 .touch-menu-option .touch-menu-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.touch-menu-option.is-head { margin-bottom: 4px; padding-left: 12px; }
-.touch-menu-option.is-head .touch-menu-name { white-space: normal; overflow-wrap: anywhere; } /* le nom de tête tient en entier */
 .touch-menu-option[aria-selected="true"] { background: var(--paper); box-shadow: inset 2px 0 0 var(--ink); }
 .touch-menu-option.is-current .touch-menu-name { font-weight: 600; }
 .touch-menu-width { flex: none; color: #ff2400; font-size: var(--fs-1); font-variant-numeric: tabular-nums; }
