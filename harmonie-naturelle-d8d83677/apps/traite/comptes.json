@@ -1,23 +1,23 @@
 {
- "source": "261221_TRAITÉ.docx (Bureau\\Harmonie naturelle), copié le 21 décembre 2026 pour le lot v179 (chapitre Guitares, annexe G - Touches, titre « Concordance », « de limite 3 »).",
- "fichier_word": "word/261221_TRAITÉ.docx",
+ "source": "261222_TRAITÉ.docx (Bureau\\Harmonie naturelle), copié le 22 décembre 2026 pour le lot v183 (annexe G : touche TFE-L13-13F-(27/22–81/44), 40 TFE).",
+ "fichier_word": "word/261222_TRAITÉ.docx",
  "pages": 172,
- "pages_empreinte": "10562e6feed64c53aa9ee924e3ac7aff97868410c1a343280d03dd4e1fd01064",
+ "pages_empreinte": "79706b3083cdbeb4bb8278cd84d4c890bcbcf99b803084705e022c4a17cc84ae",
  "word": {
-  "tableaux": 481,
+  "tableaux": 482,
   "images": 75,
-  "fiches": 320,
-  "cases_grises": 385,
+  "fiches": 321,
+  "cases_grises": 392,
   "heji": 2668,
-  "arial": 2634
+  "arial": 2640
  },
  "onglet": {
-  "tableaux": 481,
+  "tableaux": 482,
   "images": 75,
-  "fiches": 320,
-  "cases_grises": 385,
+  "fiches": 321,
+  "cases_grises": 392,
   "heji": 2668,
-  "arial": 2634
+  "arial": 2640
  },
  "insecables_ajoutees": 5
 }

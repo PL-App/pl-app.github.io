@@ -459,7 +459,7 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
     abstractFretPlanId: "tfe-13-13-11-16-9",
     ratios: ["13/12", "9/8", "13/11", "16/13", "81/64", "4/3", "11/8", "3/2", "21/13", "27/16", "16/9", "81/44", "2/1"],
   },
-  // Lot v182 (Simon, 22 décembre 2026) : touche arabe à 27/22, d'après al-Fārābī (pas encore au Traité).
+  // Lot v182 (Simon, 22 décembre 2026) : touche arabe à 27/22, d'après al-Fārābī (annexe G du Traité depuis le lot v183).
   {
     id: "tfe-l13-13f-27-22-81-44",
     name: "TFE-L13-13F-(27/22–81/44)",
@@ -3891,6 +3891,33 @@ function soundTriggerIdentity(element) {
   return `${section}|${row}|${[...element.parentElement.children].indexOf(element)}|${element.className.split(" ")[0]}`;
 }
 
+/** Octave du tableau suivie par le clavier (lot v183; Simon, 13 décembre 2026, 14 h 56 : mi grave puis la au-dessus
+ *  doivent allumer 5 puis 8, pas 5 puis 1). La note la plus grave tenue place le tableau dans son octave; les autres
+ *  s'allument à leur registre réel. Une mélodie garde cette octave tant que ses notes y ont une case et se suivent. */
+const KEYBOARD_REGISTER_MEMORY_MS = 1500;
+function updateKeyboardTableShift() {
+  const now = Date.now();
+  const memory = audioEngine.keyboardTableRegister ??= { shift: 0, held: false, last: -Infinity };
+  const voices = [...audioEngine.keyboardVoices.values()];
+  if (!voices.length) {
+    if (memory.held) memory.last = now;
+    memory.held = false;
+    return;
+  }
+  const previous = memory.held || now - memory.last < KEYBOARD_REGISTER_MEMORY_MS ? memory.shift : 0;
+  memory.held = true;
+  memory.shift = 0;
+  const lowest = voices.reduce((low, voice) => (voice.frequency < low.frequency ? voice : low));
+  const cells = [...document.querySelectorAll("[data-audio-ratio]")]
+    .filter((cell) => !cell.classList.contains("network-node") && cell.dataset.audioRatio === lowest.value);
+  const clear = cells.filter((cell) => !cell.classList.contains("is-function-context"));
+  const shifts = (clear.length ? clear : cells)
+    .map((cell) => lowest.octaveShift - state.audioOctave - Number(cell.dataset.audioRegister ?? 0));
+  if (!shifts.length || (shifts.includes(0) && !shifts.includes(previous))) return;
+  memory.shift = shifts.includes(previous) ? previous
+    : shifts.reduce((best, shift) => (Math.abs(shift) < Math.abs(best) ? shift : best));
+}
+
 function refreshSoundTrigger(element) {
   const value = element.dataset.audioRatio;
   const relativeRatio = element.dataset.audioRelativeRatio;
@@ -3901,8 +3928,9 @@ function refreshSoundTrigger(element) {
   const keyboardCandidates = [...audioEngine.keyboardVoices.values()].filter(
     (candidate) => candidate.value === value,
   );
+  const keyboardShift = audioEngine.keyboardTableRegister?.shift ?? 0;
   const exactKeyboardVoice = keyboardCandidates.find(
-    (candidate) => candidate.octaveShift === triggerOctave,
+    (candidate) => candidate.octaveShift === triggerOctave + keyboardShift,
   );
   const fallbackKeyboardVoice = keyboardCandidates[0];
   // Tétracordes, intervalles (4 novembre 2026) : le clavier joue la sélection elle-même; parmi les cases de
@@ -3917,7 +3945,7 @@ function refreshSoundTrigger(element) {
   const keyboardCells = selectionCells.length && sameValueCells.some(isContextCell) ? selectionCells : sameValueCells;
   const keyboardMayLight = element.classList.contains("network-node") || keyboardCells.includes(element);
   const hasExactTableTrigger = fallbackKeyboardVoice && keyboardCells.some(
-    (candidate) => state.audioOctave + Number(candidate.dataset.audioRegister ?? 0) === fallbackKeyboardVoice.octaveShift,
+    (candidate) => state.audioOctave + keyboardShift + Number(candidate.dataset.audioRegister ?? 0) === fallbackKeyboardVoice.octaveShift,
   );
   // Le clavier est organisé autour de la tonique active, alors qu'un mode
   // contextuel peut commencer dans le registre inférieur. S'il n'existe
@@ -3949,6 +3977,7 @@ function refreshSoundTrigger(element) {
 }
 
 function refreshSoundingIndicators() {
+  updateKeyboardTableShift();
   document.querySelectorAll("[data-audio-ratio]").forEach(refreshSoundTrigger);
   const soundingVoices = [
     ...audioEngine.latchedVoices.values(),
