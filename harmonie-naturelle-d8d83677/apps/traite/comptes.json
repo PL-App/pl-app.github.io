@@ -1,23 +1,23 @@
 {
- "source": "261220_TRAITÉ.docx (Bureau\\Harmonie naturelle), copié le 20 décembre 2026 pour le lot v174 (notes attendues : ♭2 = 16/15 en L5; Mineur harmonique L13m et Napolitain mineur L13m au niveau 1; lettres 120a et 120b L13 inversées).",
- "fichier_word": "word/261220_TRAITÉ.docx",
- "pages": 154,
- "pages_empreinte": "56e7dd7334ab7383d119681b11b4a84cb21de40558837848be140957eb3450e3",
+ "source": "261221_TRAITÉ.docx (Bureau\\Harmonie naturelle), copié le 21 décembre 2026 pour le lot v179 (chapitre Guitares, annexe G - Touches, titre « Concordance », « de limite 3 »).",
+ "fichier_word": "word/261221_TRAITÉ.docx",
+ "pages": 172,
+ "pages_empreinte": "10562e6feed64c53aa9ee924e3ac7aff97868410c1a343280d03dd4e1fd01064",
  "word": {
-  "tableaux": 415,
+  "tableaux": 481,
   "images": 75,
-  "fiches": 275,
-  "cases_grises": 231,
-  "heji": 2244,
-  "arial": 2353
+  "fiches": 320,
+  "cases_grises": 385,
+  "heji": 2668,
+  "arial": 2634
  },
  "onglet": {
-  "tableaux": 415,
+  "tableaux": 481,
   "images": 75,
-  "fiches": 275,
-  "cases_grises": 231,
-  "heji": 2244,
-  "arial": 2353
+  "fiches": 320,
+  "cases_grises": 385,
+  "heji": 2668,
+  "arial": 2634
  },
  "insecables_ajoutees": 5
 }

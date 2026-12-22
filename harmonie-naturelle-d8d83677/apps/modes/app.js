@@ -239,7 +239,7 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
   },
   {
     id: "tfe-l13-15f-16-15-defaut",
-    name: "TFE-L13-15F-(33/20)",
+    name: "TFE-L13-15F-(v33/20)",
     abstractFretPlanId: "tfe-15-33-20",
     ratios: ["16/15", "11/10", "9/8", "7/6", "6/5", "5/4", "13/10", "4/3", "11/8", "3/2", "14/9", "33/20", "7/4", "15/8", "2/1"],
   },
@@ -251,13 +251,13 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
   },
   {
     id: "tfe-l13-19f-21-20-defaut",
-    name: "TFE-L13-19F-(21/20)",
+    name: "TFE-L13-19F-(9/7)",
     abstractFretPlanId: "tfe-19-21-20",
     ratios: ["21/20", "16/15", "9/8", "8/7", "7/6", "6/5", "5/4", "9/7", "4/3", "11/8", "10/7", "3/2", "14/9", "13/8", "5/3", "7/4", "9/5", "15/8", "2/1"],
   },
   {
     id: "tfe-l13-19f-25-24-defaut",
-    name: "TFE-L13-19F-(25/24)",
+    name: "TFE-L13-19F-(v25/24)",
     abstractFretPlanId: "tfe-19-25-24",
     ratios: ["25/24", "16/15", "11/10", "9/8", "8/7", "7/6", "6/5", "5/4", "4/3", "11/8", "7/5", "3/2", "25/16", "13/8", "5/3", "7/4", "9/5", "15/8", "2/1"],
   },
@@ -269,7 +269,7 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
   },
   {
     id: "tfe-l13-20f-defaut",
-    name: "TFE-L13-20F-(33/20)",
+    name: "TFE-L13-20F-(v33/20)",
     abstractFretPlanId: "tfe-20-33-20",
     ratios: ["21/20", "16/15", "13/12", "11/10", "9/8", "7/6", "6/5", "11/9", "5/4", "13/10", "4/3", "11/8", "45/32", "13/9", "3/2", "14/9", "33/20", "7/4", "15/8", "2/1"],
   },
@@ -281,14 +281,14 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
   },
   {
     id: "tfe-3-5-7-13-12f-defaut",
-    name: "TFE-L13-12F-(3–5–7–13)",
+    name: "TFE-L13-12F-(13/10)",
     abstractFretPlanId: "tfe-3-5-7-13-12",
     ratios: ["21/20", "13/12", "9/8", "7/6", "6/5", "5/4", "13/10", "4/3", "3/2", "14/9", "7/4", "2/1"],
   },
   // E1 (Simon, 20 octobre 2026) : ancien plan « proposé » retenu; identifiant historique conservé (sauvegardes).
   {
     id: "tfe-l7-12f-21-20-7-5-propose",
-    name: "TFE-L7-12F-(6/5–9/5)",
+    name: "TFE-L7-12F-(v6/5–v9/5)",
     note: "Modèle L7 à tierces h5 : 6/5, 8/5 et 9/5 remplacent 7/6, 14/9 et 7/4 ; plus d'accords et d'enchaînements, moins de tétracordes.",
     ratios: ["21/20", "9/8", "6/5", "5/4", "4/3", "7/5", "3/2", "8/5", "5/3", "9/5", "15/8", "2/1"],
   },
@@ -334,13 +334,13 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
   // Simon, 28 octobre 2026 : deux touches seules (noms choisis à la main), 11/6 à la place de 15/8, puis 14/9 en plus.
   {
     id: "tfe-l13-15f-16-15-11-10-6-5-11-6",
-    name: "TFE-L13-15F-(16/15–11/10–6/5–11/6)",
+    name: "TFE-L13-15F-(v11/6)",
     abstractFretPlanId: "tfe-15-16-15-11-10-6-5-11-6",
     ratios: ["21/20", "16/15", "11/10", "9/8", "7/6", "6/5", "5/4", "4/3", "11/8", "3/2", "13/8", "5/3", "7/4", "11/6", "2/1"],
   },
   {
     id: "tfe-l13-16f-16-15-11-10-6-5-14-9-11-6",
-    name: "TFE-L13-16F-(16/15–11/10–6/5–14/9–11/6)",
+    name: "TFE-L13-16F-(v11/6)",
     abstractFretPlanId: "tfe-16-16-15-11-10-6-5-14-9-11-6",
     ratios: ["21/20", "16/15", "11/10", "9/8", "7/6", "6/5", "5/4", "4/3", "11/8", "3/2", "14/9", "13/8", "5/3", "7/4", "11/6", "2/1"],
   },
@@ -405,7 +405,7 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
   // Menu des touches (Simon, 27 octobre 2026) : 8/7 et 10/7 remplacent 9/8 et 7/5 de TFE-L7-12F; 6/5 intermédiaire.
   {
     id: "tfe-l7-13f-8-7-10-7",
-    name: "TFE-L7-13F-(8/7–10/7)",
+    name: "TFE-L7-13F-(v8/7–v10/7)",
     abstractFretPlanId: "tfe-l7-13-8-7-10-7",
     ratios: ["21/20", "8/7", "7/6", "6/5", "5/4", "4/3", "10/7", "3/2", "14/9", "5/3", "7/4", "15/8", "2/1"],
   },
@@ -421,6 +421,43 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
     name: "TFE-L5-14F-(32/25–36/25)",
     abstractFretPlanId: "tfe-l5-14-32-25-36-25",
     ratios: ["16/15", "9/8", "6/5", "5/4", "32/25", "4/3", "45/32", "36/25", "3/2", "8/5", "5/3", "9/5", "15/8", "2/1"],
+  },
+  // Lot v179 (Simon, 21 décembre 2026) : les six TFE de l'annexe G du Traité qui manquaient, sans catégorie à part.
+  {
+    id: "tfe-l13-15f-12-11-18-11",
+    name: "TFE-L13-15F-(12/11–v18/11)",
+    abstractFretPlanId: "tfe-15-12-11-18-11",
+    ratios: ["16/15", "12/11", "9/8", "7/6", "6/5", "5/4", "13/10", "4/3", "11/8", "3/2", "18/11", "27/16", "9/5", "15/8", "2/1"],
+  },
+  {
+    id: "tfe-l13-15f-12-11-16-9",
+    name: "TFE-L13-15F-(12/11–v16/9)",
+    abstractFretPlanId: "tfe-15-12-11-16-9",
+    ratios: ["16/15", "12/11", "9/8", "7/6", "6/5", "5/4", "13/10", "4/3", "11/8", "3/2", "18/11", "27/16", "16/9", "15/8", "2/1"],
+  },
+  {
+    id: "tfe-l13-13f-13-12-11-9",
+    name: "TFE-L13-13F-(v13/12–v11/9)",
+    abstractFretPlanId: "tfe-13-13-12-11-9",
+    ratios: ["13/12", "9/8", "32/27", "11/9", "4/3", "11/8", "3/2", "14/9", "13/8", "27/16", "16/9", "24/13", "2/1"],
+  },
+  {
+    id: "tfe-l13-13f-13-12-24-13",
+    name: "TFE-L13-13F-(v13/12–v24/13)",
+    abstractFretPlanId: "tfe-13-13-12-24-13",
+    ratios: ["13/12", "9/8", "32/27", "16/13", "4/3", "11/8", "3/2", "14/9", "13/8", "27/16", "16/9", "24/13", "2/1"],
+  },
+  {
+    id: "tfe-l13-13f-13-11-21-13",
+    name: "TFE-L13-13F-(13/11–21/13)",
+    abstractFretPlanId: "tfe-13-13-11-21-13",
+    ratios: ["13/12", "9/8", "13/11", "16/13", "81/64", "4/3", "11/8", "3/2", "21/13", "27/16", "7/4", "81/44", "2/1"],
+  },
+  {
+    id: "tfe-l13-13f-13-11-16-9",
+    name: "TFE-L13-13F-(13/11–v16/9)",
+    abstractFretPlanId: "tfe-13-13-11-16-9",
+    ratios: ["13/12", "9/8", "13/11", "16/13", "81/64", "4/3", "11/8", "3/2", "21/13", "27/16", "16/9", "81/44", "2/1"],
   },
 ].map(({ id, name, ratios, abstractFretPlanId = null, note = "" }) => {
   if (note) TFP_MODEL_NOTES.set(id, { note });
@@ -442,21 +479,21 @@ const DEFAULT_TOUCH_NETWORK_CONFIGURATIONS = [
 // with scordatura instead projects all six strings into its pitch network.
 const TFE_FRET_PLAN_PRESETS = [
   { id: "tfe-15", name: "TFE-L13-15F" },
-  { id: "tfe-15-33-20", name: "TFE-L13-15F-(33/20)" },
+  { id: "tfe-15-33-20", name: "TFE-L13-15F-(v33/20)" },
   { id: "tfe-18", name: "TFE-L13-18F" },
-  { id: "tfe-19-21-20", name: "TFE-L13-19F-(21/20)" },
-  { id: "tfe-19-25-24", name: "TFE-L13-19F-(25/24)" },
+  { id: "tfe-19-21-20", name: "TFE-L13-19F-(9/7)" },
+  { id: "tfe-19-25-24", name: "TFE-L13-19F-(v25/24)" },
   { id: "tfe-21", name: "TFE-L13-21F" },
-  { id: "tfe-20-33-20", name: "TFE-L13-20F-(33/20)" },
+  { id: "tfe-20-33-20", name: "TFE-L13-20F-(v33/20)" },
   { id: "tfe-l5-diesis-14", name: "TFE-L5-14F-(25/24–25/16)" },
-  { id: "tfe-3-5-7-13-12", name: "TFE-L13-12F-(3–5–7–13)" },
+  { id: "tfe-3-5-7-13-12", name: "TFE-L13-12F-(13/10)" },
   { id: "tfe-13-11-10", name: "TFE-L13-13F-(11/10)" },
   { id: "tfe-14-16-15-11-10", name: "TFE-L13-14F-(16/15–11/10)" },
   { id: "tfe-13-13-12", name: "TFE-L13-13F-(13/12)" },
   { id: "tfe-15-13-12-11-10-6-5", name: "TFE-L13-15F-(13/12–11/10–6/5)" },
   { id: "tfe-15-16-15-11-10-6-5", name: "TFE-L13-15F-(16/15–11/10–6/5)" },
-  { id: "tfe-15-16-15-11-10-6-5-11-6", name: "TFE-L13-15F-(16/15–11/10–6/5–11/6)" },
-  { id: "tfe-16-16-15-11-10-6-5-14-9-11-6", name: "TFE-L13-16F-(16/15–11/10–6/5–14/9–11/6)" },
+  { id: "tfe-15-16-15-11-10-6-5-11-6", name: "TFE-L13-15F-(v11/6)" },
+  { id: "tfe-16-16-15-11-10-6-5-14-9-11-6", name: "TFE-L13-16F-(v11/6)" },
   { id: "tfe-15-11-10-6-5-13-10", name: "TFE-L13-15F-(11/10–6/5–13/10)" },
   { id: "tfe-l5-14-75-64-32-25", name: "TFE-L5-14F-(75/64–32/25)" },
   { id: "tfe-l5-15-75-64-32-25-36-25", name: "TFE-L5-15F-(75/64–32/25–36/25)" },
@@ -465,9 +502,15 @@ const TFE_FRET_PLAN_PRESETS = [
   { id: "tfe-l7-15-49-48-35-32-6-5", name: "TFE-L7-15F-(49/48–35/32–6/5)" },
   { id: "tfe-l7-15-8-7-6-5-10-7", name: "TFE-L7-15F-(8/7–6/5–10/7)" },
   { id: "tfe-l7-15-15-14-6-5-9-7", name: "TFE-L7-15F-(15/14–6/5–9/7)" },
-  { id: "tfe-l7-13-8-7-10-7", name: "TFE-L7-13F-(8/7–10/7)" },
+  { id: "tfe-l7-13-8-7-10-7", name: "TFE-L7-13F-(v8/7–v10/7)" },
   { id: "tfe-l5-15-25-24-75-64-25-16", name: "TFE-L5-15F-(25/24–75/64–25/16)" },
   { id: "tfe-l5-14-32-25-36-25", name: "TFE-L5-14F-(32/25–36/25)" },
+  { id: "tfe-15-12-11-18-11", name: "TFE-L13-15F-(12/11–v18/11)" },
+  { id: "tfe-15-12-11-16-9", name: "TFE-L13-15F-(12/11–v16/9)" },
+  { id: "tfe-13-13-12-11-9", name: "TFE-L13-13F-(v13/12–v11/9)" },
+  { id: "tfe-13-13-12-24-13", name: "TFE-L13-13F-(v13/12–v24/13)" },
+  { id: "tfe-13-13-11-21-13", name: "TFE-L13-13F-(13/11–21/13)" },
+  { id: "tfe-13-13-11-16-9", name: "TFE-L13-13F-(13/11–v16/9)" },
 ];
 
 function tfeFretPlanPreset(id) {
@@ -679,6 +722,43 @@ const DEFAULT_TFP_NETWORK_CONFIGURATIONS = [
     generatorRatio: "9/8",
     ratios: ["13/12", "9/8", "7/6", "5/4", "4/3", "11/8", "3/2", "14/9", "5/3", "7/4", "11/6", "2/1"],
   },
+  // Lot v179 : les six TFP de l'annexe G du Traité qui manquaient.
+  {
+    id: "tfp-l11-12-11-18-11-g5-e",
+    name: "TFP-L11-(12/11–18/11)-G5 (E)",
+    generatorRatio: "3/2",
+    ratios: ["12/11", "9/8", "6/5", "5/4", "4/3", "11/8", "3/2", "18/11", "27/16", "16/9", "15/8", "2/1"],
+  },
+  {
+    id: "tfp-l11-12-11-18-11-d5g5-e",
+    name: "TFP-L11-(12/11–18/11)-D5G5 (E)",
+    generatorRatio: "3/2",
+    ratios: ["12/11", "9/8", "6/5", "5/4", "4/3", "11/8", "3/2", "18/11", "27/16", "9/5", "15/8", "2/1"],
+  },
+  {
+    id: "tfp-l13-13-12-11-9-e",
+    name: "TFP-L13-(13/12–11/9) (E)",
+    generatorRatio: "3/2",
+    ratios: ["13/12", "9/8", "32/27", "11/9", "4/3", "11/8", "3/2", "13/8", "27/16", "16/9", "24/13", "2/1"],
+  },
+  {
+    id: "tfp-l13-13-12-16-13-e",
+    name: "TFP-L13-(13/12–16/13) (E)",
+    generatorRatio: "3/2",
+    ratios: ["13/12", "9/8", "32/27", "16/13", "4/3", "11/8", "3/2", "13/8", "27/16", "16/9", "24/13", "2/1"],
+  },
+  {
+    id: "tfp-l13-21-13-11-6-e",
+    name: "TFP-L13-(21/13–11/6) (E)",
+    generatorRatio: "3/2",
+    ratios: ["13/12", "9/8", "32/27", "11/9", "4/3", "11/8", "3/2", "21/13", "27/16", "16/9", "11/6", "2/1"],
+  },
+  {
+    id: "tfp-l13-21-13-11-6-d7-e",
+    name: "TFP-L13-(21/13–11/6)-D7 (E)",
+    generatorRatio: "3/2",
+    ratios: ["13/12", "9/8", "32/27", "11/9", "4/3", "11/8", "3/2", "21/13", "27/16", "7/4", "11/6", "2/1"],
+  },
 ].map(({ id, name, note = "", generatorRatio, ratios }) => {
   TFP_MODEL_NOTES.set(id, { note });
   return {
@@ -738,10 +818,10 @@ const TOUCH_TOOLTIP_NOTES = new Map([
   ["tfe-l13-15f-16-15-defaut", "Bayati (Éolien L11) complet sur chaque tonique h3, comme la (16/15–11/10–6/5) ; la case la plus large des 15F L13 (12,50 mm)."],
   ["tfe-3-5-7-13-12f-defaut", "La 12F de jeu (positions, 2 orphelines), sans 11/8 ni 15/8 ; fragile sur Orkney."],
   ["tfe-l13-12f-14-9", "La 12F L13 confortable : 14/9 au lieu de 5/3."],
-  ["tfe-l7-15f-8-7-6-5-10-7", "9/8 : 8/7 = 9,03 mm. Intéressante quand même : mêmes accords des familles 8/7* et 10/7* que la 13F-(8/7–10/7), un peu plus dense."],
+  ["tfe-l7-15f-8-7-6-5-10-7", "9/8 : 8/7 = 9,03 mm. Intéressante quand même : mêmes accords des familles 8/7* et 10/7* que la 13F-(v8/7–v10/7), un peu plus dense."],
   ["tfe-l13-18f-defaut", "13/12 : 11/10 = 9,09 mm. Intéressante quand même : solo dense (299 modes, 151 accords en main)."],
   ["tfe-l13-15f-13-12-11-10-6-5", "13/12 : 11/10 = 9,09 mm. Seule 15F avec 13/12 et 11/10 ensemble ; sinon dominée par la 15F-(16/15–11/10–6/5)."],
-  ["tfe-l13-19f-25-24-defaut", "11/8 : 7/5 = 8,44 mm. Plus d'accords et de neutres que la 19F-(21/20)."],
+  ["tfe-l13-19f-25-24-defaut", "11/8 : 7/5 = 8,44 mm. Plus d'accords et de neutres que la 19F-(9/7)."],
   ["tfe-l13-21f-defaut", "13/12 : 11/10 = 9,09 mm. Le plus de neutres de la liste (49)."],
   ["tfe-l13-20f-defaut", "13/12 : 11/10 = 9,09 mm. Dominée par la 21F."],
   ["tfp-l5c-g5-a", "La TFP la plus riche en accords (80, dont 59 en main)."],
@@ -752,13 +832,13 @@ const TOUCH_TOOLTIP_NOTES = new Map([
   ["tfp-l7-16-15-6-5-8-5-a", "Très jouable (70 accords), mais l'apport le plus faible des spécialisées."],
   ["tfp-l13-13-12-4-3-a", "Seule double 13 praticable ; la limite 13 pure (6 neutres)."],
   ["tfp-l5-h5-b5-fs", "La L5 décalée d'un comma vers les toniques h5 : majeures et mineures sur B-h5, F♯-h5, C♯-h5. E n'y est pas tonique ; loup entre B et E aigu. Remplacée en partie par TFP-L5-(25/24–25/16)-G5 (A)."],
-  ["tfp-l5-h5-e5b5-b", "Trois cordes à retoucher. Accords à vide de E-h5 majeur, mineur et lydien ; quatre cordes aiguës justes, loup entre E grave et A. Remplacée en partie par TFP-L5-(25/24–25/16)-G5 (A)."],
-  ["tfp-l7-sh7-e7b7-b", "Trois cordes à retoucher. Majeurs 8/7* sur B-sh7, E-sh7, F♯-sh7 ; mineurs 10/7* sur D♯ et G♯, à 10/7 au-dessus de A et D à vide (A♯ est aussi à 10/7 de E). Accords à vide sur E-sh7 et B-sh7. Combinée à la D5G5, couvre cinq majeurs 8/7* et quatre mineurs 10/7* sans doublon."],
+  ["tfp-l5-h5-e5b5-b", "Trois cordes ajustées. Accords à vide de E-h5 majeur, mineur et lydien ; quatre cordes aiguës justes, loup entre E grave et A. Remplacée en partie par TFP-L5-(25/24–25/16)-G5 (A)."],
+  ["tfp-l7-sh7-e7b7-b", "Trois cordes ajustées. Majeurs 8/7* sur B-sh7, E-sh7, F♯-sh7 ; mineurs 10/7* sur D♯ et G♯, à 10/7 au-dessus de A et D à vide (A♯ est aussi à 10/7 de E). Accords à vide sur E-sh7 et B-sh7. Combinée à la D5G5, couvre cinq majeurs 8/7* et quatre mineurs 10/7* sans doublon."],
   ["tfp-l7-sh7-g5b7-fs", "Majeurs 8/7* sur B-sh7, F♯-sh7, C♯-sh7 ; mineurs 10/7* sur D♯ et A♯, à 10/7 au-dessus de A et E à vide. Le moins d'avantages des trois sh7 : double en partie la E7B7, cordes à vide peu consonantes (loups D–G et B–E)."],
   ["tfp-l7-sh7-d5g5-cs", "Majeurs 8/7* sur F♯-sh7, C♯-sh7, G♯-sh7 ; mineurs 10/7* sur A♯ et E♯, sans lien simple avec les cordes à vide. La meilleure scordatura : cordes à vide les plus consonantes (un seul loup, A–D), E et B à vide en fonction 7 de la tonique (7/6 et 7/4). Combinée à la E7B7, couvre cinq majeurs 8/7* et quatre mineurs 10/7* sans doublon. Même scordatura que la L11-(33/32)-sh5-D5G5."],
   ["tfp-l11-33-32-sh5-d5g5-c", "Bayati et Maj-9L11 sur D, Min-30L11 sur E et B. Même scordatura que la L7-sh7-D5G5."],
-  ["tfp-l13-13-12-27-16-sh7-e7g13b7-b", "Quatre cordes à retoucher. Le 12L13 (Phryg et Phryg3) sur B-sh7 et F♯-sh7, avec 7 modes L13 ; donne aussi les majeurs 8/7* sur B-sh7 et F♯-sh7 et le mineur 10/7* sur D♯."],
-  ["tfp-l13-14-9-11-6-sh7-e7b7-b", "Trois cordes à retoucher. Seule à donner quatre modes L13, 7♭13 et add♭6 sur E-sh7, et le Phrygien ♭4 L13 sur 40/21 ; donne aussi les majeurs 8/7* sur E-sh7 et B-sh7 et le mineur 10/7* sur G♯. Ses deux harmoniques 11 (33/32, 11/8) donnent du matériau 8/7* peu utile."],
+  ["tfp-l13-13-12-27-16-sh7-e7g13b7-b", "Quatre cordes ajustées. Le 12L13 (Phryg et Phryg3) sur B-sh7 et F♯-sh7, avec 7 modes L13 ; donne aussi les majeurs 8/7* sur B-sh7 et F♯-sh7 et le mineur 10/7* sur D♯."],
+  ["tfp-l13-14-9-11-6-sh7-e7b7-b", "Trois cordes ajustées. Seule à donner quatre modes L13, 7♭13 et add♭6 sur E-sh7, et le Phrygien ♭4 L13 sur 40/21 ; donne aussi les majeurs 8/7* sur E-sh7 et B-sh7 et le mineur 10/7* sur G♯. Ses deux harmoniques 11 (33/32, 11/8) donnent du matériau 8/7* peu utile."],
   ["tfp-l11-21-20-propose-a", "Référence L11 en TFP, un des réseaux les plus denses (21 modes, 38 modulations, 52 accords), mais seulement deux modes qui lui sont propres par rapport aux TFP retenues (Lydien dominant ♭6 L11 et Éolien ♯4 L11 sur A)."],
   ["tfp-l7-septimal-a", "35/24 : 3/2 = 9,29 mm. Un seul mode, aucune modulation."],
   ["tfp-l13-g7-a", "13/8 : 5/3 = 8,75 mm. Intéressante quand même : 21 modes, 50 accords. 21/20, 11/8 et 13/8 n'ont ni quinte ni quarte dans l'échelle."],
@@ -778,10 +858,11 @@ const TOUCH_MENU_CATALOG = {
     [11, "", ["tfp-l11-21-20-propose-a"]],
     [11, "spécialisées", ["tfp-l11-33-20-a"]],
     [11, "transpositions", ["tfp-l11-33-32-sh5-d5g5-c"]],
-    [11, "autres", ["tfp-l11-a"]],
+    [11, "autres", ["tfp-l11-a", "tfp-l11-12-11-18-11-g5-e", "tfp-l11-12-11-18-11-d5g5-e"]],
     [13, "", [["tfp-l13-g7-a", 8.75], "tfp-l13d-d7g7-e", "tfp-l13-14-9-11-6-g7-a", "tfp-l13-14-9-11-6-a7d7g7-b"]],
     [13, "spécialisées", ["tfp-l13-13-12-4-3-a"]],
     [13, "transpositions", ["tfp-l13-13-12-27-16-sh7-e7g13b7-b", "tfp-l13-14-9-11-6-sh7-e7b7-b"]],
+    [13, "autres", ["tfp-l13-13-12-11-9-e", "tfp-l13-13-12-16-13-e", "tfp-l13-21-13-11-6-e", "tfp-l13-21-13-11-6-d7-e"]],
     [13, "cases à la limite", [["tfp-l13e-d7g7-e", 8.75], ["tfp-l13-13-12-4-3-13-9-5-3-a", 8.75]]],
   ],
   tfe: [
@@ -798,7 +879,9 @@ const TOUCH_MENU_CATALOG = {
     [13, "", ["touche-l13-defaut", "tfe-l13-15f-16-15-11-10-6-5", "tfe-l13-16f-16-15-11-10-6-5-14-9-11-6"]],
     [13, "spécialisées", ["tfe-l13-15f-11-10-6-5-13-10", "tfe-l13-13f-11-10", "tfe-l13-13f-13-12", ["tfe-l13-19f-21-20-defaut", 9.03]]],
     [13, "autres", ["tfe-l13-14f-16-15-11-10", "tfe-l13-15f-defaut", "tfe-l13-15f-16-15-11-10-6-5-11-6", "tfe-l13-15f-16-15-defaut", "tfe-3-5-7-13-12f-defaut",
-      "tfe-l13-12f-14-9"]],
+      "tfe-l13-12f-14-9",
+      "tfe-l13-13f-13-12-11-9", "tfe-l13-13f-13-12-24-13", "tfe-l13-13f-13-11-21-13", "tfe-l13-13f-13-11-16-9",
+      "tfe-l13-15f-12-11-18-11", "tfe-l13-15f-12-11-16-9"]],
     [13, "cases à la limite", [["tfe-l13-18f-defaut", 9.09], ["tfe-l13-15f-13-12-11-10-6-5", 9.09], ["tfe-l13-19f-25-24-defaut", 8.44],
       ["tfe-l13-21f-defaut", 9.09], ["tfe-l13-20f-defaut", 9.09]]],
   ],
@@ -828,6 +911,7 @@ const TFP_SCORDATURA_CONFIGURATIONS = [
   ["tfp-b5", "B5", ["3/2", "10/9", "16/9", "4/3", "1/1", "3/2"]],
   ["tfp-e5-b5", "E5B5", ["40/27", "10/9", "16/9", "4/3", "1/1", "40/27"]],
   ["tfp-g7", "G7", ["3/2", "9/8", "7/4", "4/3", "1/1", "3/2"]],
+  ["tfp-d7", "D7", ["3/2", "9/8", "16/9", "21/16", "1/1", "3/2"]], // lot v179 (annexe G du Traité)
   ["tfp-d7-g5", "D7G5", ["3/2", "9/8", "9/5", "21/16", "1/1", "3/2"]],
   ["tfp-a7-d5-g5", "A7D5G5", ["3/2", "9/8", "9/5", "27/20", "63/32", "3/2"]],
   ["tfp-d7-g7", "D7G7", ["3/2", "9/8", "7/4", "21/16", "1/1", "3/2"]],
@@ -7421,6 +7505,8 @@ function normalizeNetworkConfiguration(configuration, fallbackId = networkPreset
     ...(typeof source.transposedFrom === "string" && source.transposedFrom ? { transposedFrom: source.transposedFrom } : {}),
     // Réseau parti de rien (3 novembre 2026) : toniques sans fonctions fixes tant qu'aucune fonction n'est choisie.
     ...(source.tonicsOnly === true ? { tonicsOnly: true } : {}),
+    // Lot v179 : TFP accordée un ton (9/8) plus bas; identifiant du modèle d'où elle vient.
+    ...(typeof source.loweredFrom === "string" && source.loweredFrom ? { loweredFrom: source.loweredFrom } : {}),
     // La liste précise n'est plus configurable dans le Réseau : elle reste
     // l'inventaire de référence utilisé pour construire les menus.
     concordances: [...NETWORK_CONCORDANCE_RATIOS],
@@ -7812,7 +7898,8 @@ function loadNetworkStore() {
         if (configuration.scope !== "tfe" || existing.name === configuration.name
           || existing.name === TFE_PRESET_LEGACY_NAMES[configuration.id]
           || existing.name === TFE_PRESET_NAMES_V14[configuration.id]
-          || existing.name === TFE_PRESET_NAMES_V17[configuration.id]) {
+          || existing.name === TFE_PRESET_NAMES_V17[configuration.id]
+          || existing.name === TFE_PRESET_NAMES_V178[configuration.id]) {
           existing.name = configuration.name;
         }
         // Modèle de référence L7 : 7/6 remplace 6/5 (19 octobre 2026), sauf si la suite a été modifiée.
@@ -8178,8 +8265,8 @@ function openFrettierSaveDialog() {
   pendingFrettierSave = { snapshot, replacement: null, busy: false };
   const dialog = document.querySelector("#frettier-save-dialog");
   // Fenêtre réduite au nom (Simon, 27 octobre 2026) : modèle, scordatura et tonique sont déjà dans le nom.
-  // Nom proposé : le nom calculé de la touche active (« libre » : premier numéro libre).
-  document.querySelector("#frettier-save-name").value = activeTouchSaveName(activeTouchTfeName(snapshot), "tfe");
+  // Nom proposé : le nom calculé de la touche active.
+  document.querySelector("#frettier-save-name").value = activeTouchTfeName(snapshot);
   document.querySelector("#frettier-save-feedback").textContent = "";
   document.querySelector("#frettier-save-confirm").textContent = "Sauvegarder";
   setFrettierSaveStatus("");
@@ -8567,6 +8654,19 @@ const TFE_PRESET_NAMES_V14 = {
 const TFE_PRESET_NAMES_V17 = {
   "tfe-l5-diesis-14f-defaut": "TFE-L5-14F-(diésis)",
   "tfe-l7-12f-21-20-7-5-propose": "TFE-L7-12F-(6/5–8/5–9/5)-proposé",
+};
+// Noms en vigueur jusqu'au 21 décembre 2026 (lot v179 : section « Nom des touches » du Traité), reconnus pour la
+// migration du catalogue et des touches enregistrées, et dans une ancienne adresse.
+const TFE_PRESET_NAMES_V178 = {
+  "tfe-l7-12f-21-20-7-5-propose": "TFE-L7-12F-(6/5–9/5)",
+  "tfe-l7-13f-8-7-10-7": "TFE-L7-13F-(8/7–10/7)",
+  "tfe-3-5-7-13-12f-defaut": "TFE-L13-12F-(3–5–7–13)",
+  "tfe-l13-15f-16-15-defaut": "TFE-L13-15F-(33/20)",
+  "tfe-l13-15f-16-15-11-10-6-5-11-6": "TFE-L13-15F-(16/15–11/10–6/5–11/6)",
+  "tfe-l13-16f-16-15-11-10-6-5-14-9-11-6": "TFE-L13-16F-(16/15–11/10–6/5–14/9–11/6)",
+  "tfe-l13-19f-21-20-defaut": "TFE-L13-19F-(21/20)",
+  "tfe-l13-19f-25-24-defaut": "TFE-L13-19F-(25/24)",
+  "tfe-l13-20f-defaut": "TFE-L13-20F-(33/20)",
 };
 // Ancienne suite du modèle L7 (6/5 au lieu de 7/6), remplacée si elle n'a pas été modifiée.
 const TFE_L7_SCALA_V14 = ["21/20", "9/8", "6/5", "5/4", "4/3", "7/5", "3/2", "14/9", "5/3", "7/4", "15/8", "2/1"].join("\n");
@@ -12023,6 +12123,12 @@ function tfpScordaturaCode(stringsToA) {
 
 function tfpScordaturaForNetwork(configuration) {
   if (configuration?.sourceMethod !== "scala") return null;
+  // Lot v179 : TFP accordée un ton plus bas : la scordatura du modèle, toutes les cordes baissées de 9/8.
+  if (configuration.loweredFrom) {
+    const original = tfpScordaturaForNetwork({ ...configuration, id: configuration.loweredFrom, loweredFrom: null,
+      generatorRatio: multiplyAndReduce(configuration.generatorRatio, "9/8") });
+    return original && { ...original, stringsToA: original.stringsToA.map((ratio) => multiplyAndReduce(ratio, "8/9")) };
+  }
   try {
     const parsed = networkModel.parseNetworkRatios(configuration.scalaText);
     if (parsed.count !== 12) return null;
@@ -12162,7 +12268,7 @@ function createActiveNetworkChoice(preset, frettierIsActive) {
   button.setAttribute("aria-label", preset.name);
   // Modèles (C5, E5) : la remarque du modèle (source, rôle) en infobulle; plus d'ancien nom.
   const model = typeof TFP_MODEL_NOTES !== "undefined" ? TFP_MODEL_NOTES.get(preset.id) : null;
-  button.title = [preset.name, model?.note ?? "",
+  button.title = [typeof touchFullName === "function" ? touchFullName(preset) : preset.name, model?.note ?? "",
     !frettierIsActive && isFretPositionTemplate(preset) ? "sans scordatura : à attribuer dans le Frettier" : ""]
     .filter(Boolean).join(" — ");
   appendColorizedNetworkLabel(button, preset.name);
@@ -12233,7 +12339,12 @@ function renderActiveNetworkSelector() {
     ? frettierCurrentPresetLabel(activePlan ?? active) : baseLabel;
   appendColorizedNetworkLabel(elements.activeNetworkLabel, activeLabel);
   elements.activeNetworkButton.setAttribute("aria-label", activeLabel);
-  elements.activeNetworkButton.title = activeLabel === baseLabel ? activeLabel : `${activeLabel} — Base : ${baseLabel}`;
+  // Lot v179 : nom complet de la touche au survol (toutes ses différences avec la touche de référence).
+  const activeFullName = typeof touchFullName !== "function" ? activeLabel : touchFullName(frettierIsActive && activeIsAvailable
+    ? (networkManager.presets.find((preset) => preset.abstractFretPlanId && preset.abstractFretPlanId === activePlan?.id) ?? active)
+    : active, activeLabel);
+  elements.activeNetworkButton.title = activeLabel === baseLabel || activeFullName !== activeLabel
+    ? activeFullName : `${activeLabel} — Base : ${baseLabel}`;
   elements.activeNetworkSelect.replaceChildren();
   elements.activeNetworkMenu.replaceChildren();
   elements.activeNetworkMenu.classList.remove("is-flat"); // 27 octobre 2026 : menu à groupes, comme ailleurs
@@ -12828,6 +12939,7 @@ function syncFrettierNetwork() {
       tfpScordaturaId: tfpScordatura.id,
       tfpScordaturaLabel: tfpScordatura.label,
       tfpOpenStringRatios: tfpScordatura.openStringRatios,
+      tfpLowered: Boolean(appliedNetworkConfiguration.loweredFrom),
     } : {}),
   };
   const signature = JSON.stringify(network);
@@ -13223,6 +13335,8 @@ function handleNetworkAnalysisMessage(event) {
       frettierUiState.snapshotContextId = typeof event.data.networkId === "string" ? event.data.networkId : null;
       renderActiveNetworkSelector();
     }
+  } else if (event.data?.type === "harmonie:frettier-tfp-lower") {
+    setTfpLowered(event.data.value === true);
   } else if (event.data?.type === "harmonie:frettier-play") {
     toggleFrettierCellSound(event.data);
   } else if (event.data?.type === "harmonie:frettier-scale") {
@@ -21321,6 +21435,7 @@ function builtInNetworkId(id) {
 function touchMenuCurrentId(scope = frettierUiState.fretboardType === "tfp" ? "tfp" : "tfe") {
   if (networkManager.activeId === ACTIVE_TOUCH_ID) {
     const active = activeNetworkPreset();
+    if (scope === "tfp" && active.loweredFrom) return active.loweredFrom; // un ton plus bas : toujours le même modèle
     const entries = touchMenuEntries(scope);
     // TFE : d'abord une touche enregistrée identique (frettes, scordatura, capo), puis une configuration du catalogue.
     if (scope === "tfe" && active.savedFrettierSnapshot) {
@@ -21360,7 +21475,9 @@ function touchMenuTooltip(entry) {
   const summary = TOUCH_TOOLTIP_NOTES.get(id) ?? "";
   const note = scope === "tfp" ? [model, summary].filter(Boolean).join(" ")
     : summary || model.replace(/Ajoutée à l['’]essai[^.;]*[.;]?\s*(à confirmer à l['’]audit des modèles\.)?\s*/gi, "").trim();
-  return note ? `${ratios}\n${note}` : ratios;
+  // Lot v179 (Simon, 20 décembre 2026) : nom complet en tête quand il dit plus que le nom; plus petit pas et case.
+  const fullName = touchFullName(entry.preset, entry.name);
+  return [fullName === entry.name ? "" : fullName, ratios, touchSmallestText(entry.preset), note].filter(Boolean).join("\n");
 }
 
 function touchMenuWidthLabel(width) {
@@ -22356,7 +22473,7 @@ function activeTouchFingerprint(snapshot) {
     localTfeCapoStrings(snapshot)]);
 }
 
-/** Nom d'une TFE : modèle connu s'il a les mêmes frettes, sinon règle automatique (ajouts, « sans », « libre »). */
+/** Nom d'une TFE : modèle connu s'il a les mêmes frettes, sinon le nom calculé (section « Nom des touches » du Traité). */
 function activeTouchTfeName(snapshot) {
   const frets = activeTouchFrets(snapshot);
   const key = frets.join(" ");
@@ -22368,34 +22485,189 @@ function activeTouchTfeName(snapshot) {
   if (builtIn) return `${builtIn.name}${suffix}`;
   const sameFrets = saved.find((preset) => activeTouchFrets(preset.savedFrettierSnapshot).join(" ") === key);
   if (sameFrets) return `${sameFrets.name.split(" · ")[0]}${suffix}`;
-  return `${activeTouchAutomaticTfeBase(frets, snapshot.allFrets.length)}${suffix}`;
+  return `${touchShortBase("tfe", frets)}${suffix}`;
 }
 
-function activeTouchAutomaticTfeBase(frets, count) {
-  const limit = Math.max(5, activeTouchLimit(frets));
-  const reference = DEFAULT_TOUCH_NETWORK_CONFIGURATIONS.find((preset) => preset.id === ACTIVE_TOUCH_TFE_REFERENCES[limit]);
-  const referenceFrets = reference ? activeTouchRatios(reference) : [];
-  const added = activeTouchSorted(frets.filter((ratio) => !referenceFrets.includes(ratio)));
-  const removed = activeTouchSorted(referenceFrets.filter((ratio) => !frets.includes(ratio)));
-  const base = `TFE-L${limit}-${count}F`;
-  if (added.length + removed.length > 4) return `${base}-libre`;
-  return `${base}${added.length ? `-(${added.join("–")})` : ""}${removed.length ? `-sans-(${removed.join("–")})` : ""}`;
+/** Place d'un rapport dans l'octave d'après sa fonction tonale (Traité) : 1 = ♭2, 2 = 2 … 11 = 7, 12 = octave; un degré
+ *  enharmonique prend la même place. null : rapport illisible ou harmonique sans fonction au Traité. Même règle que le
+ *  Frettier (fret-positions.ts), comparée par scripts/verify-annexe-g.mjs. */
+function touchTonalPlace(ratio) {
+  const fraction = activeTouchFraction(ratio);
+  if (!fraction) return null;
+  const positions = { 3: 1, 5: 4, 7: -2, 11: 6, 13: -4 };
+  let fifths = 0;
+  for (const [prime, exponent] of factorOddPrimes(fraction)) {
+    if (!(Number(prime) in positions)) return null;
+    fifths += positions[Number(prime)] * Number(exponent);
+  }
+  return (((fifths * 7) % 12) + 12) % 12 || 12;
 }
 
-/** Nom d'une TFP : modèle connu s'il a la même échelle sur la même tonique, sinon règle automatique (jamais « sans »). */
+/** Touche de référence d'une limite : ses rapports, dans l'ordre des places 1 à 11. */
+function touchReferenceRatios(scope, limit) {
+  const ids = scope === "tfp" ? ACTIVE_TOUCH_TFP_REFERENCES : ACTIVE_TOUCH_TFE_REFERENCES;
+  const presets = scope === "tfp" ? DEFAULT_TFP_NETWORK_CONFIGURATIONS : DEFAULT_TOUCH_NETWORK_CONFIGURATIONS;
+  const reference = presets.find((preset) => preset.id === (ids[limit] ?? ids[13]));
+  return reference ? activeTouchRatios(reference) : [];
+}
+
+/** Frette qui tient chaque place 1 à 12 (null : place vide) : celle de la référence, sinon la plus proche d'elle. */
+function touchFretNumerals(frets) {
+  const reference = [...touchReferenceRatios("tfe", Math.max(5, activeTouchLimit(frets))), "2/1"];
+  const cents = (ratio) => 1200 * Math.log2(activeTouchValue(ratio));
+  return reference.map((target, index) => frets.filter((ratio) => touchTonalPlace(ratio) === index + 1)
+    .sort((first, second) => Math.abs(cents(first) - cents(target)) - Math.abs(cents(second) - cents(target)))[0] ?? null);
+}
+
+/** Différences d'une touche avec la référence de sa limite : rapports du nom (« v » : remplace la frette de référence du
+ *  même degré), en ordre croissant, et frettes de référence retirées sans être remplacées. En TFP, tout remplace. */
+function touchNameParts(scope, ratios) {
+  const limit = Math.max(5, activeTouchLimit(ratios));
+  const reference = touchReferenceRatios(scope, limit);
+  const holders = scope === "tfe" ? new Set(touchFretNumerals(ratios).filter(Boolean)) : new Set();
+  const tokens = activeTouchSorted(ratios.filter((ratio) => !reference.includes(ratio)))
+    .map((ratio) => ({ ratio, text: `${holders.has(ratio) ? "v" : ""}${ratio}` }));
+  const removed = scope === "tfe"
+    ? reference.filter((_ratio, index) => !ratios.some((ratio) => touchTonalPlace(ratio) === index + 1)) : [];
+  const base = scope === "tfe" ? `TFE-L${limit}-${ratios.length + 1}F` : `TFP-L${limit}`;
+  return { limit, base, tokens, removed };
+}
+
+function touchNameText({ base, removed }, tokens, full = false) {
+  return `${base}${tokens.length ? `-(${tokens.map(({ text }) => text).join("–")})` : ""}${full && removed.length
+    ? `-sans-(${removed.join("–")})` : ""}`;
+}
+
+/** Nom complet (avant scordatura et tonique) : toutes les différences. */
+function touchFullBase(scope, ratios) {
+  const parts = touchNameParts(scope, ratios);
+  return touchNameText(parts, parts.tokens, true);
+}
+
+/** Début du nom d'un modèle ou d'une touche enregistrée : type, limite, nombre de frettes, rapports. */
+function touchNameBase(name) {
+  return /^TF[EP]-L\d+(?:-\d+F)?(?:-\([^)]*\))?(?:-sans-\([^)]*\))?/.exec(String(name))?.[0] ?? "";
+}
+
+/** Nom d'une touche construite à la main : au plus trois rapports, ceux qui la distinguent des autres (les plus rares
+ *  parmi les touches du catalogue de sa limite). Deux touches différentes ne portent jamais le même nom : si le nom est
+ *  pris, le choix suivant; en dernier lieu, le nom complet. */
+function touchShortBase(scope, ratios) {
+  const parts = touchNameParts(scope, ratios);
+  if (!parts.tokens.length) return touchNameText(parts, [], true); // rien d'ajouté : dire ce qui manque
+  const key = ratios.join(" ");
+  const catalog = (scope === "tfp" ? DEFAULT_TFP_NETWORK_CONFIGURATIONS : DEFAULT_TOUCH_NETWORK_CONFIGURATIONS)
+    .map((preset) => ({ name: preset.name, ratios: activeTouchRatios(preset) }));
+  const saved = scope === "tfe" ? activeTouchSavedTfe()
+    .map((preset) => ({ name: preset.name, ratios: activeTouchFrets(preset.savedFrettierSnapshot) })) : [];
+  const taken = new Set([...catalog, ...saved].filter((touch) => touch.ratios.join(" ") !== key)
+    .map((touch) => touchNameBase(touch.name)));
+  const size = Math.min(3, parts.tokens.length);
+  const sameLimit = catalog.filter((touch) => touch.name.startsWith(`${scope.toUpperCase()}-L${parts.limit}-`));
+  const rarity = ({ ratio }) => sameLimit.filter((touch) => touch.ratios.includes(ratio)).length;
+  const ranked = parts.tokens.map((token, index) => ({ token, index, count: rarity(token) }))
+    .sort((first, second) => first.count - second.count || first.index - second.index);
+  const choices = [];
+  const pick = (start, picked) => {
+    if (picked.length === size) { choices.push(picked); return; }
+    for (let index = start; index < ranked.length; index += 1) pick(index + 1, [...picked, index]);
+  };
+  pick(0, []);
+  choices.sort((first, second) => first.reduce((sum, index) => sum + index, 0) - second.reduce((sum, index) => sum + index, 0));
+  for (const choice of choices) {
+    const name = touchNameText(parts, choice.map((index) => ranked[index]).sort((first, second) => first.index - second.index)
+      .map(({ token }) => token));
+    if (!taken.has(name)) return name;
+  }
+  return touchNameText(parts, parts.tokens, true);
+}
+
+/** Nom complet d'une touche, pour l'infobulle : le début du nom est remplacé, la suite (scordatura, tonique, capo) reste.
+ *  Un nom personnel est gardé devant. Un réseau qui n'est pas une touche garde son nom. */
+function touchFullName(preset, name = preset?.name ?? "") {
+  if (!["tfe", "tfp"].includes(preset?.scope)) return name;
+  try {
+    const ratios = preset.savedFrettierSnapshot ? activeTouchFrets(preset.savedFrettierSnapshot) : activeTouchRatios(preset);
+    if (!ratios.length || (preset.scope === "tfp" && ratios.length !== 11)) return name;
+    const full = touchFullBase(preset.scope, ratios);
+    const base = touchNameBase(name);
+    return base ? `${full}${name.slice(base.length)}` : `${name} — ${full}`;
+  } catch { return name; }
+}
+
+/** Plus petit pas et plus petite case d'une touche, avec les deux frettes (TFE) ou les deux notes (TFP) en cause. */
+function touchSmallest(preset) {
+  const unit = preset.scope === "tfp" ? "notes" : "frettes";
+  const ratios = preset.savedFrettierSnapshot ? activeTouchFrets(preset.savedFrettierSnapshot) : activeTouchRatios(preset);
+  const scale = ["1/1", ...ratios, "2/1"];
+  const value = activeTouchValue;
+  let step = null;
+  scale.slice(1).forEach((ratio, index) => {
+    const size = value(ratio) / value(scale[index]);
+    if (!step || size < step.size - 1e-12) step = { size, ratio: divideAndReduce(ratio, scale[index]), from: scale[index], to: ratio };
+  });
+  let cell = null;
+  const strings = preset.scope === "tfp" ? tfpScordaturaForNetwork(preset)?.openStringRatios ?? [] : ["1/1"];
+  strings.forEach((open) => {
+    const row = preset.scope === "tfp"
+      ? activeTouchSorted(["1/1", ...ratios].map((pitch) => touchFretIntervalForPitch(pitch, open))) : scale.slice(1);
+    ["1/1", ...row].slice(0, -1).forEach((previous, index) => {
+      const width = 650 * (1 / value(previous) - 1 / value(row[index]));
+      if (cell && width >= cell.width - 1e-9) return;
+      const note = (fret) => { const pitch = multiplyAndReduce(open, fret); return pitch; };
+      cell = { width, from: preset.scope === "tfp" ? note(previous) : previous,
+        to: preset.scope === "tfp" ? (note(row[index]) === "1/1" ? "2/1" : note(row[index])) : row[index] };
+    });
+  });
+  return step && cell ? { unit, step, cell } : null;
+}
+
+function touchSmallestText(preset) {
+  try {
+    const smallest = touchSmallest(preset);
+    if (!smallest) return "";
+    const { unit, step, cell } = smallest;
+    const [high, low] = step.ratio.split("/");
+    const place = ({ from, to }) => `${unit} ${from} et ${to}`;
+    const samePlace = step.from === cell.from && step.to === cell.to;
+    return `Plus petit pas : ${low}:${high} (${Math.round(1200 * Math.log2(step.size))}\u00a0c)${samePlace ? "" : `, ${place(step)}`}`
+      + ` · plus petite case : ${cell.width.toFixed(2).replace(".", ",")}\u00a0mm, ${place(cell)}`;
+  } catch { return ""; }
+}
+
+/** Nom d'une TFP : modèle connu s'il a la même échelle sur la même tonique, sinon le nom calculé (Traité). */
 function activeTouchTfpName(configuration) {
-  const ratios = activeTouchRatios(configuration);
-  const key = `${configuration.generatorRatio}|${ratios.join(" ")}`;
+  const original = configuration.loweredFrom
+    ? { ...configuration, loweredFrom: null, generatorRatio: multiplyAndReduce(configuration.generatorRatio, "9/8") } : configuration;
+  const suffix = configuration.loweredFrom ? " · un ton plus bas" : "";
+  const ratios = activeTouchRatios(original);
+  const key = `${original.generatorRatio}|${ratios.join(" ")}`;
   const known = DEFAULT_TFP_NETWORK_CONFIGURATIONS
     .find((preset) => `${preset.generatorRatio}|${activeTouchRatios(preset).join(" ")}` === key);
-  if (known) return known.name;
-  const limit = activeTouchLimit(ratios);
-  const reference = DEFAULT_TFP_NETWORK_CONFIGURATIONS.find((preset) => preset.id === ACTIVE_TOUCH_TFP_REFERENCES[limit]);
-  const referenceRatios = reference ? activeTouchRatios(reference) : [];
-  const added = activeTouchSorted(ratios.filter((ratio) => !referenceRatios.includes(ratio)));
-  const code = tfpScordaturaForNetwork({ referenceRatio: "1/1", ...configuration, sourceMethod: "scala" })?.label;
-  const middle = added.length > 4 ? "-libre" : added.length ? `-(${added.join("–")})` : "";
-  return `TFP-L${limit}${middle}${code && code !== "—" ? `-${code}` : ""} (${activeTouchTextNote(configuration.generatorRatio)})`;
+  if (known) return `${known.name}${suffix}`;
+  const code = tfpScordaturaForNetwork({ referenceRatio: "1/1", ...original, sourceMethod: "scala" })?.label;
+  const tonic = activeTouchTextNote(original.generatorRatio);
+  // Transposition écrite seulement si la tonique n'est pas une note de limite 3 (Traité) : h5, sh5, sh7…
+  const transposition = /-(s?h.+)$/.exec(tonic)?.[1];
+  return `${touchShortBase("tfp", ratios)}${transposition ? `-${transposition}` : ""}${code && code !== "—" ? `-${code}` : ""} (${tonic})${suffix}`;
+}
+
+/** Bouton « 9/8 plus bas » du Frettier (TFP; Simon, 20 décembre 2026) : la tonique et toutes les notes descendent d'un
+ *  ton, les frettes ne changent pas. La touche baissée est la touche active; le modèle du catalogue reste tel quel. */
+function setTfpLowered(lowered) {
+  const active = activeNetworkPreset();
+  if (active?.scope !== "tfp" || Boolean(active.loweredFrom) === lowered) return;
+  if (!lowered && active.loweredFrom !== ACTIVE_TOUCH_ID && networkManager.presets.some((preset) => preset.id === active.loweredFrom)) {
+    activateNetworkPreset(active.loweredFrom, { confirmed: true });
+    return;
+  }
+  const touch = { type: "tfp", id: ACTIVE_TOUCH_ID, scalaText: active.scalaText,
+    generatorRatio: multiplyAndReduce(active.generatorRatio, lowered ? "8/9" : "9/8"),
+    ...(lowered ? { loweredFrom: active.id } : {}) };
+  writeActiveTouch(touch);
+  const preset = activeTouchPreset(touch);
+  upsertActiveTouchPreset(preset);
+  activateNetworkPreset(ACTIVE_TOUCH_ID, { confirmed: true });
 }
 
 // ---------- Touche active : lecture, écriture, réseau partagé ----------
@@ -22424,7 +22696,8 @@ function activeTouchPreset(touch) {
     }, ACTIVE_TOUCH_ID);
   }
   const configuration = { ...DEFAULT_NETWORK_CONFIGURATION, id: ACTIVE_TOUCH_ID, scope: "tfp", sourceMethod: "scala",
-    referenceRatio: "1/1", generatorRatio: touch.generatorRatio, scalaText: touch.scalaText };
+    referenceRatio: "1/1", generatorRatio: touch.generatorRatio, scalaText: touch.scalaText,
+    ...(touch.loweredFrom ? { loweredFrom: touch.loweredFrom } : {}) };
   return normalizeNetworkConfiguration({ ...configuration, name: touch.name || activeTouchTfpName(configuration) }, ACTIVE_TOUCH_ID);
 }
 
@@ -22738,15 +23011,33 @@ async function deleteSavedTouch(preset) {
 
 // ---------- Sauvegarder (TFE) ----------
 
-/** Nom proposé à la sauvegarde : le nom calculé; une touche « libre » reçoit le premier numéro libre (-1, -2…). */
-function activeTouchSaveName(name, scope) {
-  if (!/-libre\b/.test(name)) return name;
-  const taken = new Set(activeTouchSavedTfe().map((preset) => preset.name));
-  const base = scope === "tfe" ? name.split(" · ")[0] : name;
-  for (let index = 1; ; index += 1) {
-    const candidate = base.replace(/-libre\b/, `-libre-${index}`);
-    if (!taken.has(candidate)) return candidate;
-  }
+// Lot v179 : plus de nom « libre »; le nom calculé est toujours unique et se propose tel quel.
+
+/** Au chargement : une touche enregistrée qui porte un nom automatique d'avant le lot v179 (ancien nom du catalogue,
+ *  « libre », « sans ») prend le nom du Traité. Un nom personnel n'est jamais touché. */
+function renameStoredTouch(name, snapshot) {
+  const [base, ...rest] = String(name).split(" · ");
+  const frets = activeTouchFrets(snapshot);
+  const key = frets.join(" ");
+  const builtIn = DEFAULT_TOUCH_NETWORK_CONFIGURATIONS.find((preset) => activeTouchRatios(preset).join(" ") === key);
+  const formerName = builtIn && TFE_PRESET_NAMES_V178[builtIn.id] === base;
+  const automatic = /^TFE-L\d+-\d+F(?:-\([^)]*\))?(?:-libre(?:-\d+)?|-sans-\([^)]*\))$/.test(base);
+  // Nom calculé avant le lot v179 : tous les rapports ajoutés, sans « v ».
+  const listed = /^TFE-L\d+-\d+F-\(([\d/–]+)\)$/.exec(base)?.[1];
+  const complete = !builtIn && listed === touchNameParts("tfe", frets).tokens.map(({ ratio }) => ratio).join("–");
+  if (!formerName && !automatic && !complete) return name;
+  return [builtIn?.name ?? touchShortBase("tfe", frets), ...rest].join(" · ");
+}
+
+function migrateStoredTouchNames() {
+  try {
+    const records = readLocalTfeRecords();
+    const renamed = records.map((record) => {
+      const name = renameStoredTouch(record.name, record.snapshot);
+      return name === record.name ? record : { ...record, name };
+    });
+    if (renamed.some((record, index) => record !== records[index])) writeLocalTfeRecords(renamed);
+  } catch { /* stockage refusé : les noms restent */ }
 }
 
 // ---------- Touches TFE préchargées (complément de Simon, 27 octobre 2026) ----------
@@ -22830,6 +23121,7 @@ function defaultTouchReferenceIndex(pitches) {
 
 /** Au chargement (partie 07) : dépose une fois chaque touche préchargée qui ne l'a pas encore été. */
 function seedPreloadedTouchModels() {
+  migrateStoredTouchNames();
   let seeded;
   try { seeded = new Set(JSON.parse(localStorage.getItem(PRELOADED_TOUCH_STORE_KEY) || "[]")); } catch { return; }
   const { tfe } = preloadedTouchModels();
@@ -26791,8 +27083,11 @@ function activeTouchSnapshot() {
       preset, kind: "tfe", key: `${preset.id}|${snapshot.strings.join(",")}`,
       strings: snapshot.strings, referenceRatioToA: snapshot.referenceRatioToA ?? "1/1",
       rows: snapshot.strings.map(() => frets),
-      mainFrets: new Set(Array.isArray(snapshot.mainFrets) ? snapshot.mainFrets : frets),
-      mainList: touchSortRatios(new Set((Array.isArray(snapshot.mainFrets) ? snapshot.mainFrets : frets).filter((ratio) => touchFractionValue(ratio) > 1))),
+      // Lot v179 : chiffres selon la fonction tonale (partie 23), comme dans le Frettier; une place peut rester vide.
+      ...(() => {
+        const mainList = touchFretNumerals(frets);
+        return { mainList, mainFrets: new Set(mainList.filter(Boolean)) };
+      })(),
     };
   }
   if (preset?.scope === "tfp" && typeof tfpScordaturaForNetwork === "function") {
@@ -31961,6 +32256,10 @@ function networkPresetFromAddress(value) {
     const found = networkManager.presets.find((preset) => preset.name === candidate)
       ?? networkManager.presets.find((preset) => preset.id === candidate);
     if (found) return found;
+    // Lot v179 : une adresse enregistrée avec l'ancien nom d'une touche ouvre la même touche.
+    const renamedId = Object.keys(TFE_PRESET_NAMES_V178).find((id) => TFE_PRESET_NAMES_V178[id] === candidate);
+    const renamed = renamedId && networkManager.presets.find((preset) => preset.id === renamedId);
+    if (renamed) return renamed;
   }
   return null;
 }
